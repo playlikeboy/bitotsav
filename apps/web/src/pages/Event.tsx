@@ -99,7 +99,7 @@ function Enter({ event }: { event: FestEvent }) {
   };
 
   return (
-    <section className="enter" aria-label="Enter this event">
+    <section className="enter on-haldi" aria-label="Enter this event">
       <h2>Take part</h2>
       {body()}
     </section>

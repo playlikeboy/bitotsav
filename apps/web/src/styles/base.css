@@ -1,11 +1,4 @@
 @font-face {
-  font-family: "Bitotsav Wordmark";
-  src: url("../fonts/wordmark.woff2") format("woff2");
-  font-weight: 800;
-  font-stretch: 75% 100%;
-  font-display: block;
-}
-@font-face {
   font-family: "Anek";
   src: url("../fonts/anek-latin.woff2") format("woff2");
   font-weight: 100 800;
@@ -19,28 +12,103 @@
   font-family: "Anek";
   src: url("../fonts/anek-devanagari.woff2") format("woff2");
   font-weight: 100 800;
+  font-stretch: 75% 125%;
   font-display: swap;
   unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+25CC, U+A830-A839, U+A8E0-A8FF;
 }
+/* The Hindi words of the theme, so they never wait for the large file above. */
+@font-face {
+  font-family: "Anek Theme";
+  src: url("../fonts/anek-theme.woff2") format("woff2");
+  font-weight: 800;
+  font-stretch: 75% 100%;
+  font-display: swap;
+}
 
+/*
+ * Jungle ki Aag, the 2027 theme. Paint has fixed colours. Everything else uses roles, and
+ * three groups of roles exist: the page (day or night), painted fields, and dark bands.
+ */
 :root {
-  --haldi: #f5b700;
-  --kali: #241510;
-  --dudhi: #f3f5ef;
-  --clay: #e3e7da;
-  --geru: #b5361c;
+  --palash: #ff5a1f;
+  --kesar: #ff8a1f;
+  --haldi: #ffc61a;
+  --geru: #b5301c;
   --sal: #1e6b45;
-  --muted: #5a4f49;
-  --rule: #c5cabb;
-  /* The colour of the wall a drawing sits on. Creatures cut their lines in it. */
-  --ground: var(--dudhi);
+  --bark: #2a0d1c;
+  --sky: #eef4f6;
   --gutter: clamp(1rem, 4vw, 3rem);
   --tabbar: 0px;
   --small: 0.9375rem;
   --large: 1.3125rem;
   --title: clamp(1.75rem, 1.3rem + 1.9vw, 2.5rem);
   --display: clamp(2.75rem, 1.6rem + 5.2vw, 5.25rem);
+}
+
+/* Day: palash against a clear March sky. Painted fields keep these roles at night too. */
+:root,
+.on-palash,
+.on-haldi,
+.sheet {
+  --ink: var(--bark);
+  --paper: var(--sky);
+  --clay: #dbe6ea;
+  --rule: #bccbd1;
+  --muted: #5b4a55;
+  --entry: #fff;
+  --bad: var(--geru);
+  --deep: var(--bark);
+  /* The colour of the wall a drawing sits on. Creatures cut their lines in it. */
+  --ground: var(--paper);
+  --petal-1: var(--haldi);
+  --petal-2: var(--kesar);
+  --petal-3: #f04e12;
+  color: var(--ink);
   color-scheme: light;
+}
+
+/* Night: the same flower after dark. Dark bands use these roles by day too. */
+:root[data-theme="night"],
+.on-deep {
+  --ink: #f7efe6;
+  --paper: #210b17;
+  --clay: #3a1a2b;
+  --rule: #5d3b4c;
+  --muted: #cdb8c2;
+  --entry: #2e1320;
+  --bad: #ff9a80;
+  --deep: #14060e;
+  --ground: var(--paper);
+  --petal-1: var(--haldi);
+  --petal-2: var(--kesar);
+  --petal-3: var(--palash);
+  color: var(--ink);
+  color-scheme: dark;
+}
+.on-palash {
+  --ground: var(--palash);
+  --muted: var(--bark);
+  --rule: rgb(42 13 28 / 0.35);
+  --petal-1: var(--haldi);
+  --petal-2: #ffe39a;
+  --petal-3: #fff6e6;
+  background: var(--palash);
+}
+.on-haldi {
+  --ground: var(--haldi);
+  --muted: #54303a;
+  --rule: rgb(42 13 28 / 0.35);
+  --petal-1: var(--palash);
+  --petal-2: #e8400c;
+  --petal-3: #c22a12;
+  background: var(--haldi);
+}
+.on-deep {
+  --paper: var(--bark);
+  background: var(--paper);
+}
+:root[data-theme="night"] .on-deep {
+  --paper: #14060e;
 }
 
 *,
@@ -54,13 +122,19 @@ html {
 }
 body {
   margin: 0;
-  background: var(--dudhi);
-  color: var(--kali);
+  background: var(--paper);
   font:
     400 1.0625rem / 1.5 "Anek",
     system-ui,
     sans-serif;
   overflow-wrap: break-word;
+}
+/* Until the script has picked a theme, a phone in dark mode should not flash white. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) body {
+    background: #210b17;
+    color: #f7efe6;
+  }
 }
 h1,
 h2,
@@ -125,13 +199,13 @@ canvas {
   display: none !important;
 }
 :focus-visible {
-  outline: 3px solid var(--kali);
+  outline: 3px solid var(--ink);
   outline-offset: 3px;
-  box-shadow: 0 0 0 3px var(--dudhi);
+  box-shadow: 0 0 0 3px var(--paper);
 }
 ::selection {
   background: var(--haldi);
-  color: var(--kali);
+  color: var(--bark);
 }
 .sr-only {
   position: absolute;
@@ -154,9 +228,29 @@ canvas {
 .nowrap {
   white-space: nowrap;
 }
-.wordmark {
-  font-family: "Bitotsav Wordmark", "Anek", sans-serif;
+/* The back petal leans out past the letters, so the letters still line up with the text below. */
+.theme-word {
+  font-family: "Anek Theme", "Anek", sans-serif;
   font-weight: 800;
+}
+.logo {
+  height: auto;
+  overflow: visible;
+  fill: var(--ink);
+}
+.petal-1 {
+  fill: var(--petal-1);
+}
+.petal-2 {
+  fill: var(--petal-2);
+}
+.petal-3 {
+  fill: var(--petal-3);
+}
+.bloom {
+  width: 100%;
+  height: auto;
+  fill: var(--ink);
 }
 
 .creature {

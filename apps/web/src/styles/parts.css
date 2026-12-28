@@ -42,17 +42,17 @@
   gap: 0.5rem;
   min-height: 3rem;
   padding: 0.5rem 1.25rem;
-  border: 2px solid var(--kali);
+  border: 2px solid var(--ink);
   border-radius: 3px;
-  background: var(--kali);
-  color: var(--dudhi);
+  background: var(--ink);
+  color: var(--paper);
   font-weight: 650;
   line-height: 1.2;
   text-align: center;
   text-decoration: none;
 }
 .btn:hover {
-  background: #45291f;
+  background: color-mix(in srgb, var(--ink) 80%, var(--paper));
 }
 .btn:active {
   transform: translateY(1px);
@@ -65,18 +65,18 @@
 }
 .btn-quiet {
   background: transparent;
-  color: var(--kali);
+  color: var(--ink);
 }
 .btn-quiet:hover {
-  background: rgb(36 21 16 / 0.09);
+  background: color-mix(in srgb, var(--ink) 10%, transparent);
 }
 .btn-quiet:disabled {
   background: transparent;
 }
 .btn-danger {
-  border-color: var(--geru);
+  border-color: var(--bad);
   background: transparent;
-  color: var(--geru);
+  color: var(--bad);
 }
 .btn-danger:hover {
   background: var(--geru);
@@ -115,9 +115,9 @@
   width: 100%;
   min-height: 3rem;
   padding: 0.6rem 0.8rem;
-  border: 2px solid var(--kali);
+  border: 2px solid var(--ink);
   border-radius: 3px;
-  background: #fff;
+  background: var(--entry);
 }
 .field input:read-only {
   border-color: transparent;
@@ -149,19 +149,19 @@
   height: 1.4rem;
   flex: none;
   margin: 0;
-  accent-color: var(--kali);
+  accent-color: var(--ink);
 }
 
 .notice {
   padding: 0.75rem 1rem;
-  border-left: 6px solid var(--kali);
+  border-left: 6px solid var(--ink);
   background: var(--clay);
 }
 .notice p + p {
   margin-top: 0.25rem;
 }
 .notice-bad {
-  border-color: var(--geru);
+  border-color: var(--bad);
 }
 .notice-good {
   border-color: var(--sal);
@@ -189,6 +189,7 @@
 }
 .tag-haldi {
   background: var(--haldi);
+  color: var(--bark);
 }
 
 .choices {
@@ -199,15 +200,15 @@
 .choice {
   min-height: 2.75rem;
   padding: 0.35rem 0.95rem;
-  border: 2px solid var(--kali);
+  border: 2px solid var(--ink);
   border-radius: 3px;
   background: transparent;
   font-weight: 600;
 }
 .choice[aria-pressed="true"],
 .choice[aria-current="page"] {
-  background: var(--kali);
-  color: var(--dudhi);
+  background: var(--ink);
+  color: var(--paper);
 }
 
 .rows > li,
@@ -262,7 +263,6 @@ th {
 }
 .enter-code {
   padding: 1.25rem;
-  background: var(--haldi);
 }
 .enter-code .ticket-code {
   font-size: 2.5rem;
@@ -285,4 +285,5 @@ th {
 }
 .mine td {
   background: var(--haldi);
+  color: var(--bark);
 }

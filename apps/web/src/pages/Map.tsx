@@ -53,7 +53,7 @@ interface PlaceCardProps {
 
 function PlaceCard({ place, events, startDate, you, onClose }: PlaceCardProps) {
   return (
-    <section className="place-card" aria-live="polite">
+    <section className="place-card on-haldi" aria-live="polite">
       <div className="spread">
         <h2>{place.name}</h2>
         <button type="button" className="link" onClick={onClose}>

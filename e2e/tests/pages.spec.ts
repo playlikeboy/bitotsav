@@ -13,6 +13,7 @@ const PUBLIC = [
   "/play/dhol",
   "/wall",
   "/leaderboard",
+  "/brand",
   "/privacy",
   "/login",
   "/stage",

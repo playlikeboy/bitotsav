@@ -35,7 +35,7 @@ function FirstPass({ seed, onMake }: { seed: string; onMake: () => Promise<unkno
   const make = useAction(onMake);
   if (now && !now.settings.passesOpen) return <Notice>Passes are not open right now. Check back closer to the fest.</Notice>;
   return (
-    <div className="first-pass">
+    <div className="first-pass on-palash">
       <Creature seed={seed} stamps={0} label="yours once you have a pass" />
       <div className="stack">
         <h2>This one is yours</h2>
@@ -65,7 +65,7 @@ function Ticket({ pass, seed, stamps, device, onMove }: TicketProps) {
   const { data: me } = useMe();
   const move = useAction(onMove);
   return (
-    <section className="ticket" aria-label="Your pass">
+    <section className="ticket on-palash" aria-label="Your pass">
       <div className="ticket-top">
         <div>
           <h2>{me?.name}</h2>

@@ -25,6 +25,7 @@ const PAGES: Record<string, PageMeta> = {
   "/play/dhol": { title: "Dhol battle", description: "A tug of war played with drums, live, with everyone at the fest." },
   "/wall": { title: "The wall", description: "Every pass holder adds one creature to a shared Khovar mural." },
   "/leaderboard": { title: "Bitotsav leaderboard", description: "Squad standings and event results." },
+  "/brand": { title: "Bitotsav 2027 logo and theme", description: "The logo, colours, posters and rules for Jungle ki Aag, the Bitotsav 2027 theme." },
   "/privacy": { title: "Privacy at Bitotsav", description: "What we store, why, who sees it and when it is deleted." },
   "/pass": { title: "Your pass", description: "Your Bitotsav pass.", isPrivate: true },
   "/play/stamps": { title: "Stamp trail", description: "Find the codes around campus.", isPrivate: true },

@@ -2,12 +2,6 @@
   display: grid;
   grid-template-rows: auto 1fr auto;
   min-height: 100svh;
-  background: var(--kali);
-  color: var(--dudhi);
-}
-.gate :focus-visible {
-  outline-color: var(--haldi);
-  box-shadow: none;
 }
 .gate-top,
 .gate-bottom {
@@ -15,17 +9,10 @@
   gap: 0.75rem;
   padding: 0.9rem var(--gutter);
 }
-.gate .choice {
-  border-color: var(--dudhi);
-}
 .gate .choice[aria-pressed="true"] {
   background: var(--haldi);
   border-color: var(--haldi);
-  color: var(--kali);
-}
-.gate .btn-quiet {
-  border-color: var(--dudhi);
-  color: var(--dudhi);
+  color: var(--bark);
 }
 .gate-view {
   position: relative;
@@ -33,7 +20,7 @@
   place-items: center;
   min-height: 18rem;
   overflow: hidden;
-  background: #120a07;
+  background: #14060e;
 }
 .gate-view video {
   position: absolute;
@@ -60,15 +47,12 @@
 .gate-start .btn {
   background: var(--haldi);
   border-color: var(--haldi);
-  color: var(--kali);
+  color: var(--bark);
 }
 .gate-entry {
   display: grid;
   grid-template-columns: 1fr auto;
   gap: 0.5rem;
-}
-.gate-entry .input {
-  color: var(--kali);
 }
 .gate-result {
   position: fixed;
@@ -99,12 +83,12 @@
   background: var(--sal);
 }
 .gate-exit {
-  background: #45291f;
+  background: #4b2338;
 }
 .gate-warn {
   padding: 0.75rem 1rem;
   background: var(--haldi);
-  color: var(--kali);
+  color: var(--bark);
 }
 .dialog {
   width: min(28rem, calc(100vw - 2rem));
@@ -112,16 +96,12 @@
   padding: 1.5rem;
   border: 0;
   border-radius: 3px;
-  background: var(--dudhi);
-  color: var(--kali);
+  background: var(--clay);
+  color: var(--ink);
   overflow: auto;
 }
-.gate .dialog .btn-quiet {
-  border-color: var(--kali);
-  color: var(--kali);
-}
 .dialog::backdrop {
-  background: rgb(18 10 7 / 0.7);
+  background: rgb(20 6 14 / 0.75);
 }
 .dialog-video:not([src]) {
   width: 100%;

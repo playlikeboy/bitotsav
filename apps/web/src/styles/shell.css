@@ -17,14 +17,19 @@
   min-height: 4rem;
   padding: 0.5rem var(--gutter);
 }
-.top-home {
-  margin-right: auto;
-  font-size: 1.75rem;
-  line-height: 1.5;
-  text-decoration: none;
+/* On the home page the wall shows through, so its opening animation reaches the top edge. */
+.top.on-palash {
+  background: transparent;
+}
+.top-home .logo {
+  width: 6.75rem;
 }
 .top a {
   font-weight: 650;
+}
+.top nav,
+.top-me {
+  margin-left: auto;
 }
 .top nav {
   display: none;
@@ -53,8 +58,8 @@
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   padding-bottom: env(safe-area-inset-bottom);
-  border-top: 2px solid var(--kali);
-  background: var(--dudhi);
+  border-top: 2px solid var(--ink);
+  background: var(--paper);
 }
 .tabs a {
   display: grid;
@@ -77,11 +82,10 @@
 }
 .tabs [aria-current="page"] {
   background: var(--haldi);
+  color: var(--bark);
 }
 .offline {
   padding: 0.4rem var(--gutter);
-  background: var(--kali);
-  color: var(--dudhi);
   font-size: var(--small);
 }
 .with-tabs {
@@ -102,10 +106,7 @@ main:focus-visible {
   padding-bottom: calc(2rem + var(--tabbar));
 }
 .foot {
-  --ground: var(--kali);
   padding: 3rem var(--gutter) 2rem;
-  background: var(--kali);
-  color: var(--dudhi);
 }
 .foot-in {
   display: grid;
@@ -122,20 +123,19 @@ main:focus-visible {
   display: inline-block;
   padding: 0.4rem 0;
 }
-.foot .wordmark {
-  font-size: 2.5rem;
-  line-height: 1.4;
+.foot .logo {
+  width: 13rem;
+  margin-bottom: 0.75rem;
 }
 .foot .small {
-  color: #cfc6bd;
-}
-.foot :focus-visible {
-  outline-color: var(--haldi);
-  box-shadow: none;
+  color: var(--muted);
 }
 @media (min-width: 52rem) {
   .top nav {
     display: flex;
+  }
+  .top-me {
+    margin-left: 0;
   }
   .tabs {
     display: none;

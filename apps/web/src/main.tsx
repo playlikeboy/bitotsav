@@ -1,9 +1,12 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App.tsx";
+import { startTheme } from "./lib/theme.ts";
 import "./styles/base.css";
 import "./styles/parts.css";
 import "./styles/shell.css";
+
+startTheme();
 
 const RELOAD_GAP_MS = 30_000;
 // A new version replaced the file this page wanted. Loading again picks it up, once.

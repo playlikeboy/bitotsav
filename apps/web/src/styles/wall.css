@@ -1,8 +1,6 @@
 .mural {
-  --ground: var(--haldi);
   min-height: 100%;
   padding: 2rem var(--gutter) 4rem;
-  background: var(--haldi);
 }
 .mural h1 {
   margin-bottom: 0.75rem;
@@ -21,6 +19,6 @@
   scale: 0.86;
 }
 .mural-grid .mine {
-  outline: 4px solid var(--geru);
+  outline: 4px solid var(--ink);
   outline-offset: 4px;
 }

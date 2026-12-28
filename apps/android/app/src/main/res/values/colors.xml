@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="haldi">#F5B700</color>
-    <color name="dudhi">#F3F5EF</color>
+    <color name="palash">#FF5A1F</color>
+    <color name="day">#EEF4F6</color>
+    <color name="night">#210B17</color>
 </resources>

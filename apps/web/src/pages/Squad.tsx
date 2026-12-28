@@ -78,7 +78,7 @@ function Invite({ squad }: { squad: SquadView }) {
     }
   };
   return (
-    <div className="enter-code stack">
+    <div className="enter-code on-haldi stack">
       <p>Your friends join with this code</p>
       <p className="ticket-code">{squad.code}</p>
       <div>

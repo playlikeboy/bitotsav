@@ -28,9 +28,17 @@ Collected in December 2026. Facts about future editions are left out because non
 - **Techniche (IIT Guwahati).** Live schedule, map, leaderboard and a campus-ambassador area.
 - **pretix**, the open-source ticketing system. Its signed tickets can be checked offline, and it documents the limit that applies here too: two offline gates cannot know about each other until one gets a signal.
 
-## Look
+## Look, and the 2027 theme
 
-Most fest sites use neon on black. This one borrows from home: Khovar and Sohrai wall painting from Hazaribagh, which has a GI tag. Artists lay pale clay over dark, then comb through it with fingers or a broken comb. The site's animals, the opening animation and the colours come from that.
+Most fest sites use neon on black. This one borrows from home: Khovar and Sohrai wall painting from Hazaribagh, which has a GI tag. Artists lay pale clay over dark, then comb through it with fingers or a broken comb. The site's animals and the opening animation come from that.
+
+The 2027 theme is **Jungle ki Aag** (जंगल की आग), "the forest on fire". It is another name for palash, the state flower of Jharkhand, which opens on bare branches in spring. In Hindi it is also how people describe news that spreads fast.
+
+- **Logo.** बिटोत्सव, with the two vowel signs above the line drawn as palash petals. The petals carry Khovar comb lines.
+- **Days.** One stage of the flower each: Kali (bud), Phool (flower), Aag (blaze).
+- **Colours.** Palash orange for painted walls, a pale March sky for the day page, and bark for the night page.
+
+Rules and downloads are on the site at `/brand`. The theme and the logo are proposals until the fest committee adopts them. No earlier edition's theme was found in public sources, so check with the committee that this one has not been used.
 
 ## Sources
 
@@ -39,4 +47,5 @@ Most fest sites use neon on black. This one borrows from home: Khovar and Sohrai
 - [Apogee app](https://apps.apple.com/mu/app/apogee-2024/id1615396355), [BOSM app](https://apps.apple.com/la/app/bosm-2024/id6670799881), [Techniche app](https://apps.apple.com/ph/app/techniche/id6751044164)
 - [pretix: ticket secrets and offline scanning](https://docs.pretix.eu/en/latest/user/events/ticket_secrets.html)
 - [Sohrai and Khovar painting](https://en.wikipedia.org/wiki/Sohrai_and_Khovar_painting), [the comb-cut paintings of Jharkhand](https://memeraki.com/blogs/news/the-comb-cut-paintings-of-jharkhand-sohrai-and-khovar)
+- [Palash, _Butea monosperma_](https://en.wikipedia.org/wiki/Butea_monosperma), [state flower of Jharkhand](https://www.gktoday.in/question/what-is-the-state-flower-of-jharkhand-992084)
 - Earlier code: [Bitotsav '19](https://github.com/aksh1618/Bitotsav-19), [Oasis 2019](https://github.com/dvm-bitspilani/oasis-2019-main)

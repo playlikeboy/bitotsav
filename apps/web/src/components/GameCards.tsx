@@ -22,7 +22,7 @@ export const GameCards = () => (
         <p>Five clues a day. Drop a pin on the campus map for each one.</p>
       </div>
     </Link>
-    <Link to="/play/stamps" className="game game-stamps">
+    <Link to="/play/stamps" className="game game-stamps on-deep">
       <svg viewBox="0 0 160 100" className="game-art" aria-hidden="true">
         <path d="M20 88q20-30 40-10t40-20 40-30M20 88h.1M60 78h.1M100 58h.1M140 28h.1" />
         <path d="M20 88h.1M60 78h.1M100 58h.1M140 28h.1" strokeWidth="14" />
@@ -32,7 +32,7 @@ export const GameCards = () => (
         <p>Eight codes are hidden around campus. Each one combs a new band into your animal.</p>
       </div>
     </Link>
-    <Link to="/wall" className="game game-wall">
+    <Link to="/wall" className="game game-wall on-haldi">
       <Creature seed="card" species="peacock" className="game-creature" />
       <div>
         <h3>The wall</h3>

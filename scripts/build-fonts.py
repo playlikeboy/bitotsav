@@ -1,4 +1,4 @@
-"""Makes apps/web/src/fonts/anek-*.woff2 from @fontsource-variable/anek-devanagari.
+"""Makes apps/web/src/fonts/*.woff2 from @fontsource-variable/anek-devanagari.
 
 Anek leaves room above the letters for Devanagari marks, so Latin text sits high
 in buttons and fields. This moves the line box, not the letters, until capitals
@@ -13,7 +13,9 @@ the files.
 import sys
 from pathlib import Path
 
+from fontTools.subset import Options, Subsetter
 from fontTools.ttLib import TTFont
+from fontTools.varLib import instancer
 
 OUT = Path(__file__).resolve().parent.parent / "apps/web/src/fonts"
 SOURCES = {
@@ -33,7 +35,24 @@ def centre(font: TTFont) -> None:
     os2.usWinDescent = -descent
 
 
+# The full Hindi file is large and only fetched when someone writes in Hindi. These words are
+# part of the theme, so they get their own small file that is always there, even offline.
+THEME_WORDS = "जंगल की आग कली फूल अनेक"
+
+
+def theme_words(folder: str) -> None:
+    font = TTFont(Path(folder) / "anek-devanagari-devanagari-standard-normal.woff2")
+    subsetter = Subsetter(Options(layout_features=["*"]))
+    subsetter.populate(text=THEME_WORDS)
+    subsetter.subset(font)
+    font = instancer.instantiateVariableFont(font, {"wght": 800, "wdth": (75, 100, 100)})
+    centre(font)
+    font.flavor = "woff2"
+    font.save(OUT / "anek-theme.woff2")
+
+
 def main(folder: str) -> None:
+    theme_words(folder)
     for source, target in SOURCES.items():
         font = TTFont(Path(folder) / source)
         centre(font)

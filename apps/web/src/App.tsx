@@ -63,6 +63,7 @@ const router = createBrowserRouter([
           { path: "/me", element: page(() => import("./pages/Me.tsx")) },
           { path: "/login", element: page(() => import("./pages/Login.tsx")) },
           { path: "/admin", element: page(() => import("./pages/Admin.tsx")) },
+          { path: "/brand", element: page(() => import("./pages/Brand.tsx")) },
           { path: "/privacy", element: page(() => import("./pages/Privacy.tsx")) },
           { path: "*", element: page(() => import("./pages/NotFound.tsx")) },
         ],

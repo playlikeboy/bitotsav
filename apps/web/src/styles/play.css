@@ -36,8 +36,9 @@
   text-align: left;
 }
 .clue[aria-pressed="true"] {
-  border-color: var(--kali);
+  border-color: var(--ink);
   background: var(--haldi);
+  color: var(--bark);
 }
 .clue-mark {
   display: grid;
@@ -66,6 +67,7 @@
   display: grid;
   grid-template-rows: auto 1fr auto;
   min-height: calc(100svh - 4rem - var(--tabbar));
+  color: var(--bark);
   background: linear-gradient(90deg, var(--haldi) 0 calc(50% - var(--rope, 0) * 42%), var(--geru) 0);
   overflow: hidden;
   user-select: none;
@@ -96,8 +98,8 @@
 }
 .dhol-call {
   padding: 0.75rem 1.25rem;
-  background: var(--kali);
-  color: var(--dudhi);
+  background: var(--bark);
+  color: #fff;
   font-size: var(--large);
   font-weight: 700;
   line-height: 1.25;
@@ -108,10 +110,10 @@
   place-items: center;
   width: min(72vw, 46svh);
   aspect-ratio: 1;
-  border: clamp(14px, 3vw, 24px) solid var(--kali);
+  border: clamp(14px, 3vw, 24px) solid var(--bark);
   border-radius: 50%;
-  background: radial-gradient(circle, var(--kali) 0 26%, #efe4cf 27%);
-  color: var(--dudhi);
+  background: radial-gradient(circle, var(--bark) 0 26%, #ffe9cc 27%);
+  color: #fff;
   font-size: 1.75rem;
   font-weight: 800;
   touch-action: none;
@@ -125,7 +127,7 @@
 }
 .drum:focus-visible {
   outline-color: #fff;
-  box-shadow: 0 0 0 3px var(--kali);
+  box-shadow: 0 0 0 3px var(--bark);
 }
 .dhol-pull {
   display: grid;
@@ -163,10 +165,8 @@
   font-weight: 650;
 }
 .stamp-got {
-  border: 2px solid var(--kali);
-  background: var(--haldi);
+  border: 2px solid var(--ink);
 }
 .trail-animal {
-  --ground: var(--dudhi);
   max-width: 22rem;
 }

@@ -28,7 +28,7 @@ function TrailBody() {
         {data.places.map((id) => {
           const at = data.collected[id];
           return (
-            <li key={id} className={`stamp ${at ? "stamp-got" : ""}`}>
+            <li key={id} className={`stamp ${at ? "stamp-got on-haldi" : ""}`}>
               <Link to={`/map?place=${id}`}>{findPlace(id)?.name ?? id}</Link>
               <span className="small">{at ? `Found ${ago(at)}` : "Not found yet"}</span>
             </li>

@@ -190,7 +190,7 @@ function Gate() {
   }, []);
 
   return (
-    <div className="gate">
+    <div className="gate on-deep">
       <header className="gate-top">
         <div className="spread">
           <h1 className="large">Gate</h1>

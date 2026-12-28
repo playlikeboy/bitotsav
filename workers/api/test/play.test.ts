@@ -106,7 +106,8 @@ describe("Dhol battle", () => {
     expect((await bo.get<{ xp: number }>("/auth/me")).data.xp).toBe(0);
     for (const seat of [first, second, screen]) seat.socket.close(1000);
     await runInDurableObject(room(), (_: DholRoom, state) => state.storage.deleteAlarm());
-  });
+    // The drumming above is in real time, so a busy machine needs more than the usual five seconds.
+  }, 15_000);
 
   it("gives an account one seat", async () => {
     const someone = await person();

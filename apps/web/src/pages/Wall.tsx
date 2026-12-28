@@ -16,7 +16,7 @@ export default function Wall() {
   const { data: me } = useMe();
   const { data: mine } = useApi<{ seed: string }>(me ? "/pass" : null);
   return (
-    <div className="mural">
+    <div className="mural on-palash">
       <h1>The wall</h1>
       <p className="large">
         In the villages around Hazaribagh, families comb animals into the wet clay of a wedding house. This one is painted by everyone with a pass, one animal each.

@@ -56,8 +56,15 @@
 .day {
   margin-top: 2.5rem;
 }
-.day h2 {
+.day-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.25rem 0.75rem;
   margin-bottom: 0.75rem;
+}
+.day-head .bloom {
+  width: 3rem;
 }
 .day ul {
   display: grid;
@@ -99,7 +106,6 @@
   display: grid;
   gap: 1rem;
   padding: 1.25rem;
-  background: var(--haldi);
 }
 .enter h2 {
   font-size: 1.5rem;

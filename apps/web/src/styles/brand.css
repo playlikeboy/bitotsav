@@ -1,0 +1,64 @@
+.logo-walls {
+  display: grid;
+  gap: 1rem;
+}
+.logo-walls figure,
+.logo-walls picture {
+  display: grid;
+}
+.logo-wall {
+  display: grid;
+  place-items: center;
+  padding: clamp(1.5rem, 6vw, 3.5rem);
+}
+.logo-wall .logo {
+  width: 100%;
+}
+.logo-wall-day {
+  border: 1px solid var(--rule);
+}
+.logo-walls figcaption {
+  padding-top: 0.5rem;
+}
+@media (min-width: 52rem) {
+  .logo-walls {
+    grid-template-columns: 1fr 1fr;
+  }
+  .logo-walls > :first-child {
+    grid-column: 1 / -1;
+  }
+}
+.paints {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+}
+.paint {
+  display: grid;
+  align-content: end;
+  min-height: 9rem;
+  padding: 0.75rem;
+}
+.paint strong {
+  font-size: var(--large);
+}
+.type-sample {
+  font-size: clamp(2.25rem, 9vw, 6rem);
+  font-weight: 800;
+  font-stretch: 78%;
+  line-height: 1.05;
+}
+.kit {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  align-items: end;
+  gap: 1.5rem 1rem;
+}
+.kit img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.kit a {
+  display: grid;
+  gap: 0.5rem;
+}

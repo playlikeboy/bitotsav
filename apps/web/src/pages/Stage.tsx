@@ -1,5 +1,6 @@
 import type { FestEvent } from "@bitotsav/shared";
 import { useEffect } from "react";
+import { Logo } from "../art/Logo.tsx";
 import { DholField, dholCall } from "../components/DholField.tsx";
 import { useTitle } from "../components/parts.tsx";
 import { QrCode } from "../components/QrCode.tsx";
@@ -37,7 +38,8 @@ export default function Stage() {
       <DholField state={state}>
         <p className="dhol-call">{dholCall(state, left)}</p>
       </DholField>
-      <aside className="stage-side">
+      <aside className="stage-side on-deep">
+        <Logo hasYear isCombed />
         {news && (
           <section>
             <h2>{news.title}</h2>

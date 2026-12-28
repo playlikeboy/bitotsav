@@ -18,3 +18,4 @@ apps/android/build/
 apps/android/app/build/
 graphify-out/
 e2e/.state/
+__pycache__/

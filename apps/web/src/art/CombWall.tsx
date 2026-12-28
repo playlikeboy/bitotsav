@@ -1,7 +1,7 @@
 import { type PointerEvent, type ReactNode, useEffect, useRef, useState } from "react";
 
-const INK = "#241510";
-const CLAY = "#f5b700";
+const INK = "#2a0d1c";
+const CLAY = "#ffc61a";
 const TEETH = 7;
 const TOOTH_GAP = 9;
 const MAX_DENSITY = 2;
@@ -129,7 +129,14 @@ export function CombWall({ children }: { children: ReactNode }) {
   };
 
   return (
-    <div className="wall-hero" onPointerDown={begin} onPointerMove={move} onPointerUp={end} onPointerCancel={end} onPointerLeave={end}>
+    <div
+      className={`wall-hero on-palash ${isCovered ? "wall-fresh" : ""}`}
+      onPointerDown={begin}
+      onPointerMove={move}
+      onPointerUp={end}
+      onPointerCancel={end}
+      onPointerLeave={end}
+    >
       <canvas ref={comb} className="wall-comb" aria-hidden="true" />
       {children}
       {isCovered && <canvas ref={cover} className="wall-cover" aria-hidden="true" />}

@@ -1,5 +1,6 @@
 import { CATEGORIES, eventsOverlap, type FestEvent } from "@bitotsav/shared";
 import { useDeferredValue, useState } from "react";
+import { Bloom, FEST_DAYS } from "../art/Bloom.tsx";
 import { EventRow } from "../components/EventRow.tsx";
 import { Choices, Empty, Failure, Loading, Page } from "../components/parts.tsx";
 import { dayLabel, useEvents, useNow, useSavedEvents } from "../lib/fest.ts";
@@ -70,9 +71,18 @@ export default function Events() {
       {days.map((number) => {
         const list = shown.filter((event) => event.day === number);
         if (!list.length) return null;
+        const opening = FEST_DAYS[number - 1];
         return (
           <section key={number} className="day">
-            <h2>{dayLabel(number, startDate)}</h2>
+            <header className="day-head">
+              {opening && <Bloom stage={opening.stage} />}
+              <h2>{dayLabel(number, startDate)}</h2>
+              {opening && (
+                <p className="muted">
+                  {opening.name}, {opening.means}
+                </p>
+              )}
+            </header>
             <ul className="rows">
               {list.map((event) => (
                 <li key={event.id}>

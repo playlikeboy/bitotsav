@@ -1,8 +1,10 @@
 import type { FestEvent } from "@bitotsav/shared";
 import { Link } from "react-router";
+import { Bloom, FallenPetals, FEST_DAYS } from "../art/Bloom.tsx";
 import { CombWall } from "../art/CombWall.tsx";
 import { Creature } from "../art/Creature.tsx";
 import { SPECIES } from "../art/creatures.ts";
+import { Logo } from "../art/Logo.tsx";
 import { GameCards } from "../components/GameCards.tsx";
 import { Install } from "../components/Install.tsx";
 import { useTitle } from "../components/parts.tsx";
@@ -18,10 +20,8 @@ function Hero() {
     <CombWall>
       <div className="wall-words">
         <h1>
-          <span className="wordmark" lang="hi">
-            बिटोत्सव
-          </span>
-          <span className="sr-only">Bitotsav, the cultural fest of BIT Mesra</span>
+          <Logo hasYear isCombed className="logo-grows" />
+          <span className="sr-only">Bitotsav 2027, the cultural fest of BIT Mesra</span>
         </h1>
         <div className="wall-lede">
           <p>
@@ -43,10 +43,49 @@ function Hero() {
         {SPECIES.map((species) => (
           <Creature key={species} seed={`home-${species}`} species={species} />
         ))}
+        <FallenPetals />
       </div>
     </CombWall>
   );
 }
+
+const ThisYear = () => (
+  <section className="band">
+    <div className="band-in">
+      <div className="split split-wide">
+        <h2>
+          This year:{" "}
+          <span className="theme-word" lang="hi">
+            जंगल की आग
+          </span>
+        </h2>
+        <div className="stack large">
+          <p>
+            Jungle ki Aag, the forest on fire, is another name for palash, the state flower of Jharkhand. In spring the trees drop every leaf and stand covered in orange
+            flowers. It is also what we say about news that spreads fast.
+          </p>
+          <p>The fest opens the way the flower does, one stage a day.</p>
+        </div>
+      </div>
+      <ol className="opening">
+        {FEST_DAYS.map((day, index) => (
+          <li key={day.stage}>
+            <Bloom stage={day.stage} isCombed />
+            <h3>
+              <span className="theme-word" lang="hi">
+                {day.hindi}
+              </span>{" "}
+              {day.name}
+            </h3>
+            <p className="muted">
+              Day {index + 1}, {day.means}
+            </p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+);
 
 function News() {
   const { data: now } = useNow();
@@ -101,7 +140,7 @@ function Flagships() {
 }
 
 const PassWays = () => (
-  <section className="band band-dark">
+  <section className="band on-deep">
     <div className="band-in split">
       <div className="stack">
         <h2>Your phone is your pass</h2>
@@ -176,6 +215,7 @@ export default function Home() {
       <Hero />
       <div className="teeth" />
       <News />
+      <ThisYear />
       <Flagships />
       <PassWays />
       <section className="band">

@@ -1,8 +1,11 @@
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { Link, NavLink, Outlet, ScrollRestoration, useLocation } from "react-router";
+import { Logo } from "../art/Logo.tsx";
 import { useMe, useNow } from "../lib/fest.ts";
 import { listenForNews } from "../lib/live.ts";
+import { type Theme, useTheme } from "../lib/theme.ts";
 import { Icon, type IconName } from "./icons.tsx";
+import { Choices } from "./parts.tsx";
 
 const TABS: readonly { to: string; label: string; icon: IconName }[] = [
   { to: "/", label: "Home", icon: "home" },
@@ -24,12 +27,16 @@ const useIsOnline = () => useSyncExternalStore(watchOnline, () => navigator.onLi
 
 function Header() {
   const { data: me } = useMe();
+  // The home page opens with the logo on a painted wall, and this bar lies on that wall.
+  const isHome = useLocation().pathname === "/";
   return (
-    <header className="top">
-      <Link to="/" className="top-home wordmark">
-        <span lang="hi">बिटोत्सव</span>
-        <span className="sr-only"> Bitotsav home</span>
-      </Link>
+    <header className={`top ${isHome ? "on-palash" : ""}`}>
+      {!isHome && (
+        <Link to="/" className="top-home">
+          <Logo />
+          <span className="sr-only">Bitotsav home</span>
+        </Link>
+      )}
       <nav aria-label="Main">
         {TABS.slice(1).map((tab) => (
           <NavLink key={tab.to} to={tab.to}>
@@ -45,16 +52,21 @@ function Header() {
   );
 }
 
+const THEME_LABELS: readonly { value: Theme; label: string }[] = [
+  { value: "phone", label: "Same as phone" },
+  { value: "day", label: "Day" },
+  { value: "night", label: "Night" },
+];
+
 function Footer() {
+  const [theme, setTheme] = useTheme();
   const { data: now } = useNow();
   const { data: me } = useMe();
   return (
-    <footer className="foot">
+    <footer className="foot on-deep">
       <div className="foot-in">
         <div>
-          <p className="wordmark" lang="hi">
-            बिटोत्सव
-          </p>
+          <Logo hasYear isCombed />
           <p>The cultural fest of Birla Institute of Technology, Mesra, Ranchi. Built and run by students.</p>
         </div>
         <ul>
@@ -66,6 +78,9 @@ function Footer() {
           </li>
           <li>
             <Link to="/leaderboard">Leaderboard</Link>
+          </li>
+          <li>
+            <Link to="/brand">Logo and theme</Link>
           </li>
           <li>
             <Link to="/privacy">Privacy</Link>
@@ -86,6 +101,7 @@ function Footer() {
             </li>
           )}
         </ul>
+        <Choices label="Colours" options={THEME_LABELS} value={theme} onChange={setTheme} />
         <p className="small">
           Drawings follow Khovar, the comb-cut wall painting of Hazaribagh. Map data ©{" "}
           <a href="https://www.openstreetmap.org/copyright" rel="noreferrer">
@@ -123,7 +139,7 @@ export function Shell() {
         Skip to content
       </a>
       {!isOnline && (
-        <p className="offline" role="status">
+        <p className="offline on-deep" role="status">
           No signal. The schedule, map and your pass still work.
         </p>
       )}
