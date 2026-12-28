@@ -1,0 +1,73 @@
+.ticket {
+  --ground: var(--haldi);
+  display: grid;
+  gap: 1rem;
+  max-width: 26rem;
+  padding: 1.25rem 1.25rem 1.5rem;
+  background: var(--haldi);
+}
+.ticket-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 7.5rem;
+  align-items: end;
+  gap: 1rem;
+}
+.ticket h2 {
+  font-size: 1.9rem;
+  overflow-wrap: anywhere;
+}
+.ticket-code {
+  font-size: 1.9rem;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+  line-height: 1.2;
+}
+.qr {
+  width: 100%;
+  height: auto;
+}
+.tick {
+  height: 8px;
+  background: rgb(36 21 16 / 0.18);
+}
+.tick span {
+  display: block;
+  height: 100%;
+  background: var(--kali);
+  transform-origin: left;
+  animation: drain linear both;
+}
+@keyframes drain {
+  to {
+    transform: scaleX(0);
+  }
+}
+.pass-layout {
+  display: grid;
+  gap: 2.5rem;
+}
+@media (min-width: 58rem) {
+  .pass-layout {
+    grid-template-columns: 26rem 1fr;
+    gap: 4rem;
+  }
+}
+.first-pass {
+  --ground: var(--haldi);
+  display: grid;
+  gap: 1.25rem;
+  justify-items: start;
+  padding: clamp(1.25rem, 4vw, 2.5rem);
+  background: var(--haldi);
+}
+.first-pass .creature {
+  max-width: 24rem;
+}
+@media (min-width: 52rem) {
+  .first-pass {
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 3rem;
+  }
+}

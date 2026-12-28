@@ -1,0 +1,172 @@
+.board-list {
+  counter-reset: place;
+}
+.board-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  counter-increment: place;
+}
+.board-list li::before {
+  content: counter(place);
+  min-width: 1.75rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.board-list span:first-child {
+  margin-right: auto;
+}
+.where-layout {
+  display: grid;
+  gap: 1.5rem;
+}
+.clues {
+  display: grid;
+  gap: 0.5rem;
+}
+.clue {
+  display: grid;
+  grid-template-columns: 2.25rem 1fr;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.75rem;
+  border: 2px solid var(--rule);
+  border-radius: 3px;
+  background: transparent;
+  text-align: left;
+}
+.clue[aria-pressed="true"] {
+  border-color: var(--kali);
+  background: var(--haldi);
+}
+.clue-mark {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  font-weight: 700;
+}
+.clue-done .clue-mark {
+  background: var(--geru);
+  color: #fff;
+}
+.where-map .map {
+  height: min(62svh, 40rem);
+}
+@media (min-width: 58rem) {
+  .where-layout {
+    grid-template-columns: 24rem minmax(0, 1fr);
+  }
+}
+
+.dhol {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-height: calc(100svh - 4rem - var(--tabbar));
+  background: linear-gradient(90deg, var(--haldi) 0 calc(50% - var(--rope, 0) * 42%), var(--geru) 0);
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.dhol-sides {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  padding: 1.25rem var(--gutter) 0;
+}
+.dhol-sides > :last-child {
+  color: #fff;
+  text-align: right;
+}
+.dhol-sides p {
+  max-width: none;
+}
+.dhol-sides h2 {
+  font-size: clamp(1.75rem, 5vw, 3rem);
+}
+.dhol-middle {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 1.5rem;
+  padding: 1rem var(--gutter);
+}
+.dhol-call {
+  padding: 0.75rem 1.25rem;
+  background: var(--kali);
+  color: var(--dudhi);
+  font-size: var(--large);
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+}
+.drum {
+  display: grid;
+  place-items: center;
+  width: min(72vw, 46svh);
+  aspect-ratio: 1;
+  border: clamp(14px, 3vw, 24px) solid var(--kali);
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--kali) 0 26%, #efe4cf 27%);
+  color: var(--dudhi);
+  font-size: 1.75rem;
+  font-weight: 800;
+  touch-action: none;
+}
+.drum:active:not(:disabled) {
+  scale: 0.97;
+}
+.drum:disabled {
+  filter: grayscale(0.6);
+  cursor: default;
+}
+.drum:focus-visible {
+  outline-color: #fff;
+  box-shadow: 0 0 0 3px var(--kali);
+}
+.dhol-pull {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+  align-items: end;
+  padding: 0 var(--gutter) 1rem;
+  pointer-events: none;
+}
+.dhol-pull .creature {
+  max-width: 13rem;
+}
+.dhol-pull > :first-child {
+  --ground: var(--haldi);
+}
+.dhol-pull > :last-child {
+  --ground: var(--geru);
+  justify-self: end;
+}
+
+.trail {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  gap: 0.75rem;
+}
+.stamp {
+  display: grid;
+  align-content: space-between;
+  gap: 0.75rem;
+  min-height: 8.5rem;
+  padding: 0.9rem;
+  border: 2px dashed var(--rule);
+}
+.stamp a {
+  font-weight: 650;
+}
+.stamp-got {
+  border: 2px solid var(--kali);
+  background: var(--haldi);
+}
+.trail-animal {
+  --ground: var(--dudhi);
+  max-width: 22rem;
+}

@@ -1,0 +1,250 @@
+.wall-hero {
+  --ground: var(--haldi);
+  position: relative;
+  display: grid;
+  grid-template: 1fr auto / minmax(0, 1fr);
+  min-height: calc(100svh - var(--tabbar));
+  margin-top: -4rem;
+  padding: 4.25rem var(--gutter) 0;
+  background: var(--haldi);
+  overflow: hidden;
+  touch-action: pan-y;
+  user-select: none;
+}
+.wall-comb,
+.wall-cover {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.wall-cover {
+  z-index: 3;
+  pointer-events: none;
+}
+.wall-words {
+  position: relative;
+  z-index: 1;
+  align-self: center;
+  pointer-events: none;
+}
+.wall-words a,
+.wall-words button {
+  pointer-events: auto;
+}
+.wall-words h1 .wordmark {
+  display: block;
+  margin-left: -0.03em;
+  font-size: min(26.5vw, 50svh);
+  font-stretch: 100%;
+  line-height: 1.28;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.wall-lede {
+  display: grid;
+  gap: 1rem;
+  max-width: 34rem;
+  font-size: var(--large);
+  line-height: 1.35;
+}
+.wall-lede .btn {
+  padding-inline: 1.1rem;
+  font-size: 1.0625rem;
+}
+.wall-lede strong {
+  font-weight: 700;
+}
+.wall-walk {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  align-items: end;
+  gap: 0 3vw;
+  margin: 1.5rem calc(var(--gutter) * -0.4) 0;
+  padding-bottom: 0.4rem;
+  pointer-events: none;
+}
+.wall-walk .creature:nth-child(n + 4) {
+  display: none;
+}
+.wall-again {
+  position: absolute;
+  z-index: 2;
+  right: var(--gutter);
+  bottom: 1rem;
+  background: var(--haldi);
+}
+/* The edge of the scraped clay: comb teeth. */
+.teeth {
+  height: 14px;
+  background: repeating-linear-gradient(90deg, var(--from, var(--haldi)) 0 9px, transparent 9px 14px);
+}
+@media (min-width: 52rem) {
+  .wall-words h1 .wordmark {
+    font-size: min(27vw, 50svh);
+  }
+  .wall-lede {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 1.5rem 3rem;
+    max-width: none;
+  }
+  .wall-lede p {
+    max-width: 30em;
+  }
+  .wall-walk {
+    grid-template-columns: repeat(6, 1fr);
+  }
+  .wall-walk .creature:nth-child(n + 4) {
+    display: block;
+  }
+}
+
+.band {
+  padding: clamp(3rem, 8vw, 6rem) var(--gutter);
+}
+.band-in {
+  display: grid;
+  gap: clamp(1.5rem, 4vw, 2.5rem);
+  max-width: 66rem;
+  margin: 0 auto;
+}
+.band-dark {
+  --ground: var(--kali);
+  background: var(--kali);
+  color: var(--dudhi);
+}
+.band-dark .muted {
+  color: #cfc6bd;
+}
+.band-dark :focus-visible {
+  outline-color: var(--haldi);
+  box-shadow: none;
+}
+.band-dark .btn {
+  border-color: var(--haldi);
+  background: var(--haldi);
+  color: var(--kali);
+}
+.band-dark .btn:hover {
+  background: #ffcb2e;
+}
+.split {
+  display: grid;
+  gap: clamp(1.5rem, 5vw, 4rem);
+}
+@media (min-width: 52rem) {
+  .split {
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+  }
+  .split-wide {
+    grid-template-columns: 5fr 7fr;
+    align-items: start;
+  }
+}
+.headline-list {
+  display: grid;
+}
+.headline-list a {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  gap: 0 1.5rem;
+  padding: 0.9rem 0;
+  border-top: 2px solid var(--kali);
+  text-decoration: none;
+}
+.headline-list li:last-child a {
+  border-bottom: 2px solid var(--kali);
+}
+.headline-list strong {
+  font-size: clamp(1.6rem, 1.1rem + 2.4vw, 3rem);
+  font-weight: 800;
+  font-stretch: 78%;
+  line-height: 1.05;
+}
+.headline-list p {
+  grid-column: 1;
+}
+.headline-list a:hover strong {
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+}
+.ways {
+  display: grid;
+  gap: 1.5rem;
+}
+.ways h3 {
+  margin-bottom: 0.25rem;
+}
+.games {
+  display: grid;
+  gap: 1rem;
+}
+.game {
+  display: grid;
+  align-content: space-between;
+  gap: 1.5rem;
+  min-height: 15rem;
+  padding: 1.5rem;
+  color: var(--dudhi);
+  text-decoration: none;
+}
+.game h3 {
+  font-size: 2rem;
+  font-stretch: 78%;
+  line-height: 1;
+}
+.game p {
+  margin-top: 0.5rem;
+}
+.game:hover h3 {
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+}
+.game-dhol {
+  background: var(--geru);
+}
+.game-where {
+  background: var(--sal);
+}
+.game-stamps {
+  background: var(--kali);
+}
+.game-wall {
+  --ground: var(--haldi);
+  background: var(--haldi);
+  color: var(--kali);
+}
+.game-art {
+  height: 6.5rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+@media (min-width: 40rem) {
+  .games {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (min-width: 66rem) {
+  .games {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+.facts dt {
+  font-weight: 700;
+}
+.facts > div {
+  display: grid;
+  gap: 0.25rem 2rem;
+}
+@media (min-width: 40rem) {
+  .facts > div {
+    grid-template-columns: 1fr 2fr;
+  }
+}

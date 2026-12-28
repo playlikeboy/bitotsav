@@ -1,0 +1,32 @@
+{
+  "name": "bitotsav",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.19"
+  },
+  "workspaces": [
+    "apps/web",
+    "workers/api",
+    "packages/*",
+    "e2e"
+  ],
+  "scripts": {
+    "dev": "npm run build -w @bitotsav/web && npm run dev -w @bitotsav/api",
+    "dev:web": "npm run dev -w @bitotsav/web",
+    "build": "npm run build -w @bitotsav/web",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "test": "npm run test -w @bitotsav/shared && npm run test -w @bitotsav/api",
+    "test:e2e": "npm run test -w @bitotsav/e2e",
+    "db:migrate:local": "npm run db:migrate:local -w @bitotsav/api",
+    "deploy": "npm run build && npm run deploy -w @bitotsav/api"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.12",
+    "@types/node": "^22.0.0",
+    "typescript": "7.1.2"
+  }
+}

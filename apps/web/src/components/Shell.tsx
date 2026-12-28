@@ -1,0 +1,146 @@
+import { useEffect, useRef, useSyncExternalStore } from "react";
+import { Link, NavLink, Outlet, ScrollRestoration, useLocation } from "react-router";
+import { useMe, useNow } from "../lib/fest.ts";
+import { listenForNews } from "../lib/live.ts";
+import { Icon, type IconName } from "./icons.tsx";
+
+const TABS: readonly { to: string; label: string; icon: IconName }[] = [
+  { to: "/", label: "Home", icon: "home" },
+  { to: "/events", label: "Events", icon: "events" },
+  { to: "/map", label: "Map", icon: "map" },
+  { to: "/play", label: "Play", icon: "play" },
+  { to: "/pass", label: "Pass", icon: "pass" },
+];
+
+const watchOnline = (listener: () => void) => {
+  addEventListener("online", listener);
+  addEventListener("offline", listener);
+  return () => {
+    removeEventListener("online", listener);
+    removeEventListener("offline", listener);
+  };
+};
+const useIsOnline = () => useSyncExternalStore(watchOnline, () => navigator.onLine);
+
+function Header() {
+  const { data: me } = useMe();
+  return (
+    <header className="top">
+      <Link to="/" className="top-home wordmark">
+        <span lang="hi">बिटोत्सव</span>
+        <span className="sr-only"> Bitotsav home</span>
+      </Link>
+      <nav aria-label="Main">
+        {TABS.slice(1).map((tab) => (
+          <NavLink key={tab.to} to={tab.to}>
+            {tab.label}
+          </NavLink>
+        ))}
+        <NavLink to="/leaderboard">Leaderboard</NavLink>
+      </nav>
+      <NavLink to={me ? "/me" : "/login"} className="top-me">
+        {me ? (me.name?.split(" ")[0] ?? "Your account") : "Sign in"}
+      </NavLink>
+    </header>
+  );
+}
+
+function Footer() {
+  const { data: now } = useNow();
+  const { data: me } = useMe();
+  return (
+    <footer className="foot">
+      <div className="foot-in">
+        <div>
+          <p className="wordmark" lang="hi">
+            बिटोत्सव
+          </p>
+          <p>The cultural fest of Birla Institute of Technology, Mesra, Ranchi. Built and run by students.</p>
+        </div>
+        <ul>
+          <li>
+            <Link to="/squad">Your squad</Link>
+          </li>
+          <li>
+            <Link to="/wall">The wall</Link>
+          </li>
+          <li>
+            <Link to="/leaderboard">Leaderboard</Link>
+          </li>
+          <li>
+            <Link to="/privacy">Privacy</Link>
+          </li>
+          {now?.settings.helpEmail && (
+            <li>
+              <a href={`mailto:${now.settings.helpEmail}`}>Email the help desk</a>
+            </li>
+          )}
+          {me && me.role !== "attendee" && (
+            <li>
+              <Link to="/crew">Gate</Link>
+            </li>
+          )}
+          {me?.role === "admin" && (
+            <li>
+              <Link to="/admin">Admin</Link>
+            </li>
+          )}
+        </ul>
+        <p className="small">
+          Drawings follow Khovar, the comb-cut wall painting of Hazaribagh. Map data ©{" "}
+          <a href="https://www.openstreetmap.org/copyright" rel="noreferrer">
+            OpenStreetMap contributors
+          </a>
+          .
+        </p>
+      </div>
+    </footer>
+  );
+}
+
+/** Moves focus to the new page so screen readers announce it. The first load is left alone. */
+function useFocusOnNavigate() {
+  const main = useRef<HTMLElement>(null);
+  const { pathname } = useLocation();
+  const previous = useRef(pathname);
+  useEffect(() => {
+    if (previous.current !== pathname) main.current?.focus({ preventScroll: true });
+    previous.current = pathname;
+  }, [pathname]);
+  return main;
+}
+
+export function Shell() {
+  const main = useFocusOnNavigate();
+  const isOnline = useIsOnline();
+  useEffect(() => {
+    const news = listenForNews();
+    return news.close;
+  }, []);
+  return (
+    <div className="with-tabs">
+      <a href="#main" className="btn skip">
+        Skip to content
+      </a>
+      {!isOnline && (
+        <p className="offline" role="status">
+          No signal. The schedule, map and your pass still work.
+        </p>
+      )}
+      <Header />
+      <main id="main" ref={main} tabIndex={-1}>
+        <Outlet />
+      </main>
+      <Footer />
+      <nav className="tabs" aria-label="Sections">
+        {TABS.map((tab) => (
+          <NavLink key={tab.to} to={tab.to} end={tab.to === "/"}>
+            <Icon name={tab.icon} />
+            {tab.label}
+          </NavLink>
+        ))}
+      </nav>
+      <ScrollRestoration />
+    </div>
+  );
+}

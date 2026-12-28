@@ -1,0 +1,26 @@
+.mural {
+  --ground: var(--haldi);
+  min-height: 100%;
+  padding: 2rem var(--gutter) 4rem;
+  background: var(--haldi);
+}
+.mural h1 {
+  margin-bottom: 0.75rem;
+}
+.mural-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(clamp(6rem, 17vw, 11rem), 1fr));
+  align-items: end;
+  gap: 1.25rem 1rem;
+  margin-top: 2.5rem;
+}
+.mural-grid li:nth-child(5n + 2) {
+  scale: 1.12;
+}
+.mural-grid li:nth-child(7n + 4) {
+  scale: 0.86;
+}
+.mural-grid .mine {
+  outline: 4px solid var(--geru);
+  outline-offset: 4px;
+}

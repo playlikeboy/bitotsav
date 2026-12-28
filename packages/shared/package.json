@@ -1,0 +1,24 @@
+{
+  "name": "@bitotsav/shared",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./campus.json": "./src/campus.json",
+    "./events-2026.json": "./src/events-2026.json"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --coverage"
+  },
+  "dependencies": {
+    "@noble/curves": "2.5.2",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "vitest": "4.1.12",
+    "@vitest/coverage-v8": "4.1.12"
+  },
+  "sideEffects": false
+}

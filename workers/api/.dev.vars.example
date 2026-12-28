@@ -1,0 +1,11 @@
+# Copy to .dev.vars for local work. In production these are Worker secrets (see docs/RUNBOOK.md).
+# Any random string. It keys session, code, roster, stamp and wristband hashes.
+APP_SECRET=change-me
+# 32 random bytes as 64 hex characters: openssl rand -hex 32
+PASS_SIGNING_KEY=1111111111111111111111111111111111111111111111111111111111111111
+VAPID_PRIVATE_KEY=2222222222222222222222222222222222222222222222222222222222222222
+# Cloudflare's always-passes test pair. The site key here replaces the real one in wrangler.jsonc.
+TURNSTILE_SITE_KEY=1x00000000000000000000AA
+TURNSTILE_SECRET=1x0000000000000000000000000000000AA
+# Comma-separated. These people become admins when they sign in.
+ADMIN_EMAILS=admin@example.com

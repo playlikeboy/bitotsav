@@ -1,0 +1,61 @@
+name: Android app
+
+# Only runs for people who can push, because it uses the signing key.
+on:
+  push:
+    branches: [main]
+    paths: ["apps/android/**", ".github/workflows/android.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          gradle-version: 9.9.4
+      - name: Build and sign
+        working-directory: apps/android
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEYSTORE: ${{ runner.temp }}/release.p12
+          VERSION_CODE: ${{ github.run_number }}
+        run: |
+          test -n "$KEYSTORE_BASE64" || { echo "::error::Set the ANDROID_KEYSTORE_* secrets. See docs/RUNBOOK.md."; exit 1; }
+          base64 -d <<< "$KEYSTORE_BASE64" > "$ANDROID_KEYSTORE"
+          gradle --no-daemon lintRelease assembleRelease
+          rm "$ANDROID_KEYSTORE"
+          cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/bitotsav.apk"
+      - name: Check the signature
+        run: |
+          signer=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner
+          "$signer" verify --print-certs "$RUNNER_TEMP/bitotsav.apk" | tee "$RUNNER_TEMP/certs.txt"
+          wanted=$(grep -o '"ANDROID_CERT_SHA256": "[^"]*"' workers/api/wrangler.jsonc | cut -d'"' -f4 | tr -d ':' | tr 'A-F' 'a-f')
+          grep -q "SHA-256 digest: $wanted" "$RUNNER_TEMP/certs.txt" || { echo "::error::The site trusts a different key, so the app would show a browser bar."; exit 1; }
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: app-${{ github.run_number }}
+        run: |
+          gh release create "$TAG" "$RUNNER_TEMP/bitotsav.apk" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest \
+            --title "Bitotsav for Android, build $GITHUB_RUN_NUMBER" \
+            --notes "Download bitotsav.apk on your phone and open it. Android asks once if your browser may install apps."

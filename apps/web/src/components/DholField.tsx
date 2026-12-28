@@ -1,0 +1,46 @@
+import type { DholSide, DholState } from "@bitotsav/shared";
+import type { CSSProperties, ReactNode } from "react";
+import { Creature } from "../art/Creature.tsx";
+import "../styles/play.css";
+
+const NAMES: Record<DholSide, string> = { haldi: "Haldi", geru: "Geru" };
+export const sideName = (side: DholSide): string => NAMES[side];
+
+export function dholCall(state: DholState | undefined, left: number): string {
+  if (!state) return "Finding the battle…";
+  if (state.phase === "waiting") return "Waiting for one more drummer. Send a friend the link.";
+  if (state.phase === "lobby") return `Next battle in ${left}`;
+  if (state.phase === "play") return `Drum! ${left} seconds`;
+  return state.winner === "draw" || !state.winner ? "A dead heat" : `${NAMES[state.winner]} wins`;
+}
+
+interface DholFieldProps {
+  state: DholState | undefined;
+  side?: DholSide | undefined;
+  children: ReactNode;
+}
+
+/** The whole screen is the rope: whoever drums faster floods it with their colour. */
+export function DholField({ state, side, children }: DholFieldProps) {
+  const team = (name: DholSide) => (
+    <div>
+      <h2>{NAMES[name]}</h2>
+      <p>
+        {state?.players[name] ?? 0} drumming{side === name && ", you too"}
+      </p>
+    </div>
+  );
+  return (
+    <div className="dhol" style={{ "--rope": state?.rope ?? 0 } as CSSProperties}>
+      <div className="dhol-sides">
+        {team("haldi")}
+        {team("geru")}
+      </div>
+      <div className="dhol-middle">{children}</div>
+      <div className="dhol-pull" aria-hidden="true">
+        <Creature seed="haldi-side" species="elephant" />
+        <Creature seed="geru-team" species="bull" />
+      </div>
+    </div>
+  );
+}
