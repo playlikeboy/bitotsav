@@ -22,18 +22,21 @@ function seed() {
   const tokens = {};
   const users = [];
   const sessions = [];
+  const log = [];
   for (const [key, { email, name, role = "attendee" }] of Object.entries(PEOPLE)) {
     const id = randomUUID();
     const token = randomBytes(32).toString("base64url");
     const isBit = email.endsWith("@bitmesra.ac.in");
     tokens[key] = token;
     users.push(row([id, email, name, "9876543210", isBit ? "BIT Mesra" : "Ranchi University", isBit ? "BTECH/10001/24" : null, isBit ? 1 : 0, role, now]));
+    log.push(row([id, "Signed up a new crew member with a long description", key, "seeded for the tests", now]));
     sessions.push(row([createHmac("sha256", secret).update(`session:${token}`).digest("base64url"), id, now + DAY_MS]));
   }
   writeFileSync(TOKENS_FILE, JSON.stringify(tokens));
   return [
     `INSERT INTO users (id, email, name, phone, college, roll, is_bit, role, created_at) VALUES ${users.join(",\n")};`,
     `INSERT INTO sessions (token_hash, user_id, expires_at) VALUES ${sessions.join(",\n")};`,
+    `INSERT INTO audit (actor_id, action, target, detail, at) VALUES ${log.join(",\n")};`,
   ].join("\n");
 }
 

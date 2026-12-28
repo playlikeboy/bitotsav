@@ -1,4 +1,4 @@
-import { Failure, Loading } from "../../components/parts.tsx";
+import { Failure, Loading, TableWrap } from "../../components/parts.tsx";
 import { ago } from "../../lib/fest.ts";
 import { useApi } from "../../lib/store.ts";
 
@@ -15,7 +15,7 @@ export function LogPanel() {
   const { data, error, reload } = useApi<LogRow[]>("/admin/audit");
   if (!data) return error ? <Failure error={error} onRetry={reload} /> : <Loading />;
   return (
-    <div className="table-wrap">
+    <TableWrap label="What the crew changed">
       <table>
         <thead>
           <tr>
@@ -36,6 +36,6 @@ export function LogPanel() {
           ))}
         </tbody>
       </table>
-    </div>
+    </TableWrap>
   );
 }

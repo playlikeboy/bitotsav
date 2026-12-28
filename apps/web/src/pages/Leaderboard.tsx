@@ -1,5 +1,5 @@
 import { Link } from "react-router";
-import { Empty, Failure, Loading, Page } from "../components/parts.tsx";
+import { Empty, Failure, Loading, Page, TableWrap } from "../components/parts.tsx";
 import { useEvents, useSquad } from "../lib/fest.ts";
 import { useApi } from "../lib/store.ts";
 
@@ -24,7 +24,7 @@ export default function Leaderboard() {
       )}
       {data && data.squads.length > 0 && (
         <div className="stack-l">
-          <div className="table-wrap">
+          <TableWrap label="Squads by points">
             <table>
               <thead>
                 <tr>
@@ -52,7 +52,7 @@ export default function Leaderboard() {
                 ))}
               </tbody>
             </table>
-          </div>
+          </TableWrap>
           <section className="stack">
             <h2>Results by event</h2>
             <ul className="rows">

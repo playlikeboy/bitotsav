@@ -63,6 +63,14 @@ export const Loading = ({ what = "Loading" }: { what?: string }) => (
   </p>
 );
 
+/** A wide table that scrolls sideways on a phone. It takes focus so arrow keys can scroll it too. */
+export const TableWrap = ({ label, children }: { label: string; children: ReactNode }) => (
+  // biome-ignore lint/a11y/noNoninteractiveTabindex: without focus, people on a keyboard cannot scroll it
+  <section className="table-wrap" aria-label={label} tabIndex={0}>
+    {children}
+  </section>
+);
+
 type FieldProps = Omit<ComponentProps<"input">, "id"> & { label: string; hint?: ReactNode };
 
 export function Field({ label, hint, ...input }: FieldProps) {

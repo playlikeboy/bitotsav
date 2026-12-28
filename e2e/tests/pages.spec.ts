@@ -67,6 +67,7 @@ test("every admin section is accessible", async ({ page, context }) => {
   for (const name of ["People", "Events", "Announcements", "Print", "Settings", "Log"]) {
     await page.getByRole("button", { name, exact: true }).click();
     await expect(page.getByRole("button", { name, exact: true })).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByText("Loading")).toHaveCount(0);
     const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
     expect(violations.map(({ id, nodes }) => `${name} ${id}: ${nodes[0]?.html}`)).toEqual([]);
   }

@@ -1,6 +1,6 @@
 import { formatId, type PassStatus, ROLES, type Role, type Tier } from "@bitotsav/shared";
 import { type FormEvent, useDeferredValue, useState } from "react";
-import { Choices, Failure, Loading } from "../../components/parts.tsx";
+import { Choices, Failure, Loading, TableWrap } from "../../components/parts.tsx";
 import { api } from "../../lib/api.ts";
 import { useMe } from "../../lib/fest.ts";
 import { useAction, useApi } from "../../lib/store.ts";
@@ -119,7 +119,7 @@ export function PeoplePanel() {
         <Failure error={change.error ?? error} />
         {!data && <Loading />}
         {data && (
-          <div className="table-wrap">
+          <TableWrap label="People">
             <table>
               <thead>
                 <tr>
@@ -162,7 +162,7 @@ export function PeoplePanel() {
             </table>
             {!data.length && <p>Nobody matches.</p>}
             {data.length === 50 && <p className="muted">Showing the newest 50. Search to narrow it down.</p>}
-          </div>
+          </TableWrap>
         )}
       </section>
       <RosterForm />
