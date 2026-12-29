@@ -18,7 +18,7 @@
 | Map       | Campus drawn from OpenStreetMap, your position, walking time, what is on where                                                        |
 | Games     | Dhol battle with a big-screen page (`/stage`), Where in BIT?, stamp trail with printable posters                                      |
 | Creative  | An animal for everyone, all of them together on the wall                                                                              |
-| News      | Live updates to open phones, urgent alerts to closed ones                                                                             |
+| Alerts    | News from the admin page, and event starts sent by themselves, to open pages and closed phones. An inbox behind the bell              |
 | Admin     | Settings, people, night pass list, event edits, results, entry lists as CSV, printing, change log                                     |
 | App       | Installable site and an Android app                                                                                                   |
 

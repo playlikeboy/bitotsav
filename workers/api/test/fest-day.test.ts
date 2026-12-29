@@ -170,7 +170,7 @@ describe("shared answers", () => {
     await read();
     await env.DB.prepare("INSERT INTO announcements (title, body, created_at) VALUES ('Behind the cache', '', 1)").run();
     expect(await read()).not.toBe("Behind the cache");
-    await admin.send("POST", "/admin/announcements", { title: "Rain at Upper Lawn", body: "", urgent: false });
+    await admin.send("POST", "/admin/announcements", { title: "Rain at Upper Lawn", body: "", toPhones: false });
     expect(await read()).toBe("Rain at Upper Lawn");
   });
 });

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { canonicalEmail, EVENT_STATUSES, GIVEN_ROLES, PASS_STATUSES, SQUAD_MAX, ZONES } from "./constants.ts";
+import { canonicalEmail, EVENT_STATUSES, GIVEN_ROLES, PASS_STATUSES, SQUAD_MAX, START_CHOICES, ZONES } from "./constants.ts";
 import { parseId } from "./pass.ts";
 
 const singleLine = (max: number) =>
@@ -73,7 +73,18 @@ export const guessSchema = z.object({
     .max(5),
 });
 
-export const pushSchema = z.object({ endpoint: z.url().max(1000) });
+const pushEndpoint = z.url().max(1000);
+/** What a browser gives us so that only it can read our messages: a 65-byte P-256 key and a 16-byte secret. */
+export const pushSchema = z.object({
+  endpoint: pushEndpoint,
+  keys: z.object({ p256dh: base64Url(87), auth: base64Url(22) }),
+  /** Left out when the browser renews by itself, so the earlier choice stays. */
+  events: z.enum(START_CHOICES).optional(),
+  /** The address this one takes over from, when the browser changed it. */
+  replaces: pushEndpoint.optional(),
+});
+export type PushSubscriptionInput = z.infer<typeof pushSchema>;
+export const pushOffSchema = z.object({ endpoint: pushEndpoint });
 
 const scanBase = z.object({
   id: z.uuid(),
@@ -108,6 +119,8 @@ export const settingsSchema = z
     passesOpen: z.boolean(),
     arenaCapacity: z.number().int().min(0).max(100_000),
     helpEmail: emailSchema.nullable(),
+    startAlerts: z.boolean(),
+    alertMinutes: z.number().int().min(0).max(60),
   })
   .partial();
 
@@ -130,10 +143,17 @@ export const resultsSchema = z.object({
   places: z.array(z.object({ position: z.number().int().min(1).max(3), squadId: z.string().max(40) })).max(3),
 });
 
+/** A page on this site. "//evil.example" and "https:" are other sites, so one slash and no colon. */
+const pagePath = z
+  .string()
+  .max(200)
+  .regex(/^\/(?!\/)[\w/?=&.%-]*$/, "Pick a page on this site");
+
 export const announcementSchema = z.object({
   title: z.string().trim().min(3).max(80),
   body: z.string().trim().max(400),
-  urgent: z.boolean(),
+  url: pagePath.nullable().default(null),
+  toPhones: z.boolean(),
 });
 
 export const personPatchSchema = z.object({ role: z.enum(GIVEN_ROLES), name: singleLine(60) }).partial();

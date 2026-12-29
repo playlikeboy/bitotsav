@@ -18,5 +18,6 @@ export async function tidy(env: Env, now = Date.now()) {
     env.DB.prepare("DELETE FROM presence"),
     env.DB.prepare("DELETE FROM voided"),
     env.DB.prepare("DELETE FROM roster"),
+    env.DB.prepare("DELETE FROM push_subscriptions"),
   ]);
 }

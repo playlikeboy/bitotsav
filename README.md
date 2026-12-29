@@ -15,7 +15,7 @@ The line-up shown is Bitotsav '26, labelled as such. Dates for 2027 are set in t
 - **Map** of the real campus, with your position, walking times and what is on at each place.
 - **Games**: Dhol battle (the whole crowd on one screen), Where in BIT?, and a stamp trail around campus.
 - **The wall**, where everyone's animal appears, drawn in the Khovar style of Hazaribagh.
-- **Gate, help desk and admin** pages: scanning, wristbands, results, news, urgent alerts, the night pass list, printing and a change log.
+- **Gate, help desk and admin** pages: scanning, wristbands, results, news, phone alerts, the night pass list, printing and a change log.
 - **[Logo and theme](https://bitotsav.campusloop.space/brand)** for 2027, "Jungle ki Aag", with a day and a night look, posters and a download kit.
 - Works offline, installs to the home screen, and has an [Android app](https://github.com/playlikeboy/bitotsav/releases/latest/download/bitotsav.apk).
 

@@ -1,10 +1,11 @@
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { Link, NavLink, Outlet, ScrollRestoration, useLocation } from "react-router";
 import { Logo } from "../art/Logo.tsx";
+import { useHasUnread } from "../lib/alerts.ts";
 import { useMe, useNow } from "../lib/fest.ts";
-import { listenForNews } from "../lib/live.ts";
 import { type Theme, useTheme } from "../lib/theme.ts";
 import { Icon, type IconName } from "./icons.tsx";
+import { LiveAlerts } from "./LiveAlerts.tsx";
 import { Choices } from "./parts.tsx";
 
 const TABS: readonly { to: string; label: string; icon: IconName }[] = [
@@ -24,6 +25,17 @@ const watchOnline = (listener: () => void) => {
   };
 };
 const useIsOnline = () => useSyncExternalStore(watchOnline, () => navigator.onLine);
+
+function Bell() {
+  const hasUnread = useHasUnread();
+  return (
+    <NavLink to="/alerts" className="top-bell">
+      <Icon name="bell" />
+      {hasUnread && <span className="top-dot" />}
+      <span className="sr-only">{hasUnread ? "Alerts, something new" : "Alerts"}</span>
+    </NavLink>
+  );
+}
 
 function Header() {
   const { data: me } = useMe();
@@ -45,6 +57,7 @@ function Header() {
         ))}
         <NavLink to="/leaderboard">Leaderboard</NavLink>
       </nav>
+      <Bell />
       <NavLink to={me ? "/me" : "/login"} className="top-me">
         {me ? (me.name?.split(" ")[0] ?? "Your account") : "Sign in"}
       </NavLink>
@@ -72,6 +85,9 @@ function Footer() {
         <ul>
           <li>
             <Link to="/squad">Your squad</Link>
+          </li>
+          <li>
+            <Link to="/alerts">Alerts</Link>
           </li>
           <li>
             <Link to="/wall">The wall</Link>
@@ -129,10 +145,6 @@ function useFocusOnNavigate() {
 export function Shell() {
   const main = useFocusOnNavigate();
   const isOnline = useIsOnline();
-  useEffect(() => {
-    const news = listenForNews();
-    return news.close;
-  }, []);
   return (
     <div className="with-tabs">
       <a href="#main" className="btn skip">
@@ -144,6 +156,7 @@ export function Shell() {
         </p>
       )}
       <Header />
+      <LiveAlerts />
       <main id="main" ref={main} tabIndex={-1}>
         <Outlet />
       </main>

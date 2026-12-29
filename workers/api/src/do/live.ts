@@ -1,11 +1,29 @@
 import { DurableObject } from "cloudflare:workers";
+import type { AlertKind, LiveAlert } from "@bitotsav/shared";
 import type { Env } from "../env.ts";
-import { sendPush, vapidHeader } from "../lib/push.ts";
+import { forgetPhones, phonesFor } from "../lib/phones.ts";
+import { type PushMessage, pushSender } from "../lib/push.ts";
 
-export type LiveMessage = { type: "announcement" } | { type: "events" } | { type: "leaderboard" } | { type: "crowd"; zone: string; inside: number };
+export type LiveMessage =
+  { type: "announcement" } | { type: "alert"; alert: LiveAlert } | { type: "events" } | { type: "leaderboard" } | { type: "crowd"; zone: string; inside: number };
+
+interface PushJob {
+  message: PushMessage;
+  eventIds: string[];
+  keepSeconds: number;
+  startedAt: number;
+  /** The last phone that was sent this alert. */
+  cursor: number;
+}
 
 const PUSH_BATCH = 100;
 const PUSH_GAP_MS = 500;
+const JOBS_AT_ONCE = 5;
+const JOB_PREFIX = "job:";
+/** Padded, so the oldest alert sorts first. */
+const jobKey = (id: number) => `${JOB_PREFIX}${String(id).padStart(12, "0")}`;
+/** How long an alert waits for a phone that is off. Nobody needs to hear that a show began hours ago. */
+const KEEP_SECONDS: Record<AlertKind, number> = { news: 12 * 3600, start: 3600 };
 /** Past this, phones keep the page they have and refresh when opened. Crew always get in. */
 const MAX_PUBLIC_SOCKETS = 10_000;
 
@@ -56,54 +74,49 @@ export class LiveHub extends DurableObject<Env> {
     if (this.ctx.getTags(socket).includes("public")) this.publicCount -= 1;
   }
 
-  /**
-   * Walks every subscription in batches, one alarm each, so a big crowd never hits a request
-   * limit. A second alert during a run starts again from the first phone, under a new number.
-   */
-  async startPush() {
-    const run = (await this.ctx.storage.get<number>("pushRun")) ?? 0;
-    await this.ctx.storage.put({ pushCursor: 0, pushRun: run + 1 });
+  /** Shows an alert on every open page at once, then starts pushing it to phones. */
+  async announce(alert: LiveAlert): Promise<void> {
+    this.broadcast({ type: "alert", alert });
+    const { id, title, body, url, kind, eventIds } = alert;
+    const job: PushJob = { message: { id, title, body, url }, eventIds, keepSeconds: KEEP_SECONDS[kind], startedAt: Date.now(), cursor: 0 };
+    await this.ctx.storage.put(jobKey(id), job);
     await this.ctx.storage.setAlarm(Date.now());
   }
 
-  override async alarm() {
-    const cursor = await this.ctx.storage.get<number>("pushCursor");
-    if (cursor === undefined) return;
-    const run = await this.ctx.storage.get<number>("pushRun");
-    const isReplaced = async () => (await this.ctx.storage.get<number>("pushRun")) !== run;
-    const { results } = await this.env.DB.prepare("SELECT id, endpoint FROM push_subscriptions WHERE id > ? ORDER BY id LIMIT ?")
-      .bind(cursor, PUSH_BATCH)
-      .all<{ id: number; endpoint: string }>();
-    const last = results.at(-1);
-    if (!last) {
-      if (await isReplaced()) return;
-      await this.ctx.storage.delete("pushCursor");
-      return;
-    }
+  /** Phones that have not had the alert yet will not get it. */
+  async withdraw(id: number): Promise<void> {
+    await this.ctx.storage.delete(jobKey(id));
+    this.broadcast({ type: "announcement" });
+  }
 
-    const tokens = new Map<string, string>();
-    const outcomes = await Promise.allSettled(
-      results.map(({ endpoint }) => {
-        const { origin } = new URL(endpoint);
-        const token = tokens.get(origin) ?? vapidHeader(this.env, endpoint, Date.now());
-        tokens.set(origin, token);
-        return sendPush(endpoint, token);
-      }),
+  /**
+   * Each alert walks through the phones in batches, one batch an alarm, so a big crowd never
+   * hits a request limit. Alerts sent close together each keep their own place and take turns.
+   */
+  override async alarm() {
+    const jobs = await this.ctx.storage.list<PushJob>({ prefix: JOB_PREFIX, limit: JOBS_AT_ONCE });
+    for (const [key, job] of jobs) await this.pushBatch(key, job);
+    const waiting = await this.ctx.storage.list({ prefix: JOB_PREFIX, limit: 1 });
+    if (waiting.size) await this.ctx.storage.setAlarm(Date.now() + PUSH_GAP_MS);
+  }
+
+  private async pushBatch(key: string, job: PushJob): Promise<void> {
+    const isStale = Date.now() > job.startedAt + job.keepSeconds * 1000;
+    const phones = isStale ? [] : await phonesFor(this.env, job.eventIds, job.cursor, PUSH_BATCH);
+    const send = pushSender(this.env);
+    const outcomes = await Promise.allSettled(phones.map((phone) => send(phone, job.message, job.keepSeconds)));
+    const deliveries = outcomes.map((outcome) => (outcome.status === "fulfilled" ? outcome.value : "failed"));
+    const failed = deliveries.filter((delivery) => delivery === "failed").length;
+    if (failed) console.error("push_failed", failed, "of", phones.length);
+    await forgetPhones(
+      this.env,
+      phones.filter((_, i) => deliveries[i] === "gone").map((phone) => phone.id),
     );
-    const gone = results.filter((_, i) => {
-      const outcome = outcomes[i];
-      return outcome?.status === "fulfilled" && !outcome.value;
-    });
-    const failed = outcomes.filter((outcome) => outcome.status === "rejected").length;
-    if (failed) console.error("push_failed", failed);
-    if (gone.length) {
-      await this.env.DB.prepare(`DELETE FROM push_subscriptions WHERE id IN (${gone.map(() => "?").join(",")})`)
-        .bind(...gone.map((row) => row.id))
-        .run();
-    }
-    if (await isReplaced()) return;
-    await this.ctx.storage.put("pushCursor", last.id);
-    await this.ctx.storage.setAlarm(Date.now() + PUSH_GAP_MS);
+
+    const last = phones.at(-1);
+    if (!last || phones.length < PUSH_BATCH) await this.ctx.storage.delete(key);
+    // It may have been taken down while this batch was on its way.
+    else if (await this.ctx.storage.get(key)) await this.ctx.storage.put(key, { ...job, cursor: last.id });
   }
 }
 

@@ -1,0 +1,166 @@
+/* The bell in the top bar. Its dot is the one bright thing there, so it needs no number. */
+.top-bell {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-right: -1rem;
+  margin-left: auto;
+}
+.top-bell + .top-me {
+  margin-left: 0;
+}
+.top-bell svg {
+  width: 1.6rem;
+  height: 1.6rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.top-bell[aria-current="page"] svg {
+  fill: var(--haldi);
+}
+.top-dot {
+  position: absolute;
+  top: 0.45rem;
+  right: 0.4rem;
+  width: 0.8rem;
+  height: 0.8rem;
+  border: 2px solid var(--ground);
+  border-radius: 50%;
+  background: var(--bad);
+}
+.on-palash .top-dot {
+  background: var(--bark);
+}
+/* An alert that arrives while the page is open. It drops from the top, clear of the tabs and the map's sheet. */
+.toasts {
+  position: fixed;
+  z-index: 25;
+  top: calc(env(safe-area-inset-top) + 0.75rem);
+  right: 0.75rem;
+  left: 0.75rem;
+  pointer-events: none;
+}
+@media (min-width: 52rem) {
+  .top-bell {
+    margin-left: 0;
+  }
+  .toasts {
+    top: 4.25rem;
+  }
+}
+.toast {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0.75rem;
+  max-width: 30rem;
+  margin-left: auto;
+  padding: 0.9rem 0.5rem 0.9rem 1rem;
+  border: 2px solid var(--ink);
+  border-radius: 3px;
+  box-shadow: 0 0.6rem 1.5rem rgb(42 13 28 / 0.35);
+  pointer-events: auto;
+  animation: toast-drop 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.15);
+}
+.toast svg {
+  width: 1.75rem;
+  height: 1.75rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.toast > svg {
+  transform-origin: 50% 10%;
+  animation: bell-ring 0.9s 0.3s ease-out;
+}
+.toast-title {
+  font-size: var(--large);
+  font-weight: 750;
+  line-height: 1.2;
+}
+.toast a {
+  display: inline-block;
+  padding: 0.35rem 0;
+  font-weight: 650;
+}
+.toast-close {
+  display: grid;
+  place-items: center;
+  align-self: start;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-top: -0.4rem;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+@keyframes toast-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-120%);
+  }
+}
+@keyframes bell-ring {
+  20% {
+    transform: rotate(16deg);
+  }
+  45% {
+    transform: rotate(-12deg);
+  }
+  70% {
+    transform: rotate(7deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .toast,
+  .toast > svg {
+    animation: none;
+  }
+}
+
+.alert-layout {
+  display: grid;
+  gap: 2.5rem;
+}
+.alert-item {
+  display: grid;
+  grid-template-columns: 2.75rem minmax(0, 1fr);
+  gap: 1rem;
+  padding: 1rem 0;
+  border-top: 1px solid var(--rule);
+}
+.alert-item:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+.alert-item > svg {
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0.55rem;
+  border-radius: 50%;
+  background: var(--clay);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.alert-start > svg {
+  background: var(--haldi);
+  color: var(--bark);
+}
+.alert-item h3 + p {
+  margin-top: 0.25rem;
+}
+@media (min-width: 60rem) {
+  .alert-layout {
+    grid-template-columns: minmax(0, 1fr) 22rem;
+    gap: 4rem;
+  }
+}

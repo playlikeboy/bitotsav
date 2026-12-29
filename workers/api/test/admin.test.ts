@@ -200,7 +200,7 @@ describe("events and results", () => {
 
 describe("announcements, settings and printing", () => {
   it("publishes and removes an announcement", async () => {
-    await admin.send("POST", "/admin/announcements", { title: "Rain on day 2", body: "Moving indoors.", urgent: false });
+    await admin.send("POST", "/admin/announcements", { title: "Rain on day 2", body: "Moving indoors.", toPhones: false });
     const { data } = await call<{ announcements: { id: number; title: string }[] }>("/now");
     expect(data.announcements[0]?.title).toBe("Rain on day 2");
     await admin.send("DELETE", `/admin/announcements/${data.announcements[0]?.id}`);

@@ -27,7 +27,8 @@
     { "name": "RL_USER", "namespace_id": "260102", "simple": { "limit": 60, "period": 60 } },
     { "name": "RL_SOCKET", "namespace_id": "260103", "simple": { "limit": 1500, "period": 60 } }
   ],
-  "triggers": { "crons": ["30 21 * * *"] },
+  // Every minute for event starts, and once a night to clear old sessions.
+  "triggers": { "crons": ["* * * * *", "30 21 * * *"] },
   "vars": {
     "ORIGIN": "https://bitotsav.campusloop.space",
     "EMAIL_DAILY_LIMIT": "5000",

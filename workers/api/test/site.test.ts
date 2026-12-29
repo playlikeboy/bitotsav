@@ -1,7 +1,6 @@
-import { runDurableObjectAlarm, runInDurableObject } from "cloudflare:test";
 import { env } from "cloudflare:workers";
-import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { type LiveHub, liveHub } from "../src/do/live.ts";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { liveHub } from "../src/do/live.ts";
 import { getSettings, passExpiryDay, saveSettings } from "../src/lib/settings.ts";
 import { tidy } from "../src/lib/tidy.ts";
 import { call, ORIGIN, type Person, person, raw, scan, withPass } from "./helpers.ts";
@@ -157,85 +156,6 @@ describe("live updates", () => {
     expect((await call<{ arena: string }>("/now", FRESH)).data.arena).toBe("full");
     await saveSettings(env, { ...(await getSettings(env)), arenaCapacity: 5000 });
     expect((await call<{ arena: string }>("/now", FRESH)).data.arena).toBe("quiet");
-  });
-});
-
-describe("push alerts", () => {
-  let owner: Person;
-  beforeAll(async () => {
-    owner = await person();
-  });
-  const subscribe = (endpoint: string, who = owner) => who.send("POST", "/push", { endpoint });
-
-  it("needs an account and keeps the five newest phones of each", async () => {
-    expect((await call("/push", { method: "POST", body: { endpoint: "https://fcm.googleapis.com/fcm/send/x" } })).status).toBe(401);
-    const collector = await person();
-    for (let i = 0; i < 8; i++) await subscribe(`https://fcm.googleapis.com/fcm/send/phone-${i}`, collector);
-    const { results } = await env.DB.prepare("SELECT endpoint FROM push_subscriptions WHERE user_id = ? ORDER BY id").bind(collector.id).all<{ endpoint: string }>();
-    expect(results.map((row) => row.endpoint.at(-1))).toEqual(["3", "4", "5", "6", "7"]);
-  });
-
-  it("only accepts real browser push services", async () => {
-    const bad = [
-      "http://fcm.googleapis.com/x",
-      "https://evil.example/x",
-      "https://fcm.googleapis.com.evil.example/x",
-      "https://fcm.googleapis.com:8443/x",
-      "https://user@fcm.googleapis.com/x",
-      "https://169.254.169.254/latest",
-      "https://a.b.notify.windows.com/x",
-    ];
-    for (const endpoint of bad) expect((await subscribe(endpoint)).error?.code, endpoint).toBe("bad_endpoint");
-    expect((await subscribe("https://fcm.googleapis.com/fcm/send/abc")).status).toBe(200);
-  });
-
-  it("alerts every phone once and forgets phones that are gone", async () => {
-    await env.DB.prepare("DELETE FROM push_subscriptions").run();
-    await subscribe("https://fcm.googleapis.com/fcm/send/alive");
-    await subscribe("https://updates.push.services.mozilla.com/wpush/gone");
-    const calls: Request[] = [];
-    vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
-      const request = new Request(input as string, init as RequestInit);
-      calls.push(request);
-      return new Response(null, { status: request.url.endsWith("gone") ? 410 : 201 });
-    });
-    const hub = liveHub(env);
-    await runInDurableObject(hub, (instance: LiveHub) => instance.startPush());
-    await vi.waitFor(() => expect(calls).toHaveLength(2));
-    while (await runDurableObjectAlarm(hub));
-    expect(calls).toHaveLength(2);
-    expect(calls[0]?.headers.get("Authorization")).toMatch(/^vapid t=[\w-]+\.[\w-]+\.[\w-]+, k=[\w-]+$/);
-    expect(await calls[0]?.text()).toBe("");
-    const { results } = await env.DB.prepare("SELECT endpoint FROM push_subscriptions").all<{ endpoint: string }>();
-    expect(results.map((row) => row.endpoint)).toEqual(["https://fcm.googleapis.com/fcm/send/alive"]);
-  });
-
-  it("starts again from the first phone when a second alert interrupts a run", async () => {
-    await env.DB.prepare("DELETE FROM push_subscriptions").run();
-    await subscribe("https://fcm.googleapis.com/fcm/send/patient");
-    let calls = 0;
-    await runInDurableObject(liveHub(env), async (instance: LiveHub, state) => {
-      vi.spyOn(globalThis, "fetch").mockImplementation(async () => {
-        calls += 1;
-        // The second alert lands while the first is still being delivered.
-        if (calls === 1) await instance.startPush();
-        return new Response(null, { status: 201 });
-      });
-      await instance.startPush();
-      await instance.alarm();
-      expect(await state.storage.get("pushCursor")).toBe(0);
-      await instance.alarm();
-      await instance.alarm();
-      expect(await state.storage.get("pushCursor")).toBeUndefined();
-      await state.storage.deleteAlarm();
-    });
-    expect(calls).toBe(2);
-  });
-
-  it("unsubscribes", async () => {
-    await subscribe("https://web.push.apple.com/bye");
-    await owner.send("DELETE", "/push", { endpoint: "https://web.push.apple.com/bye" });
-    expect(await env.DB.prepare("SELECT 1 FROM push_subscriptions WHERE endpoint LIKE '%bye'").first()).toBeNull();
   });
 });
 

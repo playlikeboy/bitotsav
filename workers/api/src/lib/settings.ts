@@ -8,6 +8,8 @@ const DEFAULTS: FestSettings = {
   passesOpen: true,
   arenaCapacity: 5000,
   helpEmail: null,
+  startAlerts: true,
+  alertMinutes: 10,
 };
 
 export async function getSettings(env: Env): Promise<FestSettings> {

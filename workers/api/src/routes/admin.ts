@@ -9,6 +9,7 @@ import { ApiError, ok, param, readBody } from "../lib/http.ts";
 import { audit, findEvent } from "../lib/rows.ts";
 import { requireRole, roleOf } from "../lib/session.ts";
 import { getSettings, saveSettings } from "../lib/settings.ts";
+import { forgetStart } from "../lib/starts.ts";
 import { STAMP_PLACES } from "./play.ts";
 import { rosterRoutes } from "./roster.ts";
 
@@ -127,6 +128,7 @@ export const adminRoutes = new Hono<AppEnv>()
     const assignments = fields.map(([key]) => `${EVENT_COLUMNS[key as keyof FestEvent]} = ?`).join(", ");
     const [updated] = await c.env.DB.batch([
       c.env.DB.prepare(`UPDATE events SET ${assignments} WHERE id = ?`).bind(...fields.map(([, value]) => value), id),
+      ...(patch.status === "delayed" ? [forgetStart(c.env, id)] : []),
       audit(c.env, c.get("user").id, "event.edit", id, patch),
     ]);
     if (!updated?.meta.changes) throw new ApiError(404, "no_event", "No such event.");
@@ -179,21 +181,28 @@ export const adminRoutes = new Hono<AppEnv>()
     return ok(c, { saved: places.length });
   })
   .post("/announcements", async (c) => {
-    const { title, body, urgent } = await readBody(c, announcementSchema);
-    await c.env.DB.batch([
-      c.env.DB.prepare("INSERT INTO announcements (title, body, urgent, created_at) VALUES (?, ?, ?, ?)").bind(title, body, urgent ? 1 : 0, Date.now()),
-      audit(c.env, c.get("user").id, "announce", null, { title, urgent }),
+    const { title, body, url, toPhones } = await readBody(c, announcementSchema);
+    const [added] = await c.env.DB.batch<{ id: number }>([
+      c.env.DB.prepare("INSERT INTO announcements (title, body, url, urgent, created_at) VALUES (?, ?, ?, ?, ?) RETURNING id").bind(
+        title,
+        body,
+        url,
+        toPhones ? 1 : 0,
+        Date.now(),
+      ),
+      audit(c.env, c.get("user").id, "announce", null, { title, toPhones }),
     ]);
+    const id = added?.results[0]?.id;
+    if (id === undefined) throw new Error("The announcement was not stored");
     const hub = liveHub(c.env);
-    c.executionCtx.waitUntil(Promise.all([hub.broadcast({ type: "announcement" }), urgent ? hub.startPush() : null]));
-    return ok(c, { sent: true }, 201);
+    c.executionCtx.waitUntil(toPhones ? hub.announce({ id, title, body, url, kind: "news", eventIds: [] }) : hub.broadcast({ type: "announcement" }));
+    return ok(c, { id }, 201);
   })
   .delete("/announcements/:id", async (c) => {
-    await c.env.DB.batch([
-      c.env.DB.prepare("DELETE FROM announcements WHERE id = ?").bind(Number(param(c, "id"))),
-      audit(c.env, c.get("user").id, "announce.delete", param(c, "id")),
-    ]);
-    c.executionCtx.waitUntil(liveHub(c.env).broadcast({ type: "announcement" }));
+    const id = Number(param(c, "id"));
+    if (!Number.isSafeInteger(id)) throw new ApiError(404, "no_announcement", "No such announcement.");
+    await c.env.DB.batch([c.env.DB.prepare("DELETE FROM announcements WHERE id = ?").bind(id), audit(c.env, c.get("user").id, "announce.delete", String(id))]);
+    c.executionCtx.waitUntil(liveHub(c.env).withdraw(id));
     return ok(c, { deleted: true });
   })
   .post("/print/bands", async (c) => {

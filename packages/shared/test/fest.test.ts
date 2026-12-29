@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  announcementSchema,
   CLUES,
   CLUES_PER_DAY,
   canonicalEmail,
@@ -7,11 +8,13 @@ import {
   deviceSchema,
   EVENTS_2026,
   eventsOverlap,
+  eventWindow,
   findPlace,
   gateDayStart,
   isBitEmail,
   istDay,
   locate,
+  niceTime,
   PLACES,
   profileSchema,
   ropePosition,
@@ -43,6 +46,14 @@ describe("2026 line-up", () => {
     expect(eventsOverlap(slot(1, "09:00", "12:00"), slot(1, "12:00", "15:00"))).toBe(false);
     expect(eventsOverlap(slot(1, "09:00", "12:00"), slot(2, "09:00", "12:00"))).toBe(false);
     expect(eventsOverlap(slot(1, "23:00", "02:00"), slot(1, "23:30", "23:45"))).toBe(true);
+  });
+  it("turns day and clock into Indian time", () => {
+    const window = eventWindow({ day: 2, startsAt: "21:30", endsAt: "00:30" }, "2027-03-19");
+    expect(window?.map((at) => new Date(at).toISOString())).toEqual(["2027-03-20T16:00:00.000Z", "2027-03-20T19:00:00.000Z"]);
+    expect(eventWindow({ day: 1, startsAt: "09:00", endsAt: "10:00" }, null)).toBeNull();
+  });
+  it("writes a clock the way people say it", () => {
+    expect(["09:00", "18:30", "00:00", "12:00"].map(niceTime)).toEqual(["9 am", "6:30 pm", "12 am", "12 pm"]);
   });
 });
 
@@ -122,5 +133,13 @@ describe("input rules", () => {
     expect(scanSchema.safeParse({ ...base, method: "code", payload: "nope" }).success).toBe(false);
     expect(scanSchema.safeParse({ ...base, method: "psychic", payload: "x" }).success).toBe(false);
     expect(deviceSchema.safeParse({ deviceKey: "short" }).success).toBe(false);
+  });
+});
+
+describe("announcement links", () => {
+  const isAllowed = (url: string) => announcementSchema.safeParse({ title: "Food stalls", body: "", toPhones: true, url }).success;
+  it("stay on this site", () => {
+    expect(["/", "/map?place=shorbagh-1", "/events/battle-of-bands"].map(isAllowed)).toEqual([true, true, true]);
+    expect(["//evil.example", "/\\evil.example", "https://evil.example", "javascript:alert(1)", "events"].some(isAllowed)).toBe(false);
   });
 });

@@ -1,4 +1,4 @@
-import type { Category, EventStatus, PassStatus, Role, Zone } from "./constants.ts";
+import type { AlertKind, Category, EventStatus, PassStatus, Role, Zone } from "./constants.ts";
 
 export interface FestEvent {
   id: string;
@@ -74,9 +74,19 @@ export interface Announcement {
   id: number;
   title: string;
   body: string;
-  urgent: boolean;
+  kind: AlertKind;
+  /** A page on this site that the alert opens. */
+  url: string | null;
+  /** Whether it was pushed to phones, and not only put on the news list. */
+  toPhones: boolean;
   createdAt: number;
 }
+
+/** What an open page shows, and what a push carries under encryption. */
+export type LiveAlert = Pick<Announcement, "id" | "title" | "body" | "kind" | "url"> & {
+  /** The events that are starting. Empty for news. */
+  eventIds: string[];
+};
 
 export interface FestSettings {
   editionName: string;
@@ -86,6 +96,10 @@ export interface FestSettings {
   passesOpen: boolean;
   arenaCapacity: number;
   helpEmail: string | null;
+  /** Whether phones are told by themselves when an event is about to begin. */
+  startAlerts: boolean;
+  /** How many minutes before the start that alert goes out. */
+  alertMinutes: number;
 }
 
 export interface SquadView {

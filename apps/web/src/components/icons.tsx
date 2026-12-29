@@ -6,6 +6,8 @@ const PATHS = {
   pass: "M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h2v2h-2zM18 18h1v1h-1M18 14h1M14 19h1",
   pause: "M8.5 5v14M15.5 5v14",
   resume: "M8 5l11 7-11 7z",
+  bell: "M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15zM10 21h4M12 3v2",
+  close: "M6 6l12 12M18 6 6 18",
   star: "m12 4 2.4 5 5.6.7-4.1 3.8 1.1 5.5-5-2.8-5 2.8 1.1-5.5L4 9.7 9.6 9z",
 } as const;
 

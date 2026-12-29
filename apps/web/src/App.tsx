@@ -56,6 +56,7 @@ const router = createBrowserRouter([
           { path: "/play/dhol", element: page(() => import("./pages/Dhol.tsx")) },
           { path: "/play/stamps", element: page(() => import("./pages/Stamps.tsx")) },
           { path: "/s/:code", element: page(() => import("./pages/StampClaim.tsx")) },
+          { path: "/alerts", element: page(() => import("./pages/Alerts.tsx")) },
           { path: "/wall", element: page(() => import("./pages/Wall.tsx")) },
           { path: "/leaderboard", element: page(() => import("./pages/Leaderboard.tsx")) },
           { path: "/pass", element: page(() => import("./pages/Pass.tsx")) },

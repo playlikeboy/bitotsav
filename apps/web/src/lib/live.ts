@@ -1,3 +1,4 @@
+import type { LiveAlert } from "@bitotsav/shared";
 import { refreshSoon } from "./store.ts";
 
 const PING_MS = 40_000;
@@ -83,19 +84,28 @@ export function connect(path: string, { onMessage, onStatus }: Handlers): Connec
   };
 }
 
-const PATHS: Record<string, string> = { announcement: "/now", events: "/events", leaderboard: "/leaderboard" };
+type NewsMessage = { type: "alert"; alert: LiveAlert } | { type: "announcement" | "events" | "leaderboard" };
+
+const PATHS: Record<NewsMessage["type"], readonly string[]> = {
+  alert: ["/now", "/alerts"],
+  announcement: ["/now", "/alerts"],
+  events: ["/events"],
+  leaderboard: ["/leaderboard"],
+};
+const ALL_PATHS = [...new Set(Object.values(PATHS).flat())];
 
 /** After a gap, such as a locked phone, everything is fetched again in case news was missed. */
-export function listenForNews(): Connection {
+export function listenForNews(onAlert?: (alert: LiveAlert) => void): Connection {
   let wasOpen = false;
   return connect("/live", {
     onMessage: (message) => {
-      const path = PATHS[(message as { type: string }).type];
-      if (path) refreshSoon(path);
+      const news = message as NewsMessage;
+      for (const path of PATHS[news.type] ?? []) refreshSoon(path);
+      if (news.type === "alert") onAlert?.(news.alert);
     },
     onStatus: (isOpen) => {
       if (!isOpen) return;
-      if (wasOpen) for (const path of Object.values(PATHS)) refreshSoon(path);
+      if (wasOpen) for (const path of ALL_PATHS) refreshSoon(path);
       wasOpen = true;
     },
   });

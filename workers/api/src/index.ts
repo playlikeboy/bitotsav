@@ -4,6 +4,7 @@ import type { AppEnv, Env } from "./env.ts";
 import { ApiError } from "./lib/http.ts";
 import { renderPage, renderSitemap } from "./lib/page.ts";
 import { sameOriginOnly, securityHeaders } from "./lib/security.ts";
+import { announceStarts } from "./lib/starts.ts";
 import { tidy } from "./lib/tidy.ts";
 import { adminRoutes } from "./routes/admin.ts";
 import { authRoutes } from "./routes/auth.ts";
@@ -18,6 +19,8 @@ export { DholRoom } from "./do/dhol.ts";
 export { LiveHub } from "./do/live.ts";
 
 const MAX_BODY_BYTES = 64 * 1024;
+/** The same text as in wrangler.jsonc. */
+const EVERY_MINUTE = "* * * * *";
 const ANDROID_PACKAGE = "space.campusloop.bitotsav";
 
 const api = new Hono<AppEnv>()
@@ -76,5 +79,5 @@ app.onError((error, c) => {
 
 export default {
   fetch: app.fetch,
-  scheduled: (_event, env, ctx) => ctx.waitUntil(tidy(env)),
+  scheduled: (event, env, ctx) => ctx.waitUntil(event.cron === EVERY_MINUTE ? announceStarts(env) : tidy(env)),
 } satisfies ExportedHandler<Env>;

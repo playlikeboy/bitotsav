@@ -1,4 +1,4 @@
-import type { Announcement, FestEvent, Me, SquadView } from "@bitotsav/shared";
+import type { AlertKind, Announcement, FestEvent, Me, SquadView } from "@bitotsav/shared";
 import type { Env, UserRow } from "../env.ts";
 
 interface EventRow {
@@ -53,11 +53,24 @@ export async function findEvent(env: Env, id: string): Promise<FestEvent | null>
   return row && toEvent(row);
 }
 
-export async function listAnnouncements(env: Env, limit = 20): Promise<Announcement[]> {
-  const { results } = await env.DB.prepare("SELECT id, title, body, urgent, created_at FROM announcements ORDER BY id DESC LIMIT ?")
-    .bind(limit)
-    .all<{ id: number; title: string; body: string; urgent: number; created_at: number }>();
-  return results.map((row) => ({ id: row.id, title: row.title, body: row.body, urgent: row.urgent === 1, createdAt: row.created_at }));
+interface AlertRow {
+  id: number;
+  title: string;
+  body: string;
+  kind: AlertKind;
+  url: string | null;
+  urgent: number;
+  created_at: number;
+}
+
+/** Newest first. Leave the kind out for news and event starts together. */
+export async function listAlerts(env: Env, limit: number, kind: AlertKind | null = null): Promise<Announcement[]> {
+  const { results } = await env.DB.prepare(
+    "SELECT id, title, body, kind, url, urgent, created_at FROM announcements WHERE ?1 IS NULL OR kind = ?1 ORDER BY id DESC LIMIT ?2",
+  )
+    .bind(kind, limit)
+    .all<AlertRow>();
+  return results.map(({ urgent, created_at, ...row }) => ({ ...row, toPhones: urgent === 1, createdAt: created_at }));
 }
 
 export const STAMP_XP = 10;

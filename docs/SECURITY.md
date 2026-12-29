@@ -27,7 +27,9 @@ A pass QR code holds a certificate and a live signature.
 - Sessions, codes and the emails on the night pass list are stored as keyed hashes. A copy of the database cannot be used to sign in.
 - Cookies are `__Host-`, `HttpOnly`, `Secure` and `SameSite=Lax`. Every write and socket must come from the site itself.
 - The content security policy allows no inline code. Input is checked with schemas, and all SQL is parameterised.
-- Push alerts carry no text. The phone fetches the news from the site.
+- Push alerts are encrypted for each phone (RFC 8291), so Google, Apple and Mozilla carry them unread.
+- Alerts work without an account. A phone is stored once its push service has accepted a message, so made-up addresses never get in. Each network is rate limited, and 20,000 signed-out phones is the most we keep.
+- An alert can only open a page on this site. The server checks that when it is written, and the phone checks it again when it is tapped.
 - Phone numbers, roll numbers, scans and the night pass list are erased 90 days after the fest.
 - Changes made by admins are logged.
 

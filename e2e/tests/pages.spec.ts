@@ -11,6 +11,7 @@ const PUBLIC = [
   "/play",
   "/play/where",
   "/play/dhol",
+  "/alerts",
   "/wall",
   "/leaderboard",
   "/brand",

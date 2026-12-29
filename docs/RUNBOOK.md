@@ -49,6 +49,17 @@ Day events need no pass, so there is no gate for them. A night pass opens the ar
 
 The list is stored as keyed hashes. The page can check one address but cannot show the list, so keep the original file somewhere safe.
 
+## Alerts
+
+Admin, then "Announcements", holds everything.
+
+- **News you write.** Give it a headline and pick the page it opens. "Send to phones" is on by default, and the page shows how many phones that is. Untick it for news that can wait.
+- **Event starts.** Phones are told 10 minutes before each event, once the first day is set. You can change the minutes or switch this off.
+- **A delay.** Set the event to "delayed" and write a note. When you set it to "live", phones are told that it has started. If you give it a new time instead, they are told before that time.
+- **A mistake.** "Take down" removes it from the site and stops it going to more phones. Phones that already showed it keep it, so follow up with a correction.
+
+A push reaches about 100 phones every second or two. People with the site open see it at once.
+
 ## Gate day
 
 **Before the gates open**

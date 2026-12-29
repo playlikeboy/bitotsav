@@ -1,14 +1,15 @@
-import { type FestSettings, gateDayStart, pushSchema } from "@bitotsav/shared";
+import { type FestSettings, gateDayStart } from "@bitotsav/shared";
 import { Hono } from "hono";
 import { liveHub } from "../do/live.ts";
 import type { AppEnv, Env } from "../env.ts";
 import { cached } from "../lib/cache.ts";
 import { hmac } from "../lib/crypto.ts";
-import { ApiError, ok, readBody, withoutInternal } from "../lib/http.ts";
-import { isPushEndpoint, vapidPublicKey } from "../lib/push.ts";
-import { listAnnouncements, listEvents } from "../lib/rows.ts";
-import { limitSockets, limitWrites, requireRole } from "../lib/session.ts";
+import { ok, withoutInternal } from "../lib/http.ts";
+import { vapidPublicKey } from "../lib/push.ts";
+import { listAlerts, listEvents } from "../lib/rows.ts";
+import { limitSockets } from "../lib/session.ts";
 import { getSettings } from "../lib/settings.ts";
+import { pushRoutes } from "./push.ts";
 
 export type CrowdLevel = "quiet" | "busy" | "full";
 const BUSY_RATIO = 0.6;
@@ -16,7 +17,8 @@ const FULL_RATIO = 0.95;
 const WALL_SIZE = 240;
 const SEED_LENGTH = 12;
 const WALL_KEPT_MS = 10_000;
-const MAX_PHONES_ALERTED = 5;
+const NEWS_SHOWN = 20;
+const ALERTS_SHOWN = 50;
 
 async function crowdLevel(env: Env, settings: FestSettings): Promise<CrowdLevel> {
   const row = await env.DB.prepare("SELECT COUNT(*) AS inside FROM presence WHERE zone = 'arena' AND inside = 1 AND changed_at >= ?")
@@ -33,10 +35,12 @@ export const creatureSeed = async (env: Env, userId: string) => (await hmac(env,
 async function loadNow(env: Env) {
   const settings = await getSettings(env);
   const { helpEmail, editionName, startDate, days, passesOpen } = settings;
+  const [newest] = await listAlerts(env, 1);
   return {
     settings: { helpEmail, editionName, startDate, days, passesOpen },
     arena: await crowdLevel(env, settings),
-    announcements: await listAnnouncements(env),
+    announcements: await listAlerts(env, NEWS_SHOWN, "news"),
+    newestAlert: newest?.id ?? 0,
   };
 }
 
@@ -82,29 +86,11 @@ export const publicRoutes = new Hono<AppEnv>()
     }),
   )
   .get("/events", async (c) => ok(c, await cached(c, "events", () => listEvents(c.env))))
+  .get("/alerts", async (c) => ok(c, await cached(c, "alerts", () => listAlerts(c.env, ALERTS_SHOWN))))
   .get("/leaderboard", async (c) => ok(c, await cached(c, "leaderboard", () => loadLeaderboard(c.env))))
   .get("/wall", async (c) => ok(c, await cached(c, "wall", () => loadWall(c.env), WALL_KEPT_MS)))
   .get("/live", async (c) => {
     await limitSockets(c);
     return liveHub(c.env).fetch(new Request(c.req.raw, { headers: withoutInternal(c.req.raw.headers) }));
   })
-  .post("/push", requireRole("attendee"), limitWrites, async (c) => {
-    const { endpoint } = await readBody(c, pushSchema);
-    if (!isPushEndpoint(endpoint)) throw new ApiError(422, "bad_endpoint", "This browser's push service is not supported.");
-    const userId = c.get("user").id;
-    await c.env.DB.batch([
-      c.env.DB.prepare("INSERT INTO push_subscriptions (endpoint, user_id) VALUES (?, ?) ON CONFLICT (endpoint) DO UPDATE SET user_id = excluded.user_id").bind(
-        endpoint,
-        userId,
-      ),
-      c.env.DB.prepare(
-        "DELETE FROM push_subscriptions WHERE user_id = ?1 AND id NOT IN (SELECT id FROM push_subscriptions WHERE user_id = ?1 ORDER BY id DESC LIMIT ?2)",
-      ).bind(userId, MAX_PHONES_ALERTED),
-    ]);
-    return ok(c, { subscribed: true });
-  })
-  .delete("/push", requireRole("attendee"), limitWrites, async (c) => {
-    const { endpoint } = await readBody(c, pushSchema);
-    await c.env.DB.prepare("DELETE FROM push_subscriptions WHERE endpoint = ?").bind(endpoint).run();
-    return ok(c, { subscribed: false });
-  });
+  .route("/push", pushRoutes);

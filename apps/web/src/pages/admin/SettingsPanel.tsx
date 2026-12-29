@@ -10,7 +10,7 @@ function Form({ settings }: { settings: FestSettings }) {
   const [isSaved, setIsSaved] = useState(false);
   const save = useAction(async (form: FormData) => {
     const text = (name: string) => String(form.get(name) ?? "").trim();
-    const body: FestSettings = {
+    const body: Omit<FestSettings, "startAlerts" | "alertMinutes"> = {
       editionName: text("editionName"),
       startDate: text("startDate") || null,
       days: Number(text("days")),

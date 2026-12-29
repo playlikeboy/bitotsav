@@ -1,4 +1,4 @@
-import type { Announcement, FestEvent, FestSettings, Me, SquadView } from "@bitotsav/shared";
+import { type Announcement, type FestEvent, type FestSettings, type Me, niceTime, type SquadView } from "@bitotsav/shared";
 import { useSyncExternalStore } from "react";
 import { serverNow } from "./clock.ts";
 import { type Entry, useApi } from "./store.ts";
@@ -6,11 +6,16 @@ import { type Entry, useApi } from "./store.ts";
 export interface Now {
   settings: Pick<FestSettings, "helpEmail" | "editionName" | "startDate" | "days" | "passesOpen">;
   arena: "quiet" | "busy" | "full";
+  /** News only. Event starts are on the alerts page. */
   announcements: Announcement[];
+  /** The newest alert of any kind, or 0. Newer than the last one read means the bell has a dot. */
+  newestAlert: number;
   serverTime: number;
   turnstileKey: string;
   pushKey: string;
 }
+
+export { eventWindow, niceTime } from "@bitotsav/shared";
 
 type Loaded<T> = Entry<T> & { reload: () => void };
 
@@ -28,26 +33,6 @@ const IST_OFFSET_MS = 19_800_000;
 const DAY_MS = 86_400_000;
 const MINUTE_MS = 60_000;
 
-const minutesOf = (clock: string) => {
-  const [hours = 0, minutes = 0] = clock.split(":").map(Number);
-  return hours * 60 + minutes;
-};
-
-/** Start and end in ms, or null until the fest has dates. An event that ends "before" it starts runs past midnight. */
-export function eventWindow(event: Pick<FestEvent, "day" | "startsAt" | "endsAt">, startDate: string | null | undefined): [number, number] | null {
-  if (!startDate) return null;
-  const midnight = Date.parse(`${startDate}T00:00:00Z`) - IST_OFFSET_MS + (event.day - 1) * DAY_MS;
-  const [start, end] = [minutesOf(event.startsAt), minutesOf(event.endsAt)];
-  return [midnight + start * MINUTE_MS, midnight + (end > start ? end : end + 1440) * MINUTE_MS];
-}
-
-const clockFormat = new Intl.DateTimeFormat("en-IN", { hour: "numeric", minute: "2-digit", hour12: true, timeZone: "UTC" });
-/** "09:00" to "9 am". */
-export const niceTime = (clock: string): string =>
-  clockFormat
-    .format(minutesOf(clock) * MINUTE_MS)
-    .replace(":00", "")
-    .toLowerCase();
 export const timeRange = (event: Pick<FestEvent, "startsAt" | "endsAt">): string => `${niceTime(event.startsAt)} to ${niceTime(event.endsAt)}`;
 
 const dateFormat = new Intl.DateTimeFormat("en-IN", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });

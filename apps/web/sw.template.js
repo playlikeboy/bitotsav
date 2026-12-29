@@ -42,22 +42,66 @@ self.addEventListener("fetch", (event) => {
   event.respondWith(caches.match(request, { cacheName: CACHE }).then((saved) => saved ?? fetch(request)));
 });
 
-/** The push itself is empty. The words come from our own server, not through the push service. */
-async function announce() {
-  const fallback = { title: "Bitotsav", body: "There is a new announcement." };
-  let news = fallback;
+const SOMETHING_NEW = { id: 0, title: "Bitotsav", body: "There is a new alert.", url: "/alerts" };
+
+/** The words travel sealed, and only this browser can open them. An empty push means we fetch them. */
+async function readAlert(data) {
   try {
-    const reply = await (await fetch("/api/now")).json();
-    news = reply.data.announcements[0] ?? fallback;
+    if (data) return data.json();
+    const reply = await (await fetch("/api/alerts")).json();
+    return reply.data[0] ?? SOMETHING_NEW;
   } catch {
-    news = fallback;
+    return SOMETHING_NEW;
   }
-  await self.registration.showNotification(news.title, { body: news.body, icon: "/icon-192.png", badge: "/badge.png", tag: `news-${news.id ?? 0}` });
 }
 
-self.addEventListener("push", (event) => event.waitUntil(announce()));
+async function showAlert(data) {
+  const { id, title, body, url } = await readAlert(data);
+  await self.registration.showNotification(title, {
+    body,
+    icon: "/icon-192.png",
+    badge: "/badge.png",
+    // The same alert arriving twice replaces itself. Different alerts stack up.
+    tag: `alert-${id}`,
+    data: { url: url ?? "/alerts" },
+  });
+}
+
+self.addEventListener("push", (event) => event.waitUntil(showAlert(event.data)));
+
+/** Only ever a page on this site, whatever the message says. */
+function pageOf(url) {
+  const target = new URL(url ?? "/alerts", self.location.origin);
+  return target.origin === self.location.origin ? target.href : `${self.location.origin}/alerts`;
+}
+
+/** Someone scanning at the gate or running the big screen must not lose their page. */
+const isBusyPage = ({ url }) => /^\/(crew|stage)\b/.test(new URL(url).pathname);
+
+async function openPage(url) {
+  const windows = await self.clients.matchAll({ type: "window" });
+  const free = windows.find((window) => !isBusyPage(window));
+  if (!free) return self.clients.openWindow(url);
+  await free.focus();
+  return free.navigate(url);
+}
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
-  event.waitUntil(self.clients.matchAll({ type: "window" }).then((windows) => (windows[0] ? windows[0].focus() : self.clients.openWindow("/"))));
+  event.waitUntil(openPage(pageOf(event.notification.data?.url)));
 });
+
+/** Browsers sometimes replace a phone's address. Without this, alerts would stop with no warning. */
+async function renew({ oldSubscription, newSubscription }) {
+  const options = oldSubscription?.options;
+  const subscription = newSubscription ?? (options && (await self.registration.pushManager.subscribe(options)));
+  if (!subscription) return;
+  const { endpoint, keys } = subscription.toJSON();
+  await fetch("/api/push", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ endpoint, keys, replaces: oldSubscription?.endpoint }),
+  });
+}
+
+self.addEventListener("pushsubscriptionchange", (event) => event.waitUntil(renew(event)));

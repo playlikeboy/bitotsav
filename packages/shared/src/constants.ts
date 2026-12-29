@@ -17,6 +17,14 @@ export type Category = (typeof CATEGORIES)[number];
 export const EVENT_STATUSES = ["scheduled", "live", "delayed", "done", "cancelled"] as const;
 export type EventStatus = (typeof EVENT_STATUSES)[number];
 
+/** News is written by an admin. A start is written by the clock when an event is about to begin. */
+export const ALERT_KINDS = ["news", "start"] as const;
+export type AlertKind = (typeof ALERT_KINDS)[number];
+
+/** Which event starts a phone wants to hear about. News reaches every phone that has alerts on. */
+export const START_CHOICES = ["all", "mine", "none"] as const;
+export type StartChoice = (typeof START_CHOICES)[number];
+
 export const SQUAD_MAX = 8;
 export const BIT_EMAIL_DOMAIN = "bitmesra.ac.in";
 export const BIT_COLLEGE = "BIT Mesra";
