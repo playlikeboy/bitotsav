@@ -1,7 +1,7 @@
-import { ROLES, type Role } from "@bitotsav/shared";
+import { canonicalEmail, ROLES, type Role } from "@bitotsav/shared";
 import type { MiddlewareHandler } from "hono";
 import { deleteCookie, getCookie, setCookie } from "hono/cookie";
-import type { AppContext, AppEnv, UserRow } from "../env.ts";
+import type { AppContext, AppEnv, Env, UserRow } from "../env.ts";
 import { hmac, randomToken } from "./crypto.ts";
 import { ApiError } from "./http.ts";
 
@@ -9,6 +9,23 @@ const COOKIE = "__Host-sid";
 const SESSION_DAYS = 60;
 const DAY_MS = 86_400_000;
 const COOKIE_OPTIONS = { path: "/", secure: true, httpOnly: true, sameSite: "Lax" } as const;
+
+const isAdminEmail = (env: Env, email: string) =>
+  (env.ADMIN_EMAILS ?? "")
+    .toLowerCase()
+    .split(",")
+    .map((entry) => canonicalEmail(entry.trim()))
+    .includes(email);
+
+/**
+ * Only the ADMIN_EMAILS secret makes someone an admin, and it is read on every request. So a
+ * changed database row cannot open the admin page, and taking an address off the list closes
+ * it at once. The stored role only says who is gate crew.
+ */
+export function roleOf(env: Env, { email, role }: Pick<UserRow, "email" | "role">): Role {
+  if (isAdminEmail(env, email)) return "admin";
+  return role === "admin" ? "attendee" : role;
+}
 
 export async function startSession(c: AppContext, userId: string) {
   const token = randomToken();
@@ -30,13 +47,14 @@ export async function endSession(c: AppContext) {
 export async function currentUser(c: AppContext): Promise<UserRow | null> {
   const token = getCookie(c, COOKIE);
   if (!token) return null;
-  return c.env.DB.prepare(
+  const user = await c.env.DB.prepare(
     `SELECT u.id, u.email, u.name, u.phone, u.college, u.roll, u.is_bit, u.role
      FROM sessions s JOIN users u ON u.id = s.user_id
      WHERE s.token_hash = ? AND s.expires_at > ?`,
   )
     .bind(await hmac(c.env, "session", token), Date.now())
     .first<UserRow>();
+  return user && { ...user, role: roleOf(c.env, user) };
 }
 
 /** Roles are ordered: an admin can do everything crew can. */

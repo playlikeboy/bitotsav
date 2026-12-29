@@ -11,13 +11,13 @@ import {
 } from "@bitotsav/shared";
 import { Hono } from "hono";
 import { liveHub } from "../do/live.ts";
-import type { AppEnv } from "../env.ts";
+import type { AppEnv, UserRow } from "../env.ts";
 import { forgetCached } from "../lib/cache.ts";
 import { hmac, stampCode } from "../lib/crypto.ts";
 import { newBand } from "../lib/gate.ts";
 import { ApiError, ok, param, readBody } from "../lib/http.ts";
 import { audit, findEvent } from "../lib/rows.ts";
-import { requireRole } from "../lib/session.ts";
+import { requireRole, roleOf } from "../lib/session.ts";
 import { getSettings, saveSettings } from "../lib/settings.ts";
 import { promoteWaitlist } from "../lib/waitlist.ts";
 import { STAMP_PLACES } from "./play.ts";
@@ -100,8 +100,11 @@ export const adminRoutes = new Hono<AppEnv>()
        ORDER BY u.created_at DESC LIMIT ?2`,
     )
       .bind(like(query), PAGE)
-      .all();
-    return ok(c, results);
+      .all<Pick<UserRow, "email" | "role">>();
+    return ok(
+      c,
+      results.map((row) => ({ ...row, role: roleOf(c.env, row) })),
+    );
   })
   .patch("/people/:id", async (c) => {
     const id = param(c, "id");

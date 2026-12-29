@@ -43,6 +43,16 @@ describe("signing in with an emailed code", () => {
     expect((await verify("boss@example.com", codeFor("boss@example.com"))).data.role).toBe("admin");
   });
 
+  it("takes the admin role back at the next sign-in from people who left the list", async () => {
+    await ask("former@example.com");
+    await verify("former@example.com", codeFor("former@example.com"));
+    await env.DB.prepare("UPDATE users SET role = 'admin' WHERE email = 'former@example.com'").run();
+    await env.DB.prepare("DELETE FROM otps").run();
+    await ask("former@example.com");
+    expect((await verify("former@example.com", codeFor("former@example.com"))).data.role).toBe("attendee");
+    expect(await env.DB.prepare("SELECT role FROM users WHERE email = 'former@example.com'").first("role")).toBe("attendee");
+  });
+
   it("refuses to send without a passed browser check", async () => {
     isHuman = false;
     const refused = await ask("robot@example.com");

@@ -48,6 +48,29 @@ describe("who may administer", () => {
   });
 });
 
+describe("the admin list", () => {
+  it("ignores an admin role that only the database knows about", async () => {
+    const intruder = await person();
+    await env.DB.prepare("UPDATE users SET role = 'admin' WHERE id = ?").bind(intruder.id).run();
+    expect((await intruder.get("/admin/overview")).status).toBe(403);
+    expect((await intruder.get("/crew/stats")).status).toBe(403);
+    expect((await intruder.get<{ role: string }>("/auth/me")).data.role).toBe("attendee");
+    const { data } = await admin.get<{ id: string; role: string }[]>(`/admin/people?q=${encodeURIComponent(intruder.email)}`);
+    expect(data).toMatchObject([{ id: intruder.id, role: "attendee" }]);
+  });
+
+  it("lets a listed address in whatever the database says", async () => {
+    await env.DB.prepare("UPDATE users SET role = 'attendee' WHERE id = ?").bind(admin.id).run();
+    expect((await admin.get("/admin/overview")).status).toBe(200);
+  });
+
+  it("never lets an admin make another admin", async () => {
+    const someone = await person();
+    expect((await admin.send("PATCH", `/admin/people/${someone.id}`, { role: "admin" })).status).toBe(422);
+    expect((await someone.get("/admin/overview")).status).toBe(403);
+  });
+});
+
 describe("people and passes", () => {
   it("finds people by part of a name and treats wildcards as plain text", async () => {
     const someone = await person({ name: "Zubeida 100% Real" });

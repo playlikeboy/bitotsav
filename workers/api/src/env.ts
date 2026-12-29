@@ -23,7 +23,7 @@ export interface Env {
   PASS_SIGNING_KEY: string;
   VAPID_PRIVATE_KEY: string;
   TURNSTILE_SECRET: string;
-  /** Comma-separated. These people become admins when they sign in. */
+  /** Comma-separated. The only people who can open the admin page. Read on every request. */
   ADMIN_EMAILS: string;
 }
 

@@ -94,7 +94,8 @@ export async function person(options: PersonOptions = {}): Promise<Person> {
   const { role = "attendee", isBit = true, hasProfile = true } = options;
   const number = ++people;
   const id = crypto.randomUUID();
-  const email = isBit ? `btech${number}.${id.slice(0, 6)}@bitmesra.ac.in` : `visitor${number}.${id.slice(0, 6)}@example.com`;
+  // vitest.config.ts lists this address in ADMIN_EMAILS. Each test file has one admin.
+  const email = role === "admin" ? "second@example.com" : isBit ? `btech${number}.${id.slice(0, 6)}@bitmesra.ac.in` : `visitor${number}.${id.slice(0, 6)}@example.com`;
   const college = options.college ?? (isBit ? "BIT Mesra" : "XISS Ranchi");
   const token = randomToken();
   await env.DB.batch([

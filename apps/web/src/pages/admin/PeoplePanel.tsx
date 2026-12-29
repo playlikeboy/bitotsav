@@ -1,8 +1,7 @@
-import { formatId, type PassStatus, ROLES, type Role, type Tier } from "@bitotsav/shared";
+import { formatId, GIVEN_ROLES, type PassStatus, type Role, type Tier } from "@bitotsav/shared";
 import { type FormEvent, useDeferredValue, useState } from "react";
 import { Choices, Failure, Loading, TableWrap } from "../../components/parts.tsx";
 import { api } from "../../lib/api.ts";
-import { useMe } from "../../lib/fest.ts";
 import { useAction, useApi } from "../../lib/store.ts";
 import { RosterForm } from "./RosterForm.tsx";
 
@@ -98,7 +97,6 @@ export function PeoplePanel() {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<(typeof FILTERS)[number]["value"]>("all");
   const search = useDeferredValue(query.trim());
-  const { data: me } = useMe();
   const { data, error, reload } = useApi<PersonRow[]>(`/admin/people?q=${encodeURIComponent(search)}&filter=${filter}`);
   const change = useAction(async (path: string, body: unknown) => {
     await api(path, { method: "PATCH", body });
@@ -144,12 +142,13 @@ export function PeoplePanel() {
                     <td>
                       <select
                         aria-label={`Role for ${row.name ?? row.email}`}
+                        title={row.role === "admin" ? "Admins are set on the server, not here" : undefined}
                         className="input"
                         value={row.role}
-                        disabled={row.id === me?.id || change.isBusy}
+                        disabled={row.role === "admin" || change.isBusy}
                         onChange={(event) => void change.run(`/admin/people/${row.id}`, { role: event.target.value })}
                       >
-                        {ROLES.map((role) => (
+                        {(row.role === "admin" ? (["admin"] as const) : GIVEN_ROLES).map((role) => (
                           <option key={role} value={role}>
                             {ROLE_LABELS[role]}
                           </option>

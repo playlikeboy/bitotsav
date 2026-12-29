@@ -1,5 +1,7 @@
 export const ROLES = ["attendee", "crew", "admin"] as const;
 export type Role = (typeof ROLES)[number];
+/** What an admin can make someone. Admins themselves come from a server setting, never from a screen. */
+export const GIVEN_ROLES = ["attendee", "crew"] as const satisfies readonly Role[];
 
 /** `day` opens the campus gate. `night` also opens the arena. */
 export const TIERS = ["day", "night"] as const;

@@ -1,4 +1,4 @@
-import { BIT_COLLEGE, canonicalEmail, isBitEmail, istDay, otpRequestSchema, otpVerifySchema } from "@bitotsav/shared";
+import { BIT_COLLEGE, isBitEmail, istDay, otpRequestSchema, otpVerifySchema } from "@bitotsav/shared";
 import { Hono } from "hono";
 import { getCookie, setCookie } from "hono/cookie";
 import type { AppContext, AppEnv, Env, UserRow } from "../env.ts";
@@ -6,7 +6,7 @@ import { hmac, randomOtp, randomToken, safeEqual } from "../lib/crypto.ts";
 import { sendOtp } from "../lib/email.ts";
 import { ApiError, ok, readBody } from "../lib/http.ts";
 import { toMe } from "../lib/rows.ts";
-import { currentUser, endSession, startSession } from "../lib/session.ts";
+import { currentUser, endSession, roleOf, startSession } from "../lib/session.ts";
 
 const OTP_MINUTES = 10;
 const MAX_ATTEMPTS = 5;
@@ -14,13 +14,6 @@ const MAX_SENDS_PER_BROWSER = 5;
 const MAX_SENDS_PER_EMAIL = 10;
 const SEND_WINDOW_MS = 3_600_000;
 const BROWSER_COOKIE = "__Host-otp";
-
-const isAdminEmail = (env: Env, email: string) =>
-  (env.ADMIN_EMAILS ?? "")
-    .toLowerCase()
-    .split(",")
-    .map((entry) => canonicalEmail(entry.trim()))
-    .includes(email);
 
 async function requireHuman(c: AppContext, token: string) {
   const response = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
@@ -93,10 +86,10 @@ async function consumeOtp(env: Env, email: string, browser: string, code: string
 const upsertUser = (env: Env, email: string) =>
   env.DB.prepare(
     `INSERT INTO users (id, email, is_bit, college, role, created_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6)
-     ON CONFLICT (email) DO UPDATE SET role = CASE WHEN ?5 = 'admin' THEN 'admin' ELSE users.role END
+     ON CONFLICT (email) DO UPDATE SET role = CASE WHEN ?5 = 'admin' OR users.role = 'admin' THEN ?5 ELSE users.role END
      RETURNING id, email, name, phone, college, roll, is_bit, role`,
   )
-    .bind(crypto.randomUUID(), email, isBitEmail(email) ? 1 : 0, isBitEmail(email) ? BIT_COLLEGE : null, isAdminEmail(env, email) ? "admin" : "attendee", Date.now())
+    .bind(crypto.randomUUID(), email, isBitEmail(email) ? 1 : 0, isBitEmail(email) ? BIT_COLLEGE : null, roleOf(env, { email, role: "attendee" }), Date.now())
     .first<UserRow>();
 
 export const authRoutes = new Hono<AppEnv>()

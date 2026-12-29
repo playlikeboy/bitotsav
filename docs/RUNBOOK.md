@@ -15,13 +15,13 @@ To undo a bad deploy: `npx wrangler rollback` in `workers/api`. To undo a bad da
 
 Set with `npx wrangler secret put NAME` in `workers/api`. Keep a copy somewhere safe outside the repo.
 
-| Name                | What it is                                            | If it changes                                                                       |
-| ------------------- | ----------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| `APP_SECRET`        | 32 random bytes in hex. Keys every stored hash        | Everyone is signed out. The hostel list, printed stamps and wristbands stop working |
-| `PASS_SIGNING_KEY`  | 32 random bytes in hex. Signs passes                  | Phones get a new code when they next open their pass with a signal                  |
-| `VAPID_PRIVATE_KEY` | 32 random bytes in hex. Signs alerts                  | Everyone must turn alerts on again                                                  |
-| `TURNSTILE_SECRET`  | From the Turnstile widget for the domain              | Sign-in stops until it matches the site key                                         |
-| `ADMIN_EMAILS`      | Comma-separated. They become admins when they sign in | Removing an address does not demote someone. Do that in the admin page              |
+| Name                | What it is                                             | If it changes                                                                       |
+| ------------------- | ------------------------------------------------------ | ----------------------------------------------------------------------------------- |
+| `APP_SECRET`        | 32 random bytes in hex. Keys every stored hash         | Everyone is signed out. The hostel list, printed stamps and wristbands stop working |
+| `PASS_SIGNING_KEY`  | 32 random bytes in hex. Signs passes                   | Phones get a new code when they next open their pass with a signal                  |
+| `VAPID_PRIVATE_KEY` | 32 random bytes in hex. Signs alerts                   | Everyone must turn alerts on again                                                  |
+| `TURNSTILE_SECRET`  | From the Turnstile widget for the domain               | Sign-in stops until it matches the site key                                         |
+| `ADMIN_EMAILS`      | Comma-separated. The only people who can open `/admin` | It works at once, both ways. Nobody can be made an admin from the admin page        |
 
 `EMAIL_DAILY_LIMIT` in `wrangler.jsonc` caps sign-in emails a day at 5,000. Check Cloudflare's own sending limit for the account before passes open, and ask for more if needed.
 
