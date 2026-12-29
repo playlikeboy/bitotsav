@@ -203,6 +203,12 @@
   max-width: 66rem;
   margin: 0 auto;
 }
+/* On the landing page every section speaks up. */
+.band h2,
+.sun h2,
+.artists h2 {
+  font-size: clamp(2.1rem, 1.35rem + 3.3vw, 4.25rem);
+}
 .split {
   display: grid;
   gap: clamp(1.5rem, 5vw, 4rem);
@@ -233,34 +239,6 @@
 .opening h3 {
   font-size: var(--title);
   line-height: 1.1;
-}
-.headline-list {
-  display: grid;
-}
-.headline-list a {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: baseline;
-  gap: 0 1.5rem;
-  padding: 0.9rem 0;
-  border-top: 2px solid var(--ink);
-  text-decoration: none;
-}
-.headline-list li:last-child a {
-  border-bottom: 2px solid var(--ink);
-}
-.headline-list strong {
-  font-size: clamp(1.6rem, 1.1rem + 2.4vw, 3rem);
-  font-weight: 800;
-  font-stretch: 78%;
-  line-height: 1.05;
-}
-.headline-list p {
-  grid-column: 1;
-}
-.headline-list a:hover strong {
-  text-decoration: underline;
-  text-decoration-thickness: 3px;
 }
 .ways {
   display: grid;

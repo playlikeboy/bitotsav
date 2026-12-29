@@ -23,7 +23,7 @@ export default defineConfig({
   },
   projects: [
     { name: "phone", use: { ...devices["Pixel 7"] } },
-    { name: "desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } }, testMatch: "pages.spec.ts" },
+    { name: "desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } }, testMatch: ["pages.spec.ts", "landing.spec.ts"] },
   ],
   webServer: { command: "node server.mjs", url: `${url}/api/health`, timeout: 90_000, stdout: "ignore", gracefulShutdown: { signal: "SIGTERM", timeout: 5000 } },
 });

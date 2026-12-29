@@ -7,6 +7,7 @@ import {
   cluesFor,
   deviceSchema,
   EVENTS_2026,
+  eventMinutes,
   eventsOverlap,
   eventWindow,
   findPlace,
@@ -57,6 +58,11 @@ describe("2026 line-up", () => {
     expect(eventsOverlap(late, { day: 1, startsAt: "22:00", endsAt: "01:00" })).toBe(true);
     expect(eventsOverlap(late, { day: 1, startsAt: "01:00", endsAt: "09:00" })).toBe(true);
     expect(eventsOverlap(late, { day: 1, startsAt: "09:00", endsAt: "12:00" })).toBe(false);
+  });
+  it("gives the minutes of a show, on past midnight", () => {
+    expect(eventMinutes({ startsAt: "09:00", endsAt: "10:30" })).toEqual([540, 630]);
+    expect(eventMinutes({ startsAt: "21:30", endsAt: "00:30" })).toEqual([1290, 1470]);
+    expect(eventMinutes({ startsAt: "00:30", endsAt: "02:00" })).toEqual([1470, 1560]);
   });
   it("writes a clock the way people say it", () => {
     expect(["09:00", "18:30", "00:00", "12:00"].map(niceTime)).toEqual(["9 am", "6:30 pm", "12 am", "12 pm"]);

@@ -19,6 +19,7 @@ export const COMB_TEETH = 4;
 const TOOTH = 10;
 const ROW = COMB_TEETH * TOOTH + 16;
 const WAVE = 46;
+export const COMB_WIDTH = 2.2;
 
 /** The strokes of a comb pulled across a whole wall: four teeth, a gap, four teeth. */
 export function combStrokes({ width, height }: Size): Path2D {
@@ -57,7 +58,7 @@ export const DAWN: Glow = {
   ],
 };
 
-function rings(pen: CanvasRenderingContext2D, { x, y }: Spot, radius: number, stops: Glow["paint"]): CanvasGradient {
+export function rings(pen: CanvasRenderingContext2D, { x, y }: Spot, radius: number, stops: Glow["paint"]): CanvasGradient {
   const paint = pen.createRadialGradient(x, y, 0, x, y, Math.max(1, radius));
   for (const [share, colour] of stops) paint.addColorStop(share, colour);
   return paint;
@@ -68,7 +69,7 @@ export function drawGlow(pen: CanvasRenderingContext2D, { width, height }: Size,
   pen.fillStyle = rings(pen, centre, radius, glow.paint);
   pen.fillRect(0, 0, width, height);
   pen.strokeStyle = rings(pen, centre, radius * 1.08, glow.comb);
-  pen.lineWidth = 2.2;
+  pen.lineWidth = COMB_WIDTH;
   pen.stroke(strokes);
 }
 
@@ -174,7 +175,8 @@ interface GroundView {
   scale: number;
   from: number;
   colour: string;
-  furrow: string;
+  /** Without a colour the furrows are cut out, and show what lies behind. */
+  furrow?: string;
 }
 
 const BLADE_GAP = 7;
@@ -195,7 +197,8 @@ export function drawGround(pen: CanvasRenderingContext2D, { width, height }: Siz
     pen.quadraticCurveTo(x, level - tall * 0.6, x + (chance(index, 3) - 0.4) * tall * 0.8, level - tall);
   }
   pen.stroke();
-  pen.strokeStyle = furrow;
+  if (furrow) pen.strokeStyle = furrow;
+  else pen.globalCompositeOperation = "destination-out";
   pen.lineWidth = Math.max(1.2, scale * 1.1);
   pen.beginPath();
   for (const depth of FURROWS) {
@@ -207,6 +210,7 @@ export function drawGround(pen: CanvasRenderingContext2D, { width, height }: Siz
     for (let x = start - wave * 2, turn = 1; x < width; x += wave, turn = -turn) pen.quadraticCurveTo(x + wave / 2, y + 5 * scale * turn, x + wave, y);
   }
   pen.stroke();
+  pen.globalCompositeOperation = "source-over";
 }
 
 const WIPE_TEETH = 7;

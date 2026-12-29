@@ -53,6 +53,10 @@ export function daysToGo(startDate: string | null | undefined, now = serverNow()
   return left > 0 ? left : null;
 }
 
+/** True from the midnight after the last day. */
+export const isOver = ({ startDate, days }: Pick<FestSettings, "startDate" | "days">, now = serverNow()): boolean =>
+  startDate !== null && now >= Date.parse(`${startDate}T00:00:00Z`) - IST_OFFSET_MS + days * DAY_MS;
+
 export const teamSize = ({ teamMin, teamMax }: Pick<FestEvent, "teamMin" | "teamMax">): string => {
   if (teamMax === 1) return "Solo";
   return teamMin === teamMax ? `Teams of ${teamMin}` : `${teamMin} to ${teamMax} people`;

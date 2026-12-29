@@ -26,6 +26,9 @@ const endMinutes = (slot: Pick<Slot, "startsAt" | "endsAt">): number => {
   return end + (end <= startMinutes(slot) ? DAY_MINUTES : 0);
 };
 
+/** Start and end in minutes after midnight of its fest day. A night show goes past 1440. */
+export const eventMinutes = (slot: Pick<Slot, "startsAt" | "endsAt">): readonly [from: number, to: number] => [startMinutes(slot), endMinutes(slot)];
+
 export const eventsOverlap = (a: Slot, b: Slot): boolean => a.day === b.day && startMinutes(a) < endMinutes(b) && startMinutes(b) < endMinutes(a);
 
 /** Start and end in ms, or null until the fest has dates. Clocks are Indian time. */

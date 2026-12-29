@@ -7,6 +7,9 @@ const SHARPNESS = 1.5;
 const SETTLE_MS = 90;
 const CLOSE_ENOUGH = 0.0004;
 
+/** Send this event to the canvas when something other than scrolling has moved the film on. */
+export const WIND = "wind";
+
 /** A film that is wound by hand. Keep it outside the component, so that it stays the same object. */
 export interface Scrubbed<Stage> {
   /** Paints everything that stays the same while scrolling, once for each size and theme. */
@@ -44,7 +47,7 @@ function watchStage<Stage>(canvas: HTMLCanvasElement, pen: CanvasRenderingContex
   };
 }
 
-/** Repaints a canvas while the page scrolls, and does nothing at all while it does not. */
+/** Repaints a canvas while its film is wound, and does nothing at all in between. */
 export function useScrubbed<Stage>(film: Scrubbed<Stage>, progressNow: () => number, onProgress?: (progress: number) => void): RefObject<HTMLCanvasElement | null> {
   const canvas = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
@@ -78,9 +81,11 @@ export function useScrubbed<Stage>(film: Scrubbed<Stage>, progressNow: () => num
       paint();
     });
     addEventListener("scroll", start, { passive: true });
+    screen.addEventListener(WIND, start);
     return () => {
       cancelAnimationFrame(request);
       removeEventListener("scroll", start);
+      screen.removeEventListener(WIND, start);
       release();
     };
   }, [film, progressNow, onProgress]);

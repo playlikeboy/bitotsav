@@ -1,14 +1,18 @@
-import type { FestEvent } from "@bitotsav/shared";
 import { lazy, useCallback, useRef, useState } from "react";
 import { Link } from "react-router";
 import { Bloom, FEST_DAYS } from "../art/Bloom.tsx";
+import { Dhol } from "../components/Dhol.tsx";
 import { GameCards } from "../components/GameCards.tsx";
+import { HearFirst } from "../components/HearFirst.tsx";
 import { Hero } from "../components/Hero.tsx";
 import { Install } from "../components/Install.tsx";
 import { PalashStory } from "../components/PalashStory.tsx";
+import { PastArtists } from "../components/PastArtists.tsx";
 import { useTitle } from "../components/parts.tsx";
 import { Scenery } from "../components/Scenery.tsx";
-import { ago, dayLabel, useEvents, useNow } from "../lib/fest.ts";
+import { SunDay } from "../components/SunDay.tsx";
+import { YourAnimal } from "../components/YourAnimal.tsx";
+import { ago, useNow } from "../lib/fest.ts";
 import { useIsNear } from "../lib/near.ts";
 import { shouldPlayFilm } from "../lib/opening.ts";
 import "../styles/home.css";
@@ -61,41 +65,6 @@ function News() {
   );
 }
 
-const isFlagship = (event: FestEvent) => event.category === "Flagship" && event.status !== "cancelled";
-
-function Flagships() {
-  const { data: events } = useEvents();
-  const { data: now } = useNow();
-  const flagships = events?.filter(isFlagship) ?? [];
-  return (
-    <section className="band">
-      <div className="band-in">
-        <div className="stack">
-          <h2>On the main stage</h2>
-          <p className="muted">
-            {events ? `Another ${events.length - flagships.length} events run alongside them. ` : ""}
-            {!now?.settings.startDate && "This is the Bitotsav ’26 line-up. The new one replaces it here as soon as it is ready."}
-          </p>
-        </div>
-        <ul className="headline-list">
-          {flagships.map((event) => (
-            <li key={event.id}>
-              <Link to={`/events/${event.id}`}>
-                <strong>{event.name}</strong>
-                <span className="muted">{dayLabel(event.day, now?.settings.startDate)}</span>
-                <p className="muted">{event.about}</p>
-              </Link>
-            </li>
-          ))}
-        </ul>
-        <p>
-          <Link to="/events">See all events by day</Link>
-        </p>
-      </div>
-    </section>
-  );
-}
-
 function AfterDark() {
   const scene = useRef<HTMLDivElement>(null);
   const isNear = useIsNear(scene);
@@ -104,6 +73,7 @@ function AfterDark() {
       <div ref={scene} className="night">
         <Scenery>{isNear && <NightScene />}</Scenery>
       </div>
+      <PastArtists />
       <div className="band after-dark">
         <div className="band-in split">
           <div className="stack">
@@ -190,15 +160,23 @@ export default function Home() {
       <PalashStory isWaiting={!isOpen} />
       <ThreeDays />
       <div className="teeth" />
-      <Flagships />
+      <SunDay />
       <AfterDark />
+      <section className="band beat">
+        <div className="band-in">
+          <h2>Hit the dhol</h2>
+          <Dhol />
+        </div>
+      </section>
       <section className="band">
         <div className="band-in">
           <h2>Play between events</h2>
-          <GameCards />
+          <GameCards hasDhol={false} />
         </div>
       </section>
+      <YourAnimal />
       <Practical />
+      <HearFirst />
     </>
   );
 }

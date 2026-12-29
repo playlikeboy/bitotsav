@@ -163,23 +163,6 @@ main:has(.loading) {
   }
 }
 
-/* The headline events: teeth run out along the line under the one you point at. */
-.headline-list a {
-  position: relative;
-}
-.headline-list a::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 -2px;
-  height: 7px;
-  background: repeating-linear-gradient(90deg, var(--palash) 0 9px, transparent 9px 14px);
-  clip-path: inset(0 100% 0 0);
-  transition: clip-path 380ms cubic-bezier(0.3, 0, 0.2, 1);
-}
-.headline-list a:hover::after,
-.headline-list a:focus-visible::after {
-  clip-path: inset(0);
-}
 .event-row h3 {
   transition: transform 160ms ease-out;
 }

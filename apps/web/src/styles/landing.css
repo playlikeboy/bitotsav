@@ -1,0 +1,573 @@
+/* Full width, with the words in line with the other sections. */
+.band-in:is(.sun-head, .sun-now, .sun-note, .last-words) {
+  max-width: calc(66rem + var(--gutter) * 2);
+}
+
+/* One day by the sun. The picture is a canvas with a slider in it that nobody sees. */
+.sun {
+  /* The same as in lib/sun.ts, or the comb does not start under the sun. */
+  --edge: 36px;
+  container-type: inline-size;
+  padding-top: clamp(3rem, 8vw, 6rem);
+}
+@container (min-width: 832px) {
+  .sun-sky,
+  .sun-day {
+    --edge: 68px;
+  }
+}
+.sun-head {
+  padding: 0 var(--gutter);
+}
+@media (min-width: 66rem) {
+  .sun-head {
+    grid-template-columns: 1fr auto;
+    align-items: end;
+  }
+}
+.sun-sky {
+  position: relative;
+  height: clamp(17rem, 38vw, 29rem);
+  margin-top: clamp(1.5rem, 4vw, 2.5rem);
+  overflow: hidden;
+  background: #bfe0ec;
+  cursor: grab;
+  user-select: none;
+  /* A finger that goes up or down scrolls the page as usual. */
+  touch-action: pan-y;
+}
+.sun-sky:active {
+  cursor: grabbing;
+}
+.sun-sky input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  appearance: none;
+  background: none;
+  pointer-events: none;
+}
+.sun-sky input::-webkit-slider-thumb {
+  appearance: none;
+}
+.sun-sky input::-moz-range-thumb {
+  border: 0;
+  background: none;
+}
+.sun-sky input:focus-visible {
+  outline-offset: -6px;
+  box-shadow: inset 0 0 0 6px var(--paper);
+}
+/* Two arrows beside the sun say that it can be moved. When it is behind the hills they wait above them. */
+.sun-hint {
+  --reach: calc(min(9vw, clamp(17rem, 38vw, 29rem) * 0.13) + 1.1rem);
+  position: absolute;
+  top: min(66%, (0.922 - var(--up) * 0.67) * 100%);
+  left: calc(var(--edge) + var(--along) * (100% - var(--edge) * 2));
+  z-index: 1;
+  pointer-events: none;
+}
+.sun-hint::before,
+.sun-hint::after {
+  content: "";
+  position: absolute;
+  width: 0.8rem;
+  height: 0.8rem;
+  margin: -0.4rem;
+  border: solid #fff;
+  border-width: 0 0 4px 4px;
+  filter: drop-shadow(0 0 1px #2a0d1c) drop-shadow(0 0 1px #2a0d1c);
+}
+.sun-hint::before {
+  transform: translateX(calc(var(--reach) * -1)) rotate(45deg);
+}
+.sun-hint::after {
+  transform: translateX(var(--reach)) rotate(-135deg);
+}
+.sun-day {
+  position: relative;
+  padding: 0 var(--edge);
+}
+/* The middle of the first tooth is where the sun starts, so all 72 stand half a tooth to the left. */
+.sun-teeth {
+  transform: translateX(calc(-50% / 72));
+  display: flex;
+  align-items: flex-start;
+  height: 3.25rem;
+}
+.sun-teeth span {
+  flex: 1;
+  height: calc(4px + var(--tall) * (100% - 4px));
+  border-right: 2px solid var(--paper);
+  background: var(--ink);
+}
+.sun-teeth span[data-now] {
+  height: 100%;
+  background: var(--palash);
+}
+.sun-hours {
+  position: relative;
+  height: 1.75rem;
+  font-size: var(--small);
+}
+.sun-hours span {
+  position: absolute;
+  left: calc(var(--along) * 100%);
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+@media (max-width: 40rem) {
+  .sun-hours span:nth-child(even) {
+    display: none;
+  }
+}
+.sun-now {
+  padding: clamp(1.25rem, 3vw, 2.25rem) var(--gutter) 0;
+}
+.sun-clock {
+  font-size: clamp(3rem, 2rem + 4.6vw, 6.5rem);
+  font-weight: 800;
+  font-stretch: 78%;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.sun-clock span {
+  display: block;
+  margin-top: 0.5rem;
+  font-size: var(--large);
+  font-weight: 600;
+  font-stretch: 100%;
+  letter-spacing: 0;
+}
+.sun-events {
+  display: grid;
+  gap: 1.5rem;
+}
+.sun-headline {
+  display: grid;
+  gap: 0.15rem;
+  text-decoration: none;
+}
+.sun-headline strong {
+  font-size: clamp(2.25rem, 1.6rem + 2.8vw, 4rem);
+  font-weight: 800;
+  font-stretch: 78%;
+  line-height: 1;
+}
+.sun-headline:hover strong {
+  text-decoration: underline;
+  text-decoration-thickness: 4px;
+}
+.sun-others {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.sun-others a {
+  display: block;
+  padding: 0.6rem 0.95rem;
+  background: var(--clay);
+  font-weight: 650;
+  text-decoration: none;
+}
+.sun-others a:hover {
+  background: var(--haldi);
+  color: var(--bark);
+}
+.sun-note {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 2rem;
+  padding: clamp(1.5rem, 4vw, 2.5rem) var(--gutter) clamp(3rem, 8vw, 6rem);
+}
+@media (min-width: 52rem) {
+  .sun-now {
+    grid-template-columns: 5fr 7fr;
+    align-items: start;
+    /* The longest list of the fest fits, so nothing below jumps while the sun is dragged. */
+    min-height: 19rem;
+  }
+}
+
+/* Everyone who has headlined the fest, in paint, going by under one stage light. */
+.artists {
+  position: relative;
+  padding: clamp(3rem, 9vw, 7rem) 0;
+}
+.artists-head {
+  padding: 0 var(--gutter);
+}
+.band-in:is(.artists-head, .artists-note) {
+  max-width: 90rem;
+}
+.artists-wall {
+  position: relative;
+  isolation: isolate;
+  margin-top: clamp(1.5rem, 5vw, 3.5rem);
+  container-type: inline-size;
+}
+.artists-wall li {
+  --paint: #ffc61a;
+  display: grid;
+  gap: 0 1.5rem;
+  max-width: 90rem;
+  margin: 0 auto;
+  padding: clamp(0.9rem, 2.2cqi, 1.9rem) var(--gutter);
+}
+.artists-wall li:nth-child(4n + 2) {
+  --paint: #ff7a3d;
+}
+.artists-wall li:nth-child(4n + 3) {
+  --paint: #ffe9cc;
+}
+.artists-wall li:nth-child(4n) {
+  --paint: #ffa033;
+}
+.artist-year {
+  font-size: var(--large);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.artist-name {
+  position: relative;
+  width: fit-content;
+  padding: 0.06em 0.06em 0.02em 0;
+  color: #a06a5e;
+  font-size: clamp(2.6rem, 14cqi, 9.5rem);
+  font-weight: 800;
+  font-stretch: 78%;
+  line-height: 0.92;
+  letter-spacing: -0.015em;
+  white-space: nowrap;
+}
+/* The same name again in bright paint with comb lines in it. It is wiped on when the light falls there. */
+.artist-name::after {
+  --comb: max(1px, 0.018em);
+  --pitch: max(9px, 0.17em);
+  content: attr(data-name);
+  position: absolute;
+  inset: 0;
+  padding: inherit;
+  background: repeating-linear-gradient(-62deg, var(--paper) 0 var(--comb), transparent var(--comb) var(--pitch)), var(--paint);
+  background-clip: text;
+  color: transparent;
+  clip-path: inset(-10% 100% -10% 0);
+  transition: clip-path 420ms cubic-bezier(0.3, 0, 0.2, 1);
+}
+/* Where a browser knows how, a screen reader does not say it twice. */
+@supports (content: "a" / "b") {
+  .artist-name::after {
+    content: attr(data-name) / "";
+  }
+}
+.artists-wall li[data-lit] .artist-name::after {
+  clip-path: inset(-10% -2% -10% 0);
+}
+.artists-wall li[data-lit] :is(.artist-year, .artist-also) {
+  color: var(--ink);
+}
+.artist-also {
+  color: var(--muted);
+}
+.artists-note {
+  padding: clamp(1.5rem, 4vw, 2.5rem) var(--gutter) 0;
+}
+@media (min-width: 60rem) {
+  .artists-wall li {
+    grid-template-columns: 5.5rem auto 1fr;
+    align-items: baseline;
+  }
+  /* Smaller, because the year and the other names stand beside it here. */
+  .artist-name {
+    font-size: clamp(2.6rem, 11.5cqi, 9.5rem);
+  }
+  .artist-also {
+    max-width: 16rem;
+    line-height: 1.35;
+  }
+}
+/* The light stays in the middle of the screen while the names go by. */
+.spot {
+  position: sticky;
+  z-index: -1;
+  top: 50svh;
+  height: 0;
+}
+.spot-cone {
+  position: absolute;
+  top: -9.5rem;
+  right: 4.5rem;
+  width: calc(100% - 4.5rem);
+  height: 19rem;
+}
+.spot-light {
+  fill: #ffc61a;
+  opacity: 0.13;
+}
+.spot-comb {
+  fill: none;
+  stroke: #ffc61a;
+  stroke-width: 1.5;
+  opacity: 0.4;
+  vector-effect: non-scaling-stroke;
+}
+.spot-lamp {
+  position: absolute;
+  top: -2.5rem;
+  right: 0;
+  width: 5.6rem;
+  fill: #6b2c40;
+}
+.spot-vents {
+  fill: none;
+  stroke: #ffc61a;
+  stroke-width: 3;
+}
+@media (max-width: 40rem) {
+  .spot-cone {
+    top: -6rem;
+    right: 2.4rem;
+    width: calc(100% - 2.4rem);
+    height: 12rem;
+  }
+  .spot-lamp {
+    top: -1.35rem;
+    width: 3rem;
+  }
+}
+/* Nothing changes by itself for people who asked for that: every name is in full paint. */
+@media (prefers-reduced-motion: reduce) {
+  .spot {
+    display: none;
+  }
+  .artists-wall li .artist-name::after {
+    clip-path: none;
+    transition: none;
+  }
+}
+@media (forced-colors: active) {
+  .artist-name::after {
+    display: none;
+  }
+}
+
+/* A dhol to hit. */
+.beat {
+  --ground: var(--geru);
+  overflow: hidden;
+  background: var(--geru);
+  color: #fff;
+}
+.beat .btn {
+  background: #ffe9cc;
+  color: var(--bark);
+}
+.dhol-hit {
+  position: relative;
+  width: min(100%, 52rem);
+  margin: 0 auto;
+  /* Room for the names of the two sides. */
+  padding-bottom: 2.25rem;
+}
+/* They dance on top of the drum. It is round, so the outer two stand a little lower. */
+.dhol-dancers {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  width: 62%;
+  margin: 0 auto -3.7%;
+  color: var(--bark);
+}
+.dhol-dancers span:not(:nth-child(2)) svg {
+  transform: translateY(13%);
+}
+.dhol-drum {
+  width: 100%;
+}
+/* Two names for one movement, so that every beat starts it again. */
+.dhol-hit[data-step="0"] .dhol-dancers span {
+  animation: dance-one 260ms calc(var(--turn) * 22ms) cubic-bezier(0.2, 0.6, 0.4, 1);
+}
+.dhol-hit[data-step="1"] .dhol-dancers span {
+  animation: dance-two 260ms calc(var(--turn) * 22ms) cubic-bezier(0.2, 0.6, 0.4, 1);
+}
+.dhol-hit[data-step="0"] .dhol-drum {
+  animation: thump-one 160ms ease-out;
+}
+.dhol-hit[data-step="1"] .dhol-drum {
+  animation: thump-two 160ms ease-out;
+}
+@keyframes dance-one {
+  40% {
+    transform: translateY(-18%) rotate(-3deg);
+  }
+}
+@keyframes dance-two {
+  40% {
+    transform: translateY(-18%) rotate(3deg);
+  }
+}
+@keyframes thump-one {
+  30% {
+    transform: scale(1.03, 0.95);
+  }
+}
+@keyframes thump-two {
+  30% {
+    transform: scale(1.03, 0.95);
+  }
+}
+.dhol-wood {
+  fill: var(--bark);
+}
+.dhol-rope {
+  fill: none;
+  stroke: #ffc61a;
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.dhol-rim {
+  fill: #ffc61a;
+}
+.dhol-skin {
+  fill: #ffe9cc;
+}
+.dhol-spot {
+  fill: var(--bark);
+}
+.dhol-ring {
+  fill: none;
+  stroke: var(--palash);
+  stroke-width: 14;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ring 420ms ease-out;
+}
+.dhol-hit button {
+  position: absolute;
+  inset: 0 50% 0 0;
+  display: grid;
+  align-content: end;
+  justify-items: center;
+  padding: 0 12% 0 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-weight: 650;
+  /* Two thumbs drum here, so they must not zoom the page. */
+  touch-action: pan-y;
+  user-select: none;
+  /* The drum answers a tap itself. */
+  -webkit-tap-highlight-color: transparent;
+}
+.dhol-hit button + button {
+  inset: 0 0 0 50%;
+  padding: 0 0 0 12%;
+}
+.dhol-hit button:focus-visible {
+  outline-color: #fff;
+  box-shadow: none;
+}
+.dhol-talk {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  padding-top: 1.25rem;
+}
+/* A phone shows the drum larger than the screen is wide, or there would be little to hit. */
+@media (max-width: 40rem) {
+  .dhol-hit {
+    left: 50%;
+    width: calc(108% + var(--gutter) * 2);
+    transform: translateX(-50%);
+  }
+}
+.games-three {
+  padding-top: clamp(1.5rem, 4vw, 2.5rem);
+}
+@media (min-width: 66rem) {
+  .games-three {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* An animal for a name. */
+.yours {
+  overflow: hidden;
+}
+.yours-name {
+  max-width: 24rem;
+  font-weight: 650;
+}
+.yours-name input {
+  font-size: 1.5rem;
+  font-weight: 650;
+}
+.yours-says {
+  min-height: 1.6em;
+  font-size: var(--large);
+  overflow-wrap: anywhere;
+}
+.yours-animal {
+  animation: comb-in 620ms cubic-bezier(0.3, 0, 0.3, 1);
+}
+@media (min-width: 52rem) {
+  .yours-animal {
+    width: 118%;
+  }
+}
+
+/* The last thing before the credits. */
+.last {
+  position: relative;
+  display: grid;
+  min-height: min(52rem, 92svh);
+  overflow: hidden;
+}
+.last-words {
+  align-content: start;
+  width: 100%;
+  padding: clamp(3.5rem, 10vw, 7.5rem) var(--gutter) 0;
+}
+.last-words h2 {
+  font-size: clamp(3rem, 1.6rem + 7.4vw, 8.5rem);
+  line-height: 0.92;
+}
+.last-forest {
+  position: relative;
+  align-self: end;
+  height: clamp(13rem, 34vw, 27rem);
+  margin-top: 2rem;
+}
+.last-forest span {
+  position: absolute;
+  bottom: -8%;
+  left: calc(var(--at) * 1%);
+  width: calc(var(--size) * clamp(11rem, 27vw, 25rem));
+  transform: translateX(-35%);
+  --petal-1: var(--haldi);
+  --petal-2: #ffe39a;
+  --petal-3: #fff6e6;
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .last {
+      view-timeline: --last;
+    }
+    .last-forest [class^="petal"] {
+      transform-box: view-box;
+      transform-origin: 50px 68px;
+      animation: unfold linear both;
+      animation-timeline: --last;
+      animation-range: entry calc(20% + var(--turn) * 5%) entry calc(65% + var(--turn) * 5%);
+    }
+  }
+}
