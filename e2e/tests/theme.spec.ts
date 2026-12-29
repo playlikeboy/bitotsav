@@ -13,6 +13,7 @@ const AFTER_DARK: readonly (readonly [string, Person | null])[] = [
   ["/alerts", null],
   ["/wall", null],
   ["/leaderboard", null],
+  ["/leaderboard?board=dhol", "outsider"],
   ["/brand", null],
   ["/privacy", null],
   ["/login", null],

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { canonicalEmail, EVENT_STATUSES, GIVEN_ROLES, PASS_STATUSES, SQUAD_MAX, START_CHOICES, ZONES } from "./constants.ts";
+import { SHOWN } from "./names.ts";
 import { parseId } from "./pass.ts";
 
 const singleLine = (max: number) =>
@@ -44,6 +45,8 @@ export const profileSchema = z.object({
     .regex(/^[A-Z0-9/-]{4,24}$/, "Check your roll number")
     .optional(),
 });
+
+export const shownSchema = z.object({ shown: z.enum(SHOWN) });
 
 /** 33-byte compressed P-256 key. */
 export const deviceSchema = z.object({ deviceKey: base64Url(44) });

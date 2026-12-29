@@ -29,6 +29,7 @@ export const PEOPLE = {
   drummerOne: { email: "drum-one@bitmesra.ac.in", name: "Drummer One" },
   drummerTwo: { email: "drum-two@bitmesra.ac.in", name: "Drummer Two" },
   player: { email: "player@bitmesra.ac.in", name: "Map Player" },
+  shy: { email: "shy-player@bitmesra.ac.in", name: "Asha Kumari Devi" },
   collector: { email: "collector@bitmesra.ac.in", name: "Stamp Collector", isListed: true },
   hopeful: { email: "hopeful@bitmesra.ac.in", name: "Hope Full" },
   promoted: { email: "promoted@bitmesra.ac.in", name: "New Volunteer" },

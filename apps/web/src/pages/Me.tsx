@@ -4,6 +4,7 @@ import { useNavigate, useSearchParams } from "react-router";
 import { Alerts } from "../components/Alerts.tsx";
 import { Install } from "../components/Install.tsx";
 import { Failure, Field, Notice, Page, SignedIn } from "../components/parts.tsx";
+import { ShownChoice } from "../components/ShownChoice.tsx";
 import { api } from "../lib/api.ts";
 import { useMe } from "../lib/fest.ts";
 import { forgetGate } from "../lib/gate.ts";
@@ -132,6 +133,10 @@ function Account() {
         <Details key={me.id} me={me} />
         {!isNew && (
           <>
+            <section className="stack" id="games">
+              <h2>How you appear in games</h2>
+              <ShownChoice me={me} />
+            </section>
             <section className="stack">
               <h2>Alerts</h2>
               <Alerts />

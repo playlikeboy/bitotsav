@@ -1,6 +1,7 @@
-import type { DholSide, DholState } from "@bitotsav/shared";
+import type { DholSide, DholState, DholTop } from "@bitotsav/shared";
 import type { CSSProperties, ReactNode } from "react";
 import { Creature } from "../art/Creature.tsx";
+import { Drummers } from "./Drummers.tsx";
 import "../styles/play.css";
 
 const NAMES: Record<DholSide, string> = { haldi: "Haldi", geru: "Geru" };
@@ -17,17 +18,19 @@ export function dholCall(state: DholState | undefined, left: number): string {
 interface DholFieldProps {
   state: DholState | undefined;
   side?: DholSide | undefined;
+  top?: DholTop["top"] | undefined;
   children: ReactNode;
 }
 
 /** The whole screen is the rope: whoever drums faster floods it with their colour. */
-export function DholField({ state, side, children }: DholFieldProps) {
+export function DholField({ state, side, top, children }: DholFieldProps) {
   const team = (name: DholSide) => (
     <div>
       <h2>{NAMES[name]}</h2>
       <p>
         {state?.players[name] ?? 0} drumming{side === name && ", you too"}
       </p>
+      <Drummers rows={top?.[name] ?? []} side={NAMES[name]} />
     </div>
   );
   return (

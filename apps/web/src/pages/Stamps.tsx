@@ -1,6 +1,7 @@
 import { findPlace } from "@bitotsav/shared";
 import { Link } from "react-router";
 import { Creature } from "../art/Creature.tsx";
+import { GamePanel } from "../components/Board.tsx";
 import { Failure, Loading, Page, SignedIn } from "../components/parts.tsx";
 import { ago } from "../lib/fest.ts";
 import { useApi } from "../lib/store.ts";
@@ -43,7 +44,10 @@ export default function Stamps() {
   return (
     <SignedIn>
       <Page title="Stamp trail" lede="A printed code is up at each of these places. Point your phone’s camera at it and open the link.">
-        <TrailBody />
+        <div className="stack-l">
+          <TrailBody />
+          <GamePanel game="stamps" />
+        </div>
       </Page>
     </SignedIn>
   );

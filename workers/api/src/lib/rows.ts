@@ -94,6 +94,7 @@ export async function toMe(env: Env, user: UserRow): Promise<Me> {
     role: user.role,
     hasPass: row?.has_pass === 1,
     xp: row?.xp ?? 0,
+    shown: user.shown,
   };
 }
 

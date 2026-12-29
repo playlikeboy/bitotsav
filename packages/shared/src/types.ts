@@ -1,4 +1,5 @@
 import type { AlertKind, Category, EventStatus, PassStatus, Role, Zone } from "./constants.ts";
+import type { Shown } from "./names.ts";
 
 export interface FestEvent {
   id: string;
@@ -33,6 +34,7 @@ export interface Me {
   /** A pass carries the name, so only the help desk can change it from then on. */
   hasPass: boolean;
   xp: number;
+  shown: Shown;
 }
 
 export interface PassView {

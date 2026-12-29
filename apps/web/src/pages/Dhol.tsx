@@ -1,18 +1,36 @@
-import { type KeyboardEvent, useRef } from "react";
+import { type KeyboardEvent, useEffect, useRef } from "react";
 import { Link } from "react-router";
+import { GamePanel } from "../components/Board.tsx";
 import { DholField, dholCall } from "../components/DholField.tsx";
+import { BattleNews } from "../components/Drummers.tsx";
 import { useTitle } from "../components/parts.tsx";
 import { useCountdown, useDhol } from "../lib/dhol.ts";
 import { useMe } from "../lib/fest.ts";
 import { playDhol } from "../lib/sound.ts";
+import { refreshUnder } from "../lib/store.ts";
+
+/** The scores are written just after the battle ends. */
+const SCORES_WRITTEN_MS = 1500;
+/** Made once, so the rope can redraw five times a second without redrawing the board. */
+const BOARD = (
+  <div className="page">
+    <GamePanel game="dhol" />
+  </div>
+);
 
 export default function DholPage() {
   useTitle("Dhol battle | Bitotsav");
   const { data: me } = useMe();
-  const { state, side, isOpen, skew, tap } = useDhol(me === undefined ? "off" : me ? "play" : "watch");
+  const { state, side, top, result, isOpen, skew, tap } = useDhol(me === undefined ? "off" : me ? "play" : "watch");
   const left = useCountdown(state, skew);
   const beats = useRef(0);
   const isPlaying = state?.phase === "play";
+  const hasScored = result !== undefined && result.points > 0;
+  useEffect(() => {
+    if (!hasScored) return undefined;
+    const timer = setTimeout(() => void refreshUnder("/play/boards/dhol"), SCORES_WRITTEN_MS);
+    return () => clearTimeout(timer);
+  }, [hasScored]);
 
   const hit = () => {
     if (!isPlaying) return;
@@ -27,23 +45,32 @@ export default function DholPage() {
     }
   };
 
+  const news = <BattleNews state={state} top={top} result={result} />;
+
   return (
     <>
       <h1 className="sr-only">Dhol battle</h1>
-      <DholField state={state} side={side}>
+      <DholField state={state} side={side} top={top}>
         <p className="dhol-call" role="status">
           {me && !isOpen && state ? "Lost the signal. Reconnecting…" : dholCall(state, left)}
         </p>
         {me === null ? (
-          <Link to="/login?next=/play/dhol" className="btn">
-            Sign in to drum
-          </Link>
+          <>
+            {news}
+            <Link to="/login?next=/play/dhol" className="btn">
+              Sign in to drum
+            </Link>
+          </>
         ) : (
-          <button type="button" className="drum" disabled={!isPlaying} onPointerDown={hit} onKeyDown={onKey}>
-            {isPlaying ? "Drum" : "Wait"}
-          </button>
+          <div className="drum-spot">
+            <button type="button" className="drum" disabled={!isPlaying} onPointerDown={hit} onKeyDown={onKey}>
+              {isPlaying ? "Drum" : "Wait"}
+            </button>
+            {news}
+          </div>
         )}
       </DholField>
+      {BOARD}
     </>
   );
 }

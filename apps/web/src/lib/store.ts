@@ -83,6 +83,11 @@ export function refreshSoon(path: string, spreadMs = 4000) {
   if (entries.has(path)) setTimeout(() => void refresh(path), SETTLE_MS + Math.random() * spreadMs);
 }
 
+/** Refreshes everything seen so far whose path starts like this. */
+export async function refreshUnder(prefix: string) {
+  await Promise.all([...entries.keys()].filter((path) => path.startsWith(prefix)).map((path) => refresh(path)));
+}
+
 export function forgetEverything() {
   owner += 1;
   entries.clear();

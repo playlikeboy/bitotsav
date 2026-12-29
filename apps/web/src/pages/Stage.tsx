@@ -2,14 +2,15 @@ import type { FestEvent } from "@bitotsav/shared";
 import { useEffect } from "react";
 import { Logo } from "../art/Logo.tsx";
 import { DholField, dholCall } from "../components/DholField.tsx";
+import { BattleNews } from "../components/Drummers.tsx";
 import { useTitle } from "../components/parts.tsx";
 import { QrCode } from "../components/QrCode.tsx";
+import type { SquadStandings } from "../components/SquadBoard.tsx";
 import { serverNow } from "../lib/clock.ts";
 import { useCountdown, useDhol } from "../lib/dhol.ts";
 import { dayLabel, eventWindow, niceTime, useEvents, useNow } from "../lib/fest.ts";
 import { listenForNews } from "../lib/live.ts";
 import { useApi } from "../lib/store.ts";
-import type { Board } from "./Leaderboard.tsx";
 import "../styles/stage.css";
 
 const NEXT_COUNT = 4;
@@ -23,11 +24,11 @@ function upNext(events: readonly FestEvent[], startDate: string | null | undefin
 /** For the projector beside the stage: the live drum battle, and what is on next. */
 export default function Stage() {
   useTitle("Big screen | Bitotsav");
-  const { state, skew } = useDhol("watch");
+  const { state, top, skew } = useDhol("watch");
   const left = useCountdown(state, skew);
   const { data: now } = useNow();
   const { data: events } = useEvents();
-  const { data: board } = useApi<Board>("/leaderboard");
+  const { data: board } = useApi<SquadStandings>("/leaderboard");
   useEffect(() => listenForNews().close, []);
   const news = now?.announcements[0];
   const startDate = now?.settings.startDate;
@@ -35,8 +36,9 @@ export default function Stage() {
   return (
     <div className="stage">
       <h1 className="sr-only">Bitotsav big screen</h1>
-      <DholField state={state}>
+      <DholField state={state} top={top}>
         <p className="dhol-call">{dholCall(state, left)}</p>
+        <BattleNews state={state} top={top} />
       </DholField>
       <aside className="stage-side on-deep">
         <Logo hasYear isCombed />

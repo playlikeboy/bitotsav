@@ -1,4 +1,5 @@
 import { distance, findPlace } from "./campus.ts";
+import type { Appearance } from "./names.ts";
 
 export interface Clue {
   id: string;
@@ -91,7 +92,26 @@ export interface DholState {
   winner: DholSide | "draw" | null;
 }
 
-export type DholServerMessage = DholState | { type: "you"; side: DholSide };
+export interface Drummer extends Appearance {
+  taps: number;
+}
+/** The fastest hands on each side, best first. */
+export interface DholTop {
+  type: "top";
+  top: Record<DholSide, Drummer[]>;
+}
+/** Sent only to the person it is about, when a battle ends. */
+export interface DholResult {
+  type: "result";
+  taps: number;
+  /** Among everyone who drummed, on both sides. */
+  place: number;
+  drummers: number;
+  /** Board points: one for each rival who drummed and lost. */
+  points: number;
+}
+
+export type DholServerMessage = DholState | DholTop | DholResult | { type: "you"; side: DholSide };
 
 /** Taps per player, so the bigger side has no advantage. */
 export function ropePosition(taps: Record<DholSide, number>, players: Record<DholSide, number>): number {

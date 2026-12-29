@@ -1,4 +1,4 @@
-import type { Role } from "@bitotsav/shared";
+import type { Role, Shown } from "@bitotsav/shared";
 import type { Context } from "hono";
 import type { DholRoom } from "./do/dhol.ts";
 import type { LiveHub } from "./do/live.ts";
@@ -36,6 +36,7 @@ export interface UserRow {
   roll: string | null;
   is_bit: number;
   role: Role;
+  shown: Shown;
 }
 
 export type AppEnv = { Bindings: Env; Variables: { user: UserRow } };

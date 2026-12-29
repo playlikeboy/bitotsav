@@ -15,7 +15,7 @@ export default function Privacy() {
             <li>Your squad, the events it enters and its results. Squad names and results are public.</li>
             <li>When your night pass is scanned at the arena gate, and which way you went.</li>
             <li>If you turn on alerts, the address and key your browser gives us for them. This works without an account.</li>
-            <li>Game scores and stamps. Boards show your first name and one initial.</li>
+            <li>Game scores and stamps, and how you chose to appear in games.</li>
           </ul>
         </section>
         <section className="stack">
@@ -34,6 +34,11 @@ export default function Privacy() {
           <p>
             Gate volunteers see your name and college when they scan you. Organisers see the leader’s phone number for squads in their event. Admins can look people up to
             fix passes, and those changes are logged.
+          </p>
+          <p>
+            Anyone can open the game boards, the Dhol battle and the big screen, with or without an account. They show your first name and one initial next to your score.
+            Your full name, college and squad appear only if you choose that in <Link to="/me#games">your details</Link>, and you can change it back at any time. Old
+            scores follow the choice too. Your phone number, email and roll number are never shown there.
           </p>
           <p>
             Cloudflare runs the servers, sends the sign-in emails and checks that sign-ins come from people. If you turn on alerts, Google, Apple or Mozilla carries them

@@ -34,7 +34,7 @@ export const param = (c: AppContext, name: string) => {
 /** Durable Objects trust these headers, so a browser must never be able to set them. */
 export function withoutInternal(source: Headers, internal: Record<string, string> = {}): Headers {
   const headers = new Headers(source);
-  for (const name of ["X-User", "X-Audience", "Cookie"]) headers.delete(name);
+  for (const name of ["X-User", "X-Who", "X-Audience", "Cookie"]) headers.delete(name);
   for (const [name, value] of Object.entries(internal)) headers.set(name, value);
   return headers;
 }

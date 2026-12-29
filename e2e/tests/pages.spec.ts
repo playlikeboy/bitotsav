@@ -14,6 +14,8 @@ const PUBLIC = [
   "/alerts",
   "/wall",
   "/leaderboard",
+  "/leaderboard?board=all",
+  "/leaderboard?board=stamps",
   "/brand",
   "/privacy",
   "/login",
@@ -25,6 +27,7 @@ const SIGNED_IN: readonly (readonly [string, Person])[] = [
   ["/squad", "outsider"],
   ["/me", "outsider"],
   ["/play/stamps", "outsider"],
+  ["/leaderboard?board=dhol", "outsider"],
   ["/crew", "crew"],
   ["/admin", "admin"],
 ];

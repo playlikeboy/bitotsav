@@ -15,7 +15,13 @@ test("someone plays Where in BIT and gets a score", async ({ as }) => {
   await expect(page.getByRole("heading", { name: /\d+ out of 500/ })).toBeVisible();
   await page.reload();
   await expect(page.getByText(/You scored \d+ out of 500 today/)).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Best today" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Best pins" })).toBeVisible();
+  await expect(
+    page
+      .getByRole("listitem")
+      .filter({ has: page.getByText("you", { exact: true }) })
+      .getByText("Map P."),
+  ).toBeVisible();
 });
 
 test("a printed stamp adds a band to the animal", async ({ as }) => {
@@ -52,6 +58,10 @@ test("two people battle on the dhol and someone wins", async ({ as }) => {
     await drum(one).dispatchEvent("pointerdown");
     await one.waitForTimeout(80);
   }
+  // Everyone sees who is drumming, by first name and initial.
+  await expect(two.getByRole("list", { name: /Fastest for/ }).getByText("Drummer O.")).toBeVisible();
   await expect(one.getByText(/(Haldi|Geru) wins/)).toBeVisible({ timeout: 30_000 });
   await expect(two.getByText(/(Haldi|Geru) wins/)).toBeVisible();
+  await expect(two.getByText(/Fastest hands: Drummer O\., \d+ taps/)).toBeVisible();
+  await expect(one.getByText(/You: \d+ taps, 1st of 1/)).toBeVisible();
 });

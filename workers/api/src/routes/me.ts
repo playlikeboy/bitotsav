@@ -1,6 +1,9 @@
-import { profileSchema } from "@bitotsav/shared";
+import { profileSchema, shownSchema } from "@bitotsav/shared";
 import { Hono } from "hono";
+import { dholRoom } from "../do/dhol.ts";
 import type { AppEnv, Env } from "../env.ts";
+import { appearanceOf } from "../lib/boards.ts";
+import { forgetCached } from "../lib/cache.ts";
 import { hmac } from "../lib/crypto.ts";
 import { ApiError, ok, readBody } from "../lib/http.ts";
 import { findSquad, toMe } from "../lib/rows.ts";
@@ -30,6 +33,18 @@ export const meRoutes = new Hono<AppEnv>()
       .run();
     return ok(c, await toMe(c.env, next));
   })
+  // Apart from the profile, because a pass locks the profile and this stays free to change.
+  .put("/shown", async (c) => {
+    const user = c.get("user");
+    const { shown } = await readBody(c, shownSchema);
+    await c.env.DB.prepare("UPDATE users SET shown = ? WHERE id = ?").bind(shown, user.id).run();
+    forgetCached();
+    // Someone who hides their name in the middle of a battle should not wait for the next one.
+    await dholRoom(c.env)
+      .rename(user.id, await appearanceOf(c.env, user))
+      .catch((error: Error) => console.error("dhol_rename_failed", error.message));
+    return ok(c, await toMe(c.env, { ...user, shown }));
+  })
   .delete("/", async (c) => {
     const user = c.get("user");
     const pass = await findPassState(c.env, user.id);
@@ -53,5 +68,7 @@ export const meRoutes = new Hono<AppEnv>()
       c.env.DB.prepare("DELETE FROM users WHERE id = ?").bind(user.id),
     ]);
     await endSession(c);
+    // Boards are kept for a few seconds, and a deleted name should not be on them.
+    forgetCached();
     return ok(c, { deleted: true });
   });

@@ -1,4 +1,4 @@
-import type { DholServerMessage, DholSide, DholState } from "@bitotsav/shared";
+import type { DholResult, DholServerMessage, DholSide, DholState, DholTop } from "@bitotsav/shared";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { type Connection, connect } from "./live.ts";
 
@@ -7,6 +7,10 @@ const SEND_EVERY_MS = 400;
 export interface Dhol {
   state: DholState | undefined;
   side: DholSide | undefined;
+  /** The fastest hands on each side, from the first taps until the next battle. */
+  top: DholTop["top"] | undefined;
+  /** How you did, once a battle ends. */
+  result: DholResult | undefined;
   isOpen: boolean;
   /** Server time minus this device's time. */
   skew: number;
@@ -17,6 +21,8 @@ export interface Dhol {
 export function useDhol(mode: "play" | "watch" | "off"): Dhol {
   const [state, setState] = useState<DholState>();
   const [side, setSide] = useState<DholSide>();
+  const [top, setTop] = useState<DholTop["top"]>();
+  const [result, setResult] = useState<DholResult>();
   const [isOpen, setIsOpen] = useState(false);
   const [skew, setSkew] = useState(0);
   const connection = useRef<Connection>(undefined);
@@ -28,9 +34,14 @@ export function useDhol(mode: "play" | "watch" | "off"): Dhol {
       onMessage: (raw) => {
         const message = raw as DholServerMessage;
         if (message.type === "you") setSide(message.side);
-        else {
+        else if (message.type === "top") setTop(message.top);
+        else if (message.type === "result") setResult(message);
+        else if (message.type === "state") {
           setState(message);
           setSkew(message.now - Date.now());
+          if (message.phase === "play" || message.phase === "result") return;
+          setTop(undefined);
+          setResult(undefined);
         }
       },
       onStatus: setIsOpen,
@@ -50,7 +61,7 @@ export function useDhol(mode: "play" | "watch" | "off"): Dhol {
   const tap = useCallback(() => {
     waiting.current += 1;
   }, []);
-  return { state, side, isOpen, skew, tap };
+  return { state, side, top, result, isOpen, skew, tap };
 }
 
 /** Seconds left in this phase, ticking. */

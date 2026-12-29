@@ -87,7 +87,7 @@ const upsertUser = (env: Env, email: string) =>
   env.DB.prepare(
     `INSERT INTO users (id, email, is_bit, college, role, created_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6)
      ON CONFLICT (email) DO UPDATE SET role = CASE WHEN ?5 = 'admin' OR users.role = 'admin' THEN ?5 ELSE users.role END
-     RETURNING id, email, name, phone, college, roll, is_bit, role`,
+     RETURNING id, email, name, phone, college, roll, is_bit, role, shown`,
   )
     .bind(crypto.randomUUID(), email, isBitEmail(email) ? 1 : 0, isBitEmail(email) ? BIT_COLLEGE : null, roleOf(env, { email, role: "attendee" }), Date.now())
     .first<UserRow>();

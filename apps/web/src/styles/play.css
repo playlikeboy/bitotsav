@@ -1,21 +1,3 @@
-.board-list {
-  counter-reset: place;
-}
-.board-list li {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  counter-increment: place;
-}
-.board-list li::before {
-  content: counter(place);
-  min-width: 1.75rem;
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
-}
-.board-list span:first-child {
-  margin-right: auto;
-}
 .where-layout {
   display: grid;
   gap: 1.5rem;

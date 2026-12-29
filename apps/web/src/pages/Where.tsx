@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { Link } from "react-router";
+import { GamePanel } from "../components/Board.tsx";
 import { CampusMap, type Pin } from "../components/CampusMap.tsx";
 import { Failure, Loading, Page } from "../components/parts.tsx";
 import { api } from "../lib/api.ts";
 import { useMe } from "../lib/fest.ts";
-import { refresh, useAction, useApi } from "../lib/store.ts";
+import { refresh, refreshUnder, useAction, useApi } from "../lib/store.ts";
 import "../styles/play.css";
 
 type Point = [number, number];
@@ -13,7 +14,6 @@ interface Round {
   day: string;
   clues: { id: string; text: string }[];
   played: number | null;
-  board: { name: string; points: number }[];
 }
 interface Outcome {
   total: number;
@@ -31,22 +31,6 @@ function readDraft(day: string): Record<string, Point> {
     return {};
   }
 }
-
-const Board = ({ board }: { board: Round["board"] }) =>
-  board.length ? (
-    <section className="stack">
-      <h2>Best today</h2>
-      <ol className="rows board-list">
-        {board.map((row, index) => (
-          // biome-ignore lint/suspicious/noArrayIndexKey: two people can share a name and score
-          <li key={`${row.name}-${index}`}>
-            <span>{row.name}</span>
-            <strong>{row.points}</strong>
-          </li>
-        ))}
-      </ol>
-    </section>
-  ) : null;
 
 function Result({ outcome, guesses, clues }: { outcome: Outcome; guesses: Record<string, Point>; clues: Round["clues"] }) {
   const pins = outcome.results.flatMap((result, index): Pin[] => [
@@ -150,6 +134,7 @@ export default function Where() {
     setDone({ outcome, guesses });
     void refresh("/play/where");
     void refresh("/auth/me");
+    void refreshUnder("/play/boards/");
   };
   return (
     <Page title="Where in BIT?" lede="Read a clue, then tap the map where you think it is. Closer pins score more. One round a day.">
@@ -164,7 +149,7 @@ export default function Where() {
           </div>
         )}
         {round && !done && round.played === null && <Game key={round.day} round={round} onDone={finish} />}
-        {round && <Board board={round.board} />}
+        <GamePanel game="where" firstSpan="today" />
       </div>
     </Page>
   );

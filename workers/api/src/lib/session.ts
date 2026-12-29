@@ -48,7 +48,7 @@ export async function currentUser(c: AppContext): Promise<UserRow | null> {
   const token = getCookie(c, COOKIE);
   if (!token) return null;
   const user = await c.env.DB.prepare(
-    `SELECT u.id, u.email, u.name, u.phone, u.college, u.roll, u.is_bit, u.role
+    `SELECT u.id, u.email, u.name, u.phone, u.college, u.roll, u.is_bit, u.role, u.shown
      FROM sessions s JOIN users u ON u.id = s.user_id
      WHERE s.token_hash = ? AND s.expires_at > ?`,
   )
