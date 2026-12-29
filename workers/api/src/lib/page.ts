@@ -19,7 +19,10 @@ const HOME: PageMeta = {
 const PAGES: Record<string, PageMeta> = {
   "/": HOME,
   "/events": { title: "Events at Bitotsav", description: "Every Bitotsav event by day, with rules, venues and team sizes." },
-  "/map": { title: "Bitotsav campus map", description: "Stages, food, ATMs and hostels at BIT Mesra. Works without a signal." },
+  "/map": {
+    title: "Bitotsav campus map",
+    description: "Find stages, food, ATMs and hostels at BIT Mesra, with step by step walking directions. Works without a signal.",
+  },
   "/play": { title: "Play at Bitotsav", description: "Three games for the fest: Dhol battle, Where in BIT, and the stamp trail." },
   "/play/where": { title: "Where in BIT?", description: "Five clues a day. Drop a pin on the campus map for each one." },
   "/play/dhol": { title: "Dhol battle", description: "A tug of war played with drums, live, with everyone at the fest." },

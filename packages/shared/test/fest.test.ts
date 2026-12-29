@@ -23,7 +23,6 @@ import {
   scoreGuess,
   shortName,
   squadNameSchema,
-  walkMinutes,
 } from "../src/index.ts";
 
 describe("2026 line-up", () => {
@@ -64,11 +63,7 @@ describe("campus map", () => {
     expect(Math.hypot(spot[0] - (auditorium?.at[0] ?? 0), spot[1] - (auditorium?.at[1] ?? 0))).toBeLessThan(10);
   });
   it("returns null off campus", () => expect(locate(28.6, 77.2)).toBeNull());
-  it("has unique place ids and sane walking times", () => {
-    expect(new Set(PLACES.map((place) => place.id)).size).toBe(PLACES.length);
-    expect(walkMinutes([0, 0], [0, 750])).toBe(13);
-    expect(walkMinutes([0, 0], [0, 0])).toBe(1);
-  });
+  it("has unique place ids", () => expect(new Set(PLACES.map((place) => place.id)).size).toBe(PLACES.length));
 });
 
 describe("games", () => {

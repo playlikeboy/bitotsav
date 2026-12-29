@@ -15,7 +15,7 @@
 | Gate      | Camera, USB scanner or typed code, in and out of the night arena, live head count, offline checks with later sync, reused-pass report |
 | Help desk | Wristband linking, name fixes, cancel and restore passes                                                                              |
 | Events    | 39 events from 2026, search, filters, your plan, clash warnings, squads, entries, results, leaderboard                                |
-| Map       | Campus drawn from OpenStreetMap, your position, walking time, what is on where                                                        |
+| Map       | Campus drawn from OpenStreetMap, your position, walking directions worked out on the phone, what is on where                          |
 | Games     | Dhol battle and big screen (`/stage`), Where in BIT?, stamp trail with posters, open boards with full names only by choice            |
 | Creative  | An animal for everyone, all of them together on the wall                                                                              |
 | Alerts    | News from the admin page, and event starts sent by themselves, to open pages and closed phones. An inbox behind the bell              |

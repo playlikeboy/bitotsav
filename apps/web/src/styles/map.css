@@ -107,30 +107,131 @@
   font-size: 16px;
   font-weight: 800;
 }
-.map-you circle:first-child {
-  fill: rgb(30 107 69 / 0.25);
+.map-you-halo {
+  fill: rgb(10 108 196 / 0.22);
 }
-.map-you circle:last-child {
+.map-you-sure {
+  fill: rgb(10 108 196 / 0.12);
+  stroke: rgb(10 108 196 / 0.4);
+  stroke-width: calc(var(--unit) * 1px);
+}
+.map-you-way {
+  fill: #0a6cc4;
+}
+.map-you-dot {
   fill: #0a6cc4;
   stroke: #fff;
   stroke-width: 2.5;
+}
+
+/* --unit is the size of one screen pixel in metres, so a route is as wide from far away as from close by. */
+.route path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.route-case {
+  stroke: var(--ink);
+  stroke-width: calc(var(--unit) * 11px);
+}
+.route-road {
+  stroke: var(--palash);
+  stroke-width: calc(var(--unit) * 7px);
+}
+.route .route-comb {
+  stroke: var(--bark);
+  stroke-width: calc(var(--unit) * 7px);
+  stroke-dasharray: calc(var(--unit) * 1.5px) calc(var(--unit) * 7.5px);
+  stroke-linecap: butt;
+  opacity: 0.6;
+}
+.route-ground {
+  stroke: var(--ink);
+  stroke-width: calc(var(--unit) * 5px);
+  stroke-dasharray: 0 calc(var(--unit) * 9px);
+}
+.route-walked {
+  stroke: var(--muted);
+  stroke-width: calc(var(--unit) * 7px);
+}
+.route-turns {
+  stroke: #fff;
+  stroke-width: calc(var(--unit) * 5px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .map-you {
+    transition: transform 450ms ease-out;
+  }
+  .route-case,
+  .route-road {
+    stroke-dasharray: 1;
+    animation: route-draw 900ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .route-comb,
+  .route-ground,
+  .route-turns {
+    animation: route-show 300ms 750ms backwards;
+  }
+}
+@keyframes route-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes route-show {
+  from {
+    opacity: 0;
+  }
 }
 .map-line {
   fill: none;
   stroke: var(--ink);
   stroke-dasharray: 6 8;
 }
-.map-zoom {
+.map-tools {
   position: absolute;
   right: 0.75rem;
   bottom: 2rem;
   display: grid;
+  gap: 0.5rem;
+}
+.map-tool,
+.map-zoom {
+  display: grid;
   border: 2px solid var(--ink);
+  border-radius: 3px;
   background: var(--paper);
 }
+.map-tool,
 .map-zoom button {
-  width: 2.75rem;
-  height: 2.75rem;
+  width: 3rem;
+  height: 3rem;
+}
+.map-tool {
+  place-items: center;
+  padding: 0;
+}
+.map-tool[aria-pressed="true"] {
+  background: var(--haldi);
+  color: var(--bark);
+}
+/* The icons on the map and in directions are drawn in lines, like the tab bar's. */
+.map-tool svg,
+.map-search svg,
+.plan-swap svg,
+.steps svg,
+.walk-next svg,
+.walk-buttons svg {
+  flex: none;
+  width: 1.6rem;
+  height: 1.6rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.map-zoom button {
   border: 0;
   background: none;
   font-size: 1.5rem;
@@ -144,7 +245,8 @@
   position: absolute;
   right: 0.25rem;
   bottom: 0.15rem;
-  padding: 0.1rem 0.35rem;
+  min-height: 1.5rem;
+  padding: 0.2rem 0.35rem;
   background: color-mix(in srgb, var(--paper) 88%, transparent);
   font-size: 0.75rem;
 }
@@ -165,49 +267,276 @@
   display: block;
 }
 
-.map-page {
-  display: grid;
+/* On a phone the panel slides up over the map as the page scrolls. */
+.map-stage {
+  position: sticky;
+  top: 0;
+  height: min(50svh, 44rem);
+}
+/* Clear of the panel's edge. */
+.map-stage .map-credit {
+  bottom: 0.7rem;
+}
+.map-stage .map-tools {
+  bottom: 2.6rem;
+}
+.map-stage .map {
+  height: 100%;
 }
 .map-side {
+  position: relative;
+  z-index: 1;
   display: grid;
   gap: 1.25rem;
   align-content: start;
+  min-height: 50svh;
   padding: 1.5rem var(--gutter) 3rem;
+  background: var(--paper);
+}
+.map-side .notice > :last-child:not(p) {
+  margin-top: 0.6rem;
 }
 .map-side h1 {
   font-size: var(--title);
 }
-.place-list button {
+/* Teeth of a comb, pulled over the edge of the map. */
+.map-side::before,
+.map-stage::after {
+  position: absolute;
+  content: "";
+  pointer-events: none;
+}
+.map-side::before {
+  inset: -0.6rem 0 auto;
+  height: 0.6rem;
+  background: repeating-linear-gradient(90deg, var(--paper) 0 6px, transparent 6px 12px);
+}
+
+.map-over {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.75rem;
+  right: 0.75rem;
+  display: grid;
+  gap: 0.5rem;
+  pointer-events: none;
+}
+.map-over > * {
+  pointer-events: auto;
+}
+.map-search {
+  max-width: 28rem;
+}
+.map-search form {
   display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding-left: 0.75rem;
+  border: 2px solid var(--ink);
+  border-radius: 3px;
+  background: var(--entry);
+}
+.map-search input {
+  flex: 1;
+  min-width: 0;
+  min-height: 2.9rem;
+  padding: 0 0.75rem 0 0;
+  border: 0;
+  background: none;
+}
+.map-search input:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+.map-search form:focus-within {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+.map-found {
+  max-height: min(34svh, 24rem);
+  overflow-y: auto;
+  border: 2px solid var(--ink);
+  border-top: 0;
+  background: var(--paper);
+}
+.map-found p {
+  padding: 0.75rem;
+}
+.map-over .choices {
+  justify-self: start;
+  max-width: calc(100% + 1.5rem);
+  flex-wrap: nowrap;
+  gap: 0.4rem;
+  margin: 0 -0.75rem;
+  padding: 0 0.75rem 0.4rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.map-over .choice {
+  flex: none;
+  padding-inline: 0.75rem;
+  background: var(--paper);
+  font-size: var(--small);
+}
+.map-over .choice[aria-pressed="true"] {
+  background: var(--ink);
+}
+
+.place-list button,
+.map-found button {
+  display: flex;
+  align-items: center;
   justify-content: space-between;
   gap: 1rem;
   width: 100%;
-  min-height: 2.75rem;
+  min-height: 2.9rem;
   padding: 0.4rem 0;
   border: 0;
   border-top: 1px solid var(--rule);
   background: none;
   text-align: left;
 }
-.place-list button:hover {
+.map-found button {
+  padding-inline: 0.75rem;
+}
+.map-found :first-child {
+  border-top: 0;
+}
+.place-list button:hover,
+.map-found button:hover {
   text-decoration: underline;
 }
 .place-card {
   display: grid;
-  gap: 0.75rem;
-  padding: 1.25rem;
+  gap: 0.9rem;
+  padding: 1.1rem 1.25rem;
 }
+.place-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.place-card-top p {
+  margin-top: 0.3rem;
+  font-weight: 600;
+}
+
+.plan {
+  display: grid;
+  gap: 1.1rem;
+}
+.plan-ends {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 3rem;
+  gap: 0.5rem;
+}
+.plan-ends label {
+  display: grid;
+  grid-template-columns: 3.25rem minmax(0, 1fr);
+  align-items: center;
+  border: 2px solid var(--ink);
+  border-radius: 3px;
+  background: var(--entry);
+}
+.plan-ends label > span {
+  padding-left: 0.75rem;
+  color: var(--muted);
+  font-size: var(--small);
+  font-weight: 650;
+}
+.plan-ends select {
+  width: 100%;
+  min-height: 2.9rem;
+  padding: 0 0.5rem;
+  border: 0;
+  background: var(--entry);
+  font-weight: 600;
+  text-overflow: ellipsis;
+}
+.plan-swap {
+  display: grid;
+  grid-area: 1 / 2 / span 2;
+  place-items: center;
+  padding: 0;
+  border: 2px solid var(--ink);
+  border-radius: 3px;
+  background: none;
+}
+.plan-swap:disabled {
+  border-color: var(--rule);
+  color: var(--muted);
+  cursor: default;
+}
+.plan-sum {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-size: var(--large);
+}
+.plan-sum .btn {
+  font-size: 1.0625rem;
+}
+.plan-sum strong {
+  margin-right: 0.35rem;
+  font-size: var(--title);
+  font-weight: 800;
+  font-stretch: 78%;
+}
+.steps button {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  width: 100%;
+  min-height: 3.25rem;
+  padding: 0.5rem 0;
+  border: 0;
+  border-top: 1px solid var(--rule);
+  background: none;
+  text-align: left;
+}
+.steps button > :nth-child(2) {
+  flex: 1;
+}
+.steps button:hover {
+  text-decoration: underline;
+}
+.steps [aria-current="step"] {
+  font-weight: 750;
+}
+.steps .step-done {
+  color: var(--muted);
+}
+
 @media (min-width: 58rem) {
   .map-page {
-    grid-template-columns: minmax(0, 1fr) 24rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 25rem;
     height: calc(100svh - 4rem);
   }
-  .map-page .map {
+  .map-stage {
+    position: relative;
     height: 100%;
+    min-height: 0;
+  }
+  .map-stage::after {
+    inset: 0 0 0 auto;
+    width: 0.6rem;
+    background: repeating-linear-gradient(var(--paper) 0 6px, transparent 6px 12px);
+  }
+  .map-stage .map-tools {
+    right: 1.35rem;
+  }
+  .map-stage .map-credit {
+    right: 1rem;
   }
   .map-side {
-    position: relative;
+    min-height: 0;
     overflow-y: auto;
     padding: 1.5rem;
+  }
+  .map-side::before {
+    content: none;
   }
 }

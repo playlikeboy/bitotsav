@@ -1,0 +1,214 @@
+/* The screen people follow while they walk. It is read at arm's length, in sun, so the words are large. */
+.walk {
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--paper);
+  color: var(--ink);
+  overflow: hidden;
+}
+.walk[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+.walk:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+/* Tall enough for two lines of words, so the map below keeps its size from one turn to the next. */
+.walk-top {
+  position: relative;
+  z-index: 1;
+  min-height: 9.5rem;
+  padding: calc(1rem + env(safe-area-inset-top)) var(--gutter) 0.75rem;
+}
+.walk-top::after {
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 0.7rem;
+  background: repeating-linear-gradient(90deg, var(--palash) 0 6px, transparent 6px 12px);
+  content: "";
+  pointer-events: none;
+}
+.walk-next {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  max-width: 44rem;
+  margin: 0 auto;
+}
+.walk-next svg {
+  width: 4.25rem;
+  height: 4.25rem;
+  margin-left: -0.5rem;
+  stroke-width: 2.6;
+}
+.walk-metres {
+  font-size: 2.75rem;
+  font-weight: 800;
+  font-stretch: 78%;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.walk-text {
+  font-size: var(--large);
+  font-weight: 700;
+  line-height: 1.2;
+}
+.walk-after {
+  margin-top: 0.25rem;
+  line-height: 1.3;
+}
+
+.walk-map {
+  position: relative;
+  min-height: 0;
+}
+.walk-map .map {
+  height: 100%;
+}
+.walk-note {
+  position: absolute;
+  top: 1.25rem;
+  left: 50%;
+  width: max-content;
+  max-width: calc(100% - 1.5rem);
+  padding: 0.5rem 0.9rem;
+  border: 2px solid var(--ink);
+  border-radius: 3px;
+  background: var(--paper);
+  font-weight: 600;
+  translate: -50%;
+}
+.walk-back {
+  position: absolute;
+  bottom: 2rem;
+  left: 0.75rem;
+}
+.walk-steps {
+  position: absolute;
+  inset: 0;
+  padding: 1.25rem var(--gutter);
+  background: var(--paper);
+  overflow-y: auto;
+}
+.walk-steps .steps {
+  max-width: 44rem;
+  margin: 0 auto;
+}
+
+.walk-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  position: relative;
+  padding: 1.35rem var(--gutter) calc(0.9rem + env(safe-area-inset-bottom));
+}
+/* Fills tooth by tooth on the way. */
+.walk-comb,
+.walk-comb span {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 0.6rem;
+  background: repeating-linear-gradient(90deg, var(--rule) 0 6px, transparent 6px 12px);
+}
+.walk-comb span {
+  background: repeating-linear-gradient(90deg, var(--palash) 0 6px, transparent 6px 12px);
+}
+.walk-left {
+  font-variant-numeric: tabular-nums;
+}
+.walk-left span {
+  display: block;
+}
+.walk-left strong {
+  margin-right: 0.25rem;
+  font-size: 2rem;
+  font-weight: 800;
+  font-stretch: 78%;
+  line-height: 1;
+}
+.walk-buttons {
+  display: flex;
+  flex: none;
+  gap: 0.5rem;
+}
+.walk-buttons button {
+  display: grid;
+  place-items: center;
+  min-width: 3rem;
+  height: 3rem;
+  padding: 0;
+  border: 2px solid var(--ink);
+  border-radius: 3px;
+  background: none;
+  font-weight: 700;
+}
+.walk-buttons [aria-pressed="true"],
+.walk-buttons [aria-expanded="true"] {
+  background: var(--haldi);
+  color: var(--bark);
+}
+.walk-buttons .walk-end {
+  padding: 0 1rem;
+  border-color: var(--geru);
+  background: var(--geru);
+  color: #fff;
+}
+
+.walk-there {
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr);
+  align-items: center;
+  gap: 1rem;
+  padding: 1.25rem var(--gutter) calc(1.25rem + env(safe-area-inset-bottom));
+}
+.walk-there p {
+  margin-top: 0.4rem;
+  font-size: var(--large);
+}
+.walk-there .btn {
+  grid-column: 1 / -1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .walk[open] {
+    animation: walk-open 260ms ease-out;
+  }
+  .walk-next {
+    animation: walk-next 320ms cubic-bezier(0.2, 0.8, 0.3, 1);
+  }
+  .walk-there {
+    animation: walk-open 320ms ease-out;
+  }
+  .walk-there .bloom {
+    animation: walk-bloom 700ms cubic-bezier(0.2, 1.3, 0.4, 1) backwards;
+  }
+  .walk-comb span {
+    transition: clip-path 450ms ease-out;
+  }
+}
+@keyframes walk-open {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+}
+@keyframes walk-next {
+  from {
+    opacity: 0;
+    transform: translateX(1.5rem);
+  }
+}
+@keyframes walk-bloom {
+  from {
+    opacity: 0;
+    transform: scale(0.4) rotate(-20deg);
+  }
+}

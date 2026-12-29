@@ -151,6 +151,9 @@ export default function EventPage() {
                     {" "}
                     <Link to={`/map?place=${event.placeId}`} className="nowrap">
                       Show on map
+                    </Link>{" "}
+                    <Link to={`/map?place=${event.placeId}&from=me`} className="nowrap">
+                      Walk there
                     </Link>
                   </>
                 )}

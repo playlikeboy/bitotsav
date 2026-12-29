@@ -12,7 +12,7 @@ The line-up shown is Bitotsav '26, labelled as such. Dates for 2027 are set in t
 - **Day events for everyone, night passes for the list.** Hostel residents and guests the team adds can make a night pass, with a QR code that changes every 15 seconds and is signed by the phone, so a screenshot does not work. Gates check it with or without a signal.
 - **Other ways in** for dead phones: an 8-character code, or a signed wristband linked at the help desk.
 - **Events** with search, your own plan, clash warnings, squads of up to 8 and one-tap entry.
-- **Map** of the real campus, with your position, walking times and what is on at each place.
+- **Map** of the real campus, with step by step walking directions, your position and what is on at each place. Routes are worked out on the phone, so they need no signal and your position is never sent.
 - **Games**: Dhol battle (the whole crowd on one screen), Where in BIT?, and a stamp trail around campus.
 - **The wall**, where everyone's animal appears, drawn in the Khovar style of Hazaribagh.
 - **Gate, help desk and admin** pages: scanning, wristbands, results, news, phone alerts, the night pass list, printing and a change log.

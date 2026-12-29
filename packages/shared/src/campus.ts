@@ -71,15 +71,26 @@ export const findPlace = (id: string | null) => PLACES.find((candidate) => candi
 const METRES_PER_DEG_LAT = 110_760;
 const METRES_PER_DEG_LON = 102_190;
 
+const project = (lat: number, lon: number): [number, number] => [(lon - campus.bounds.west) * METRES_PER_DEG_LON, (campus.bounds.north - lat) * METRES_PER_DEG_LAT];
+
 /** GPS to map metres. Null when the reading is off the map. */
 export function locate(lat: number, lon: number): [number, number] | null {
-  const x = (lon - campus.bounds.west) * METRES_PER_DEG_LON;
-  const y = (campus.bounds.north - lat) * METRES_PER_DEG_LAT;
+  const [x, y] = project(lat, lon);
   return x < 0 || y < 0 || x > campus.width || y > campus.height ? null : [Math.round(x), Math.round(y)];
+}
+
+/** Map metres to GPS, for handing a place to another map. */
+export const toGps = ([x, y]: readonly [number, number]): { lat: number; lon: number } => ({
+  lat: campus.bounds.north - y / METRES_PER_DEG_LAT,
+  lon: campus.bounds.west + x / METRES_PER_DEG_LON,
+});
+
+/** How far a reading is from the edge of the map. Good to a few percent within a city's distance. */
+export function metresToCampus(lat: number, lon: number): number {
+  const [x, y] = project(lat, lon);
+  return Math.hypot(Math.max(0, -x, x - campus.width), Math.max(0, -y, y - campus.height));
 }
 
 export const distance = (a: readonly [number, number], b: readonly [number, number]) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 
-const WALK_METRES_PER_MINUTE = 75;
-/** Paths bend, so straight-line distance is padded by a third. */
-export const walkMinutes = (a: readonly [number, number], b: readonly [number, number]) => Math.max(1, Math.round((distance(a, b) * 1.33) / WALK_METRES_PER_MINUTE));
+export const WALK_METRES_PER_MINUTE = 75;
