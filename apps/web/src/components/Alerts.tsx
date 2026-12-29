@@ -60,7 +60,13 @@ export function Alerts() {
         <>
           <p>News from the organisers, and a reminder before events start. They reach this phone even when Bitotsav is closed.</p>
           <div>
-            <button type="button" className={`btn ${state === "on" ? "btn-quiet btn-small" : ""}`} disabled={toggle.isBusy || !now} onClick={() => void toggle.run()}>
+            <button
+              type="button"
+              className={`btn ${state === "on" ? "btn-quiet btn-small" : ""}`}
+              disabled={toggle.isBusy || !now}
+              aria-busy={toggle.isBusy}
+              onClick={() => void toggle.run()}
+            >
               {state === "on" ? "Turn alerts off" : "Turn alerts on"}
             </button>
           </div>

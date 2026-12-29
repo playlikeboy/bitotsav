@@ -1,7 +1,7 @@
 import { findPlace } from "@bitotsav/shared";
 import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router";
-import { Creature } from "../art/Creature.tsx";
+import { Walker } from "../art/Walker.tsx";
 import { Failure, Loading, Page, SignedIn } from "../components/parts.tsx";
 import { type ApiFailure, api, toFailure } from "../lib/api.ts";
 import { refresh, useApi } from "../lib/store.ts";
@@ -37,7 +37,7 @@ function Claim({ code }: { code: string }) {
     <div className="stack">
       {pass && (
         <div className="trail-animal">
-          <Creature seed={pass.seed} stamps={count} label="yours, with its new band" />
+          <Walker seed={pass.seed} stamps={count} label="yours, with its new band" />
         </div>
       )}
       <p className="large">{claimed.isNew ? `${place} is yours. Your animal has a new band, and you have 10 XP.` : `You already have ${place}.`}</p>

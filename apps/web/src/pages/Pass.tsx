@@ -1,7 +1,7 @@
 import { formatId, type PassView } from "@bitotsav/shared";
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
-import { Creature } from "../art/Creature.tsx";
+import { Walker } from "../art/Walker.tsx";
 import { Alerts } from "../components/Alerts.tsx";
 import { LiveQr } from "../components/LiveQr.tsx";
 import { Failure, Loading, Notice, Page, SignedIn } from "../components/parts.tsx";
@@ -49,7 +49,7 @@ function FirstPass({ seed, onMake }: { seed: string; onMake: () => Promise<unkno
   }
   return (
     <div className="first-pass on-palash">
-      <Creature seed={seed} stamps={0} label="yours, and it goes on your pass" />
+      <Walker seed={seed} stamps={0} label="yours, and it goes on your pass" />
       <div className="stack">
         <h2>You are on the list</h2>
         <p>
@@ -59,7 +59,7 @@ function FirstPass({ seed, onMake }: { seed: string; onMake: () => Promise<unkno
           It will say <strong>{me?.name}</strong>. Check that against your college ID now, because after this only the help desk can change it.{" "}
           <Link to="/me?next=/pass">Fix my name</Link>
         </p>
-        <button type="button" className="btn" disabled={make.isBusy} onClick={() => void make.run()}>
+        <button type="button" className="btn" disabled={make.isBusy} aria-busy={make.isBusy} onClick={() => void make.run()}>
           {make.isBusy ? "Making your pass…" : "Make my night pass"}
         </button>
         <Failure error={make.error} />
@@ -75,7 +75,7 @@ function NotListed({ seed }: { seed: string }) {
   const help = now?.settings.helpEmail;
   return (
     <div className="first-pass on-palash">
-      <Creature seed={seed} stamps={0} label="yours, on the wall with everyone else’s" />
+      <Walker seed={seed} stamps={0} label="yours, on the wall with everyone else’s" />
       <div className="stack">
         <h2>You do not need a pass for the day</h2>
         <p>Every day event is open. Bring your college ID and walk in.</p>
@@ -122,14 +122,14 @@ function Ticket({ pass, seed, stamps, device, onMove }: TicketProps) {
           <h2>{me?.name}</h2>
           <p>Night pass</p>
         </div>
-        <Creature seed={seed} stamps={stamps} label="the animal on your pass" />
+        <Walker seed={seed} stamps={stamps} label="the animal on your pass" />
       </div>
       {pass.cert ? (
         <LiveQr cert={pass.cert} device={device} />
       ) : (
         <div className="stack">
           <p>Your pass is on another phone. Moving it here stops the old one from working.</p>
-          <button type="button" className="btn" disabled={move.isBusy} onClick={() => void move.run()}>
+          <button type="button" className="btn" disabled={move.isBusy} aria-busy={move.isBusy} onClick={() => void move.run()}>
             Move my pass to this phone
           </button>
           <Failure error={move.error} />

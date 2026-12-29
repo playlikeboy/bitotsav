@@ -6,6 +6,7 @@
  * Time is counted in beats: one beat is one full step cycle, or one sweep of the fish's tail.
  */
 import type { CreatureArt, Species } from "./creatures.ts";
+import { ramp } from "./ramp.ts";
 import { type Line, type Point, trace, trim } from "./trace.ts";
 
 /** Share of a beat that a foot spends on the ground. */
@@ -46,11 +47,6 @@ interface Rig {
 }
 
 const wave = (beat: number, late = 0) => Math.sin((beat - late) * TURN);
-/** 0 before `from`, 1 after `to`, and a soft ramp between. */
-const ramp = (from: number, to: number, value: number) => {
-  const t = Math.min(1, Math.max(0, (value - from) / (to - from)));
-  return t * t * (3 - 2 * t);
-};
 /** A small turn about a point. For small angles the sine is the angle, and nothing visibly stretches. */
 const around = (cx: number, cy: number, angle: number, x: number, y: number): Point => [(cy - y) * angle, (x - cx) * angle];
 /** A hanging tail: still where it is tied, and swinging more towards the end. */
@@ -276,6 +272,9 @@ export function prepare(art: CreatureArt): Animal {
 
 /** Beats after walking this far, so that a planted foot stays where it is on the ground. */
 export const beatsAfter = (species: Species, distance: number): number => (distance * DUTY) / RIGS[species].stride;
+
+/** Ground covered in one beat, in drawing units. */
+export const groundInBeat = (species: Species): number => 1 / beatsAfter(species, 1);
 
 const COMB_WIDTH = 1.8;
 const EYE = 5;

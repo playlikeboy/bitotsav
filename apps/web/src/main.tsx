@@ -5,6 +5,7 @@ import { startTheme } from "./lib/theme.ts";
 import "./styles/base.css";
 import "./styles/parts.css";
 import "./styles/shell.css";
+import "./styles/motion.css";
 
 startTheme();
 

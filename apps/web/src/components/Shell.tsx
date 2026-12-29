@@ -1,6 +1,7 @@
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { Link, NavLink, Outlet, ScrollRestoration, useLocation } from "react-router";
 import { Logo } from "../art/Logo.tsx";
+import { Walker } from "../art/Walker.tsx";
 import { useHasUnread } from "../lib/alerts.ts";
 import { useMe, useNow } from "../lib/fest.ts";
 import { type Theme, useTheme } from "../lib/theme.ts";
@@ -125,6 +126,18 @@ function Footer() {
           </a>
           .
         </p>
+        <div className="credit">
+          <Walker seed="credit" species="tortoise" />
+          <p>
+            Website by{" "}
+            <a href="https://www.linkedin.com/in/sh20raj/" target="_blank" rel="noopener noreferrer">
+              Shaswat
+            </a>{" "}
+            <svg viewBox="0 0 24 22" className="heart" role="img" aria-label="with love">
+              <path d="M12 21C5 15 1.5 11 1.5 6.8A5.3 5.3 0 0 1 12 5a5.3 5.3 0 0 1 10.5 1.8C22.5 11 19 15 12 21Z" />
+            </svg>
+          </p>
+        </div>
       </div>
     </footer>
   );

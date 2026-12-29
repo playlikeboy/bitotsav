@@ -16,6 +16,8 @@ export default defineConfig({
   reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : "list",
   use: {
     baseURL: url,
+    // The opening covers the home page on a first visit. Every test but its own starts as a second visit.
+    storageState: { cookies: [], origins: [{ origin: url, localStorage: [{ name: "film-seen", value: "1" }] }] },
     trace: "retain-on-failure",
     launchOptions: { ...(executablePath && { executablePath }), args: ["--no-sandbox", "--disable-gpu"] },
   },

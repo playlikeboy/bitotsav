@@ -24,6 +24,26 @@
   font-stretch: 75% 100%;
   font-display: swap;
 }
+/*
+ * What people read until Anek arrives. The two fonts that most phones and computers have are scaled
+ * to the width and height of Anek, so that lines break in the same places and nothing jumps.
+ */
+@font-face {
+  font-family: "Anek Android";
+  src: local("Roboto");
+  size-adjust: 104.6%;
+  ascent-override: 108%;
+  descent-override: 54.5%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Anek Arial";
+  src: local("Arial"), local("Liberation Sans"), local("Helvetica");
+  size-adjust: 92.6%;
+  ascent-override: 122%;
+  descent-override: 61.5%;
+  line-gap-override: 0%;
+}
 
 /*
  * Jungle ki Aag, the 2027 theme. Paint has fixed colours. Everything else uses roles, and
@@ -125,6 +145,8 @@ body {
   background: var(--paper);
   font:
     400 1.0625rem / 1.5 "Anek",
+    "Anek Android",
+    "Anek Arial",
     system-ui,
     sans-serif;
   overflow-wrap: break-word;

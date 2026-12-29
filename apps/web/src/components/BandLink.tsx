@@ -53,7 +53,7 @@ export function BandLink({ onClose }: { onClose: () => void }) {
         <Failure error={link.error} />
         {isDone && <Notice tone="good">Linked. The band now works at the gate.</Notice>}
         <div className="row">
-          <button type="submit" className="btn" disabled={link.isBusy}>
+          <button type="submit" className="btn" disabled={link.isBusy} aria-busy={link.isBusy}>
             Link it
           </button>
           <button type="button" className="link" onClick={() => dialog.current?.close()}>

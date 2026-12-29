@@ -1,9 +1,12 @@
 import { type ComponentProps, type ReactNode, useEffect, useId } from "react";
 import { Navigate, useLocation } from "react-router";
-import { Creature } from "../art/Creature.tsx";
 import type { Species } from "../art/creatures.ts";
+import { Walker } from "../art/Walker.tsx";
 import type { ApiFailure } from "../lib/api.ts";
 import { useMe } from "../lib/fest.ts";
+import { Loading } from "./Loading.tsx";
+
+export { Loading };
 
 export const useTitle = (title: string): void =>
   useEffect(() => {
@@ -52,15 +55,9 @@ export const Notice = ({ tone, children }: { tone?: "bad" | "good" | "haldi"; ch
 
 export const Empty = ({ species = "tortoise", children }: { species?: Species; children: ReactNode }) => (
   <div className="empty">
-    <Creature seed="empty" species={species} stamps={2} />
+    <Walker seed="empty" species={species} stamps={2} />
     {children}
   </div>
-);
-
-export const Loading = ({ what = "Loading" }: { what?: string }) => (
-  <p className="muted" role="status">
-    {what}…
-  </p>
 );
 
 /** A wide table that scrolls sideways on a phone. It takes focus so arrow keys can scroll it too. */

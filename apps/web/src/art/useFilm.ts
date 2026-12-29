@@ -2,9 +2,11 @@ import { type RefObject, useEffect, useRef } from "react";
 
 /** Slow enough for a cheap phone in a crowd, fast enough to look smooth. */
 const FRAME_MS = 1000 / 30;
-/** After a pause or a slow frame, carry on from here instead of jumping. */
-const LONGEST_STEP_MS = 100;
+/** A very slow frame moves the film on by this much at most, so that nothing jumps far. */
+const LONGEST_STEP_MS = 200;
 const MAX_DENSITY = 2;
+/** A drawing this close to the screen gets ready. */
+const SOON = "10%";
 
 export interface Frame {
   width: number;
@@ -16,11 +18,19 @@ export interface Frame {
 /** Paints one frame. Keep it outside the component, so that it stays the same function. */
 export type Draw = (pen: CanvasRenderingContext2D, frame: Frame) => void;
 
-/**
- * Repaints a canvas while it is on screen, in the text colour around it. It stops for good
- * after `until` seconds, if that is given.
- */
-export function useFilm(draw: Draw, isPlaying: boolean, until = Number.POSITIVE_INFINITY): RefObject<HTMLCanvasElement | null> {
+interface FilmOptions {
+  /** Stops for good after this many seconds. */
+  until?: number;
+  /** Most dots for each pixel. A full screen that moves fast can do with fewer. */
+  sharpness?: number;
+}
+
+/** Repaints a canvas while it is on screen, in the text colour around it. */
+export function useFilm(
+  draw: Draw,
+  isPlaying: boolean,
+  { until = Number.POSITIVE_INFINITY, sharpness = MAX_DENSITY }: FilmOptions = {},
+): RefObject<HTMLCanvasElement | null> {
   const canvas = useRef<HTMLCanvasElement>(null);
   const played = useRef(0);
 
@@ -34,7 +44,7 @@ export function useFilm(draw: Draw, isPlaying: boolean, until = Number.POSITIVE_
 
     const show = () => {
       const { clientWidth: width, clientHeight: height } = screen;
-      const density = Math.min(MAX_DENSITY, devicePixelRatio);
+      const density = Math.min(sharpness, devicePixelRatio);
       const [across, down] = [Math.round(width * density), Math.round(height * density)];
       if (screen.width !== across) screen.width = across;
       if (screen.height !== down) screen.height = down;
@@ -59,14 +69,24 @@ export function useFilm(draw: Draw, isPlaying: boolean, until = Number.POSITIVE_
     };
     const restart = () => {
       cancelAnimationFrame(request);
+      // The time on pause does not count.
+      last = performance.now();
       if (isSeen && isPlaying && played.current / 1000 <= until) request = requestAnimationFrame(tick);
     };
 
-    const size = new ResizeObserver(show);
-    const sight = new IntersectionObserver(([entry]) => {
-      isSeen = entry?.isIntersecting ?? false;
-      restart();
-    });
+    // Nothing is painted, or even worked out, until the visitor is about to see it.
+    const refresh = () => {
+      if (isSeen) show();
+    };
+    const size = new ResizeObserver(refresh);
+    const sight = new IntersectionObserver(
+      ([entry]) => {
+        isSeen = entry?.isIntersecting ?? false;
+        refresh();
+        restart();
+      },
+      { rootMargin: SOON },
+    );
     size.observe(screen);
     sight.observe(screen);
     return () => {
@@ -74,7 +94,7 @@ export function useFilm(draw: Draw, isPlaying: boolean, until = Number.POSITIVE_
       size.disconnect();
       sight.disconnect();
     };
-  }, [draw, isPlaying, until]);
+  }, [draw, isPlaying, until, sharpness]);
 
   return canvas;
 }

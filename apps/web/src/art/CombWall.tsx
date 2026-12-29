@@ -11,7 +11,7 @@ const SEEN_KEY = "wall-seen";
 
 type Point = readonly [number, number];
 
-const fit = (canvas: HTMLCanvasElement) => {
+const fitCanvas = (canvas: HTMLCanvasElement) => {
   const density = Math.min(MAX_DENSITY, devicePixelRatio);
   const { width, height } = canvas.getBoundingClientRect();
   canvas.width = Math.round(width * density);
@@ -41,7 +41,7 @@ const teethAt = ([x, y]: Point, angle: number): Point[] =>
 
 /** Opening move: fresh clay covers the painting and a comb scrapes it back, row by row. */
 function uncover(canvas: HTMLCanvasElement, done: () => void): () => void {
-  const wall = fit(canvas);
+  const wall = fitCanvas(canvas);
   if (!wall) {
     done();
     return () => {};
@@ -84,13 +84,21 @@ const wasSeen = () => {
   }
 };
 
+interface CombWallProps {
+  /** The opening lies over the wall. It uncovers the wall itself, and nothing here moves until then. */
+  isWaiting: boolean;
+  /** The opening has shown the logo already, so its flowers do not open a second time. */
+  hasLogo: boolean;
+  children: ReactNode;
+}
+
 /** A clay wall you can comb with a finger, the way Khovar painters do. */
-export function CombWall({ children }: { children: ReactNode }) {
+export function CombWall({ isWaiting, hasLogo, children }: CombWallProps) {
   const comb = useRef<HTMLCanvasElement>(null);
   const cover = useRef<HTMLCanvasElement>(null);
   const pen = useRef<CanvasRenderingContext2D>(undefined);
   const last = useRef<{ at: Point; teeth: Point[] | null }>(undefined);
-  const [isCovered, setIsCovered] = useState(() => !isStill() && !wasSeen());
+  const [isCovered, setIsCovered] = useState(() => !wasSeen() && !isStill() && !isWaiting);
   const [isCombed, setIsCombed] = useState(false);
 
   useEffect(() => {
@@ -99,7 +107,7 @@ export function CombWall({ children }: { children: ReactNode }) {
   }, [isCovered]);
 
   const smooth = () => {
-    const wall = comb.current && fit(comb.current);
+    const wall = comb.current && fitCanvas(comb.current);
     pen.current = wall?.pen;
     if (wall) {
       wall.pen.strokeStyle = INK;
@@ -131,7 +139,7 @@ export function CombWall({ children }: { children: ReactNode }) {
 
   return (
     <div
-      className={`wall-hero on-palash ${isCovered ? "wall-fresh" : ""}`}
+      className={`wall-hero on-palash ${isCovered || isWaiting ? "wall-fresh" : ""} ${hasLogo ? "wall-known" : ""}`}
       onPointerDown={begin}
       onPointerMove={move}
       onPointerUp={end}

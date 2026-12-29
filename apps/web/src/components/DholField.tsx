@@ -1,6 +1,6 @@
 import type { DholSide, DholState, DholTop } from "@bitotsav/shared";
 import type { CSSProperties, ReactNode } from "react";
-import { Creature } from "../art/Creature.tsx";
+import { Walker } from "../art/Walker.tsx";
 import { Drummers } from "./Drummers.tsx";
 import "../styles/play.css";
 
@@ -33,6 +33,8 @@ export function DholField({ state, side, top, children }: DholFieldProps) {
       <Drummers rows={top?.[name] ?? []} side={NAMES[name]} />
     </div>
   );
+  // Between battles they only shuffle their feet, so nothing keeps moving while you wait.
+  const isPulling = state?.phase === "play";
   return (
     <div className="dhol" style={{ "--rope": state?.rope ?? 0 } as CSSProperties}>
       <div className="dhol-sides">
@@ -41,8 +43,8 @@ export function DholField({ state, side, top, children }: DholFieldProps) {
       </div>
       <div className="dhol-middle">{children}</div>
       <div className="dhol-pull" aria-hidden="true">
-        <Creature seed="haldi-side" species="elephant" />
-        <Creature seed="geru-team" species="bull" />
+        <Walker seed="haldi-side" species="elephant" isEndless={isPulling} pace={1.6} />
+        <Walker seed="geru-team" species="bull" isEndless={isPulling} pace={1.7} />
       </div>
     </div>
   );

@@ -75,7 +75,7 @@ function PersonName({ row, onSave, isBusy }: PersonNameProps) {
         value={draft}
         onChange={(event) => setDraft(event.target.value)}
       />
-      <button type="submit" className="btn btn-small" disabled={isBusy}>
+      <button type="submit" className="btn btn-small" disabled={isBusy} aria-busy={isBusy}>
         Save name
       </button>
       <button type="button" className="link" onClick={() => setDraft(undefined)}>

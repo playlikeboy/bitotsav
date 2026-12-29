@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { useIsStill } from "../lib/motion.ts";
 import { Creature, type CreatureProps, naming } from "./Creature.tsx";
 import { CREATURE_HEIGHT, CREATURE_WIDTH, type CreatureArt, drawCreature } from "./creatures.ts";
-import { paint, prepare } from "./gait.ts";
+import { type Animal, paint, prepare } from "./gait.ts";
 import { type Draw, useFilm } from "./useFilm.ts";
 
 interface WalkerProps extends CreatureProps {
@@ -20,8 +20,9 @@ const EASE_SECONDS = 0.5;
 const strollVigour = (seconds: number) => Math.max(0, Math.min(1, seconds / EASE_SECONDS, (STROLL_SECONDS - seconds) / EASE_SECONDS));
 
 function filmOf(art: CreatureArt, isEndless: boolean, pace: number): Draw {
-  const animal = prepare(art);
+  let animal: Animal | undefined;
   return (pen, { width, seconds }) => {
+    animal ??= prepare(art);
     const scale = width / CREATURE_WIDTH;
     pen.scale(scale, scale);
     if (art.facesLeft) pen.transform(-1, 0, 0, 1, CREATURE_WIDTH, 0);
@@ -32,7 +33,7 @@ function filmOf(art: CreatureArt, isEndless: boolean, pace: number): Draw {
 function Walk({ seed, stamps, species, label, className, isEndless = false, pace = 0.8 }: WalkerProps) {
   const art = useMemo(() => drawCreature(seed, stamps, species), [seed, stamps, species]);
   const film = useMemo(() => filmOf(art, isEndless, pace), [art, isEndless, pace]);
-  const canvas = useFilm(film, true, isEndless ? undefined : STROLL_SECONDS);
+  const canvas = useFilm(film, true, isEndless ? {} : { until: STROLL_SECONDS });
   return <canvas ref={canvas} className={`creature walker ${className ?? ""}`} width={CREATURE_WIDTH} height={CREATURE_HEIGHT} {...naming(art, label)} />;
 }
 

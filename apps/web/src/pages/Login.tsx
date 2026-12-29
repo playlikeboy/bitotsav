@@ -58,7 +58,7 @@ function AskForCode({ email, onEmail, onSent }: AskProps) {
       />
       {now ? <HumanCheck key={round} siteKey={now.turnstileKey} onToken={setToken} /> : <Failure error={error} onRetry={reload} />}
       <Failure error={ask.error} />
-      <button type="submit" className="btn" disabled={!token || ask.isBusy}>
+      <button type="submit" className="btn" aria-busy={ask.isBusy} disabled={!token || ask.isBusy}>
         {ask.isBusy ? "Sending…" : "Email me a code"}
       </button>
       <p className="small muted">
@@ -101,7 +101,7 @@ function EnterCode({ email, onBack, onDone }: EnterProps) {
         onChange={(event) => setCode(event.target.value)}
       />
       <Failure error={verify.error} />
-      <button type="submit" className="btn" disabled={verify.isBusy || code.replace(/\D/g, "").length !== 6}>
+      <button type="submit" className="btn" aria-busy={verify.isBusy} disabled={verify.isBusy || code.replace(/\D/g, "").length !== 6}>
         Sign in
       </button>
       <button type="button" className="link" onClick={onBack}>

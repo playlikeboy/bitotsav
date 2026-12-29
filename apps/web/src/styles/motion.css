@@ -1,0 +1,300 @@
+/*
+ * Small movements that every page shares. The rules: only transform, opacity and clip-path move,
+ * nothing holds up a tap, and people who ask for less motion get none of it.
+ */
+
+/* A comb pulled across: six teeth lead, the rest follows. */
+@keyframes comb-in {
+  from {
+    clip-path: polygon(-2% -20%, -14% -20%, -4% -4%, -14% 12%, -4% 28%, -14% 44%, -4% 60%, -14% 76%, -4% 92%, -14% 120%, -2% 120%);
+  }
+  to {
+    clip-path: polygon(-2% -20%, 104% -20%, 114% -4%, 104% 12%, 114% 28%, 104% 44%, 114% 60%, 104% 76%, 114% 92%, 104% 120%, -2% 120%);
+  }
+}
+
+.walker {
+  display: block;
+  aspect-ratio: 4 / 3;
+}
+.walker-reach {
+  display: block;
+  width: 100%;
+}
+
+/* Waiting. It only shows up when the wait is long enough to notice. */
+.loading {
+  display: grid;
+  justify-items: start;
+  gap: 0.75rem;
+  padding: 0.5rem 0 1.5rem;
+  animation: appear 200ms 220ms backwards;
+}
+/* Keeps the footer off the screen until there is a page above it, or it would jump. */
+main:has(.loading) {
+  min-height: 100svh;
+}
+.loading-animal {
+  width: 136px;
+  overflow: hidden;
+}
+.loading-mirrored .walker {
+  transform: scaleX(-1);
+}
+/* One tooth is 14 pixels. The ground moves at the speed of the feet, so they do not slide. */
+.loading-ground {
+  width: calc(100% + 14px);
+  height: 7px;
+  margin-top: -9px;
+  background: repeating-linear-gradient(90deg, currentColor 0 9px, transparent 9px 14px);
+  animation: tread var(--step, 0.5s) linear infinite;
+}
+@keyframes tread {
+  to {
+    transform: translateX(-14px);
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The heading of every page is combed on, and so is a message when it arrives. */
+.page-head h1 {
+  animation: comb-in 480ms cubic-bezier(0.3, 0, 0.3, 1);
+}
+.notice {
+  animation: draw-in 260ms ease-out;
+}
+@keyframes draw-in {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+/* A button that is working: teeth run along its lower edge. */
+.btn[aria-busy="true"] {
+  position: relative;
+  overflow: hidden;
+}
+.btn[aria-busy="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto -14px 0 0;
+  height: 5px;
+  background: repeating-linear-gradient(90deg, currentColor 0 9px, transparent 9px 14px);
+  animation: tread 420ms linear infinite;
+}
+
+/* The tab you are on hops once. */
+.tabs [aria-current="page"] svg {
+  animation: hop 340ms cubic-bezier(0.3, 0, 0.3, 1);
+}
+@keyframes hop {
+  40% {
+    transform: translateY(-5px) scale(1.06);
+  }
+  75% {
+    transform: translateY(1px) scale(0.97);
+  }
+}
+/* Saving an event to your plan. */
+.star[aria-pressed="true"] svg {
+  animation: pop 320ms cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+@keyframes pop {
+  from {
+    transform: scale(0.6) rotate(-30deg);
+  }
+}
+
+/* Each beat sends a ring over the skin of the drum. It restarts when the finger lifts. */
+.drum {
+  position: relative;
+}
+.drum:not(:disabled)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 4px solid var(--bark);
+  border-radius: 50%;
+  opacity: 0;
+  animation: ring 380ms ease-out;
+}
+.drum:active::after {
+  animation: none;
+}
+@keyframes ring {
+  from {
+    opacity: 0.8;
+    transform: scale(0.35);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.12);
+  }
+}
+
+/* A stamp comes down hard, and the ones after it follow. */
+.stamp-got {
+  animation: stamp 360ms cubic-bezier(0.2, 1.3, 0.4, 1) backwards;
+}
+@keyframes stamp {
+  from {
+    opacity: 0;
+    transform: scale(1.35) rotate(-4deg);
+  }
+}
+/* The ticket is pulled out of the machine. The code on it can be scanned within half a second. */
+.ticket {
+  animation: print 420ms cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+@keyframes print {
+  from {
+    clip-path: inset(0 0 100% 0);
+    transform: translateY(-10px);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+/* The headline events: teeth run out along the line under the one you point at. */
+.headline-list a {
+  position: relative;
+}
+.headline-list a::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -2px;
+  height: 7px;
+  background: repeating-linear-gradient(90deg, var(--palash) 0 9px, transparent 9px 14px);
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 380ms cubic-bezier(0.3, 0, 0.2, 1);
+}
+.headline-list a:hover::after,
+.headline-list a:focus-visible::after {
+  clip-path: inset(0);
+}
+.event-row h3 {
+  transition: transform 160ms ease-out;
+}
+@media (hover: hover) {
+  .event-row > a:hover h3 {
+    transform: translateX(4px);
+  }
+}
+
+/* The three stages open as they come into view, and close again on the way back up. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .days {
+      view-timeline: --days;
+    }
+    .days .bloom [class^="petal"] {
+      transform-box: view-box;
+      transform-origin: 50px 68px;
+      animation: unfold linear both;
+      animation-timeline: --days;
+      animation-range: entry 45% cover 48%;
+    }
+    .days li:nth-child(2) .bloom [class^="petal"] {
+      animation-range: entry 60% cover 54%;
+    }
+    .days li:nth-child(3) .bloom [class^="petal"] {
+      animation-range: entry 75% cover 60%;
+    }
+  }
+}
+@keyframes unfold {
+  from {
+    transform: rotate(-55deg) scale(0.12);
+  }
+}
+
+/* End credits. */
+.credit {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.credit .walker-reach,
+.credit > .creature {
+  flex: none;
+  width: 4.5rem;
+}
+.credit .heart {
+  display: inline-block;
+  width: 1.05em;
+  vertical-align: -0.12em;
+  fill: var(--palash);
+}
+.credit:hover .heart {
+  animation: beat 700ms ease-in-out 2;
+}
+@keyframes beat {
+  20%,
+  60% {
+    transform: scale(1.28);
+  }
+  40% {
+    transform: scale(1);
+  }
+}
+
+/*
+ * The first moment of a visit, before the script has arrived. `index.html` has the flower, and
+ * React clears it away when it draws the page. A fast phone never sees it.
+ */
+.boot {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 1rem;
+  padding: 1.5rem;
+  background: var(--palash);
+  color: var(--bark);
+  text-align: center;
+  animation: appear 200ms 300ms backwards;
+}
+.boot .bloom {
+  width: 8.5rem;
+  fill: var(--bark);
+}
+.boot .petal-1 {
+  fill: var(--haldi);
+}
+.boot .petal-2 {
+  fill: #ffe39a;
+}
+.boot .petal-3 {
+  fill: #fff6e6;
+}
+.boot [class^="petal"] {
+  transform-box: view-box;
+  transform-origin: 50px 68px;
+  animation: unfold 900ms cubic-bezier(0.3, 0, 0.3, 1) 300ms infinite alternate backwards;
+}
+.boot .petal-2 {
+  animation-delay: 420ms;
+}
+.boot .petal-3 {
+  animation-delay: 540ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}

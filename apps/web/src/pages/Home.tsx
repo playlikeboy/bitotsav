@@ -1,66 +1,27 @@
 import type { FestEvent } from "@bitotsav/shared";
+import { lazy, Suspense, useCallback, useRef, useState } from "react";
 import { Link } from "react-router";
-import { Bloom, FallenPetals, FEST_DAYS } from "../art/Bloom.tsx";
-import { CombWall } from "../art/CombWall.tsx";
-import { Herd } from "../art/Herd.tsx";
-import { Logo } from "../art/Logo.tsx";
+import { Bloom, FEST_DAYS } from "../art/Bloom.tsx";
 import { GameCards } from "../components/GameCards.tsx";
+import { Hero } from "../components/Hero.tsx";
 import { Install } from "../components/Install.tsx";
+import { PalashStory } from "../components/PalashStory.tsx";
 import { useTitle } from "../components/parts.tsx";
-import { ago, dayLabel, daysToGo, festDates, useEvents, useNow } from "../lib/fest.ts";
+import { ago, dayLabel, useEvents, useNow } from "../lib/fest.ts";
+import { useIsNear } from "../lib/near.ts";
+import { shouldPlayFilm } from "../lib/opening.ts";
 import "../styles/home.css";
 
-function Hero() {
-  const { data: now } = useNow();
-  const settings = now?.settings;
-  const dates = settings && festDates(settings);
-  const left = daysToGo(settings?.startDate);
-  return (
-    <CombWall>
-      <div className="wall-words">
-        <h1>
-          <Logo hasYear isCombed className="logo-grows" />
-          <span className="sr-only">Bitotsav 2027, the cultural fest of BIT Mesra</span>
-        </h1>
-        <div className="wall-lede">
-          <p>
-            <strong>BIT Mesra’s cultural fest.</strong> Three days of music, theatre, dance and competitions on a campus in the forest outside Ranchi.{" "}
-            {dates ? `${dates}.` : "The 2027 dates are not out yet."}
-            {left && ` ${left} ${left === 1 ? "day" : "days"} to go.`}
-          </p>
-          <div className="row">
-            <Link to="/pass" className="btn">
-              Get your pass
-            </Link>
-            <Link to="/events" className="btn btn-quiet">
-              See the events
-            </Link>
-          </div>
-        </div>
-      </div>
-      <Herd />
-      <FallenPetals />
-    </CombWall>
-  );
-}
+const NightScene = lazy(() => import("../film/NightScene.tsx"));
 
-const ThisYear = () => (
-  <section className="band">
+const ThreeDays = () => (
+  <section className="band on-palash days">
     <div className="band-in">
       <div className="split split-wide">
-        <h2>
-          This year:{" "}
-          <span className="theme-word" lang="hi">
-            जंगल की आग
-          </span>
-        </h2>
-        <div className="stack large">
-          <p>
-            Jungle ki Aag, the forest on fire, is another name for palash, the state flower of Jharkhand. In spring the trees drop every leaf and stand covered in orange
-            flowers. It is also what we say about news that spreads fast.
-          </p>
-          <p>The fest opens the way the flower does, one stage a day.</p>
-        </div>
+        <h2>The fest opens like the flower, one stage a day</h2>
+        <p className="large">
+          Jungle ki Aag, the forest on fire, is another name for palash, the state flower of Jharkhand. It is also what we say about news that spreads fast.
+        </p>
       </div>
       <ol className="opening">
         {FEST_DAYS.map((day, index) => (
@@ -72,7 +33,7 @@ const ThisYear = () => (
               </span>{" "}
               {day.name}
             </h3>
-            <p className="muted">
+            <p>
               Day {index + 1}, {day.means}
             </p>
           </li>
@@ -134,38 +95,49 @@ function Flagships() {
   );
 }
 
-const PassWays = () => (
-  <section className="band on-deep">
-    <div className="band-in split">
-      <div className="stack">
-        <h2>Your phone is your pass</h2>
-        <p>
-          The code on your screen changes every 15 seconds and only your phone can make it, so a screenshot will not get anyone in. It works with no signal at the gate.
-        </p>
-        <p>Your pass also draws you an animal. It joins everyone else’s on the wall.</p>
-        <div className="row">
-          <Link to="/pass" className="btn">
-            Get your pass
-          </Link>
+function AfterDark() {
+  const scene = useRef<HTMLDivElement>(null);
+  const isNear = useIsNear(scene);
+  return (
+    <section className="on-deep">
+      <div ref={scene} className="night">
+        <Suspense fallback={null}>{isNear && <NightScene />}</Suspense>
+      </div>
+      <div className="band after-dark">
+        <div className="band-in split">
+          <div className="stack">
+            <h2>After dark, bring a night pass</h2>
+            <p>Day events need no pass. Walk in with your college ID.</p>
+            <p>The night shows do need one. Students who live in the main campus hostels can make it, and so can people the team has added to the list.</p>
+            <p>
+              The code on your screen changes every 15 seconds and only your phone can make it, so a screenshot will not get anyone in. It works with no signal at the
+              gate.
+            </p>
+            <div className="row">
+              <Link to="/pass" className="btn">
+                Make your night pass
+              </Link>
+            </div>
+          </div>
+          <div className="ways">
+            <div>
+              <h3>Phone dead?</h3>
+              <p className="muted">Write down your eight-character code. Read it out at the gate with your college ID.</p>
+            </div>
+            <div>
+              <h3>No smartphone?</h3>
+              <p className="muted">The help desk can link a printed wristband to your pass. The gate scans that instead.</p>
+            </div>
+            <div>
+              <h3>New phone?</h3>
+              <p className="muted">Sign in on it and move your pass. The old phone stops working at once.</p>
+            </div>
+          </div>
         </div>
       </div>
-      <div className="ways">
-        <div>
-          <h3>Phone dead?</h3>
-          <p className="muted">Write down your eight-character code. Read it out at the gate with your college ID.</p>
-        </div>
-        <div>
-          <h3>No smartphone?</h3>
-          <p className="muted">The help desk can link a printed wristband to your pass. The gate scans that instead.</p>
-        </div>
-        <div>
-          <h3>New phone?</h3>
-          <p className="muted">Sign in on it and move your pass. The old phone stops working at once.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-);
+    </section>
+  );
+}
 
 const Practical = () => (
   <section className="band">
@@ -174,7 +146,9 @@ const Practical = () => (
       <dl className="rows facts">
         <div>
           <dt>Who can come</dt>
-          <dd>Day events are open to all colleges. In 2026 the night shows were only for students living on the main campus.</dd>
+          <dd>
+            Day events are open to all colleges, and nobody needs a pass. The night shows are for students of the main campus hostels and people on the team’s list.
+          </dd>
         </div>
         <div>
           <dt>Taking part</dt>
@@ -205,14 +179,18 @@ const Practical = () => (
 
 export default function Home() {
   useTitle("Bitotsav, the BIT Mesra cultural fest");
+  const [isOpen, setIsOpen] = useState(() => !shouldPlayFilm());
+  const open = useCallback(() => setIsOpen(true), []);
   return (
     <>
-      <Hero />
+      <Hero onOpen={open} />
       <div className="teeth" />
       <News />
-      <ThisYear />
+      <PalashStory isWaiting={!isOpen} />
+      <ThreeDays />
+      <div className="teeth" />
       <Flagships />
-      <PassWays />
+      <AfterDark />
       <section className="band">
         <div className="band-in">
           <h2>Play between events</h2>

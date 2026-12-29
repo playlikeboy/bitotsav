@@ -74,10 +74,10 @@ function EditList({ onChange }: { onChange: () => void }) {
       <Failure error={add.error ?? remove.error} />
       {outcome && <Notice tone="good">{outcome}</Notice>}
       <div className="row">
-        <button type="submit" className="btn" disabled={!emails.length || isBusy}>
+        <button type="submit" className="btn" disabled={!emails.length || isBusy} aria-busy={isBusy}>
           {add.isBusy ? "Adding…" : `Add ${count(emails.length, "email")}`}
         </button>
-        <button type="button" className="btn btn-danger" disabled={!emails.length || isBusy || isSure} onClick={() => setIsSure(true)}>
+        <button type="button" className="btn btn-danger" disabled={!emails.length || isBusy || isSure} aria-busy={isBusy} onClick={() => setIsSure(true)}>
           Take off the list
         </button>
       </div>
@@ -85,7 +85,7 @@ function EditList({ onChange }: { onChange: () => void }) {
         <div className="notice notice-bad stack" role="alert">
           <p>This takes {count(emails.length, "email")} off the list and cancels any night pass they have made.</p>
           <div className="row">
-            <button type="button" className="btn btn-danger" disabled={isBusy} onClick={() => void remove.run()}>
+            <button type="button" className="btn btn-danger" disabled={isBusy} aria-busy={isBusy} onClick={() => void remove.run()}>
               {remove.isBusy ? "Taking off…" : "Take off and cancel passes"}
             </button>
             <button type="button" className="link" onClick={() => setIsSure(false)}>
@@ -125,7 +125,7 @@ function CheckOne() {
         </Notice>
       )}
       <div>
-        <button type="submit" className="btn btn-quiet" disabled={check.isBusy}>
+        <button type="submit" className="btn btn-quiet" disabled={check.isBusy} aria-busy={check.isBusy}>
           Check
         </button>
       </div>

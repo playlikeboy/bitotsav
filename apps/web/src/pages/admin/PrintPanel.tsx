@@ -29,14 +29,14 @@ export function PrintPanel() {
         <p>Each code is signed, so nobody can print their own. A band does nothing until the help desk links it to a pass. Every batch is new.</p>
         <div className="row">
           <Field label="How many" type="number" min={1} max={200} value={count} onChange={(event) => setCount(event.target.value)} />
-          <button type="button" className="btn" disabled={makeBands.isBusy} onClick={() => void makeBands.run()}>
+          <button type="button" className="btn" disabled={makeBands.isBusy} aria-busy={makeBands.isBusy} onClick={() => void makeBands.run()}>
             Make wristband codes
           </button>
         </div>
         <h2>Stamp trail</h2>
         <p>One poster for each place. Put them up on the morning of day 1 and photograph them, so you can tell if one goes missing.</p>
         <div className="row">
-          <button type="button" className="btn btn-quiet" disabled={showStamps.isBusy} onClick={() => void showStamps.run()}>
+          <button type="button" className="btn btn-quiet" disabled={showStamps.isBusy} aria-busy={showStamps.isBusy} onClick={() => void showStamps.run()}>
             Show the posters
           </button>
           {(bands.length > 0 || stamps.length > 0) && (

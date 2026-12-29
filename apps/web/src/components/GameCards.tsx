@@ -1,5 +1,5 @@
 import { Link } from "react-router";
-import { Creature } from "../art/Creature.tsx";
+import { Walker } from "../art/Walker.tsx";
 import "../styles/home.css";
 
 export const GameCards = () => (
@@ -33,7 +33,7 @@ export const GameCards = () => (
       </div>
     </Link>
     <Link to="/wall" className="game game-wall on-haldi">
-      <Creature seed="card" species="peacock" className="game-creature" />
+      <Walker seed="card" species="peacock" className="game-creature" />
       <div>
         <h3>The wall</h3>
         <p>One animal for each of us, painted together on one long wall.</p>

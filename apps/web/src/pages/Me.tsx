@@ -61,7 +61,7 @@ function Details({ me }: { me: Me }) {
       )}
       <Failure error={save.error} />
       {isSaved && <Notice tone="good">Saved.</Notice>}
-      <button type="submit" className="btn" disabled={save.isBusy}>
+      <button type="submit" className="btn" disabled={save.isBusy} aria-busy={save.isBusy}>
         {next ? "Save and continue" : "Save"}
       </button>
     </form>
@@ -91,7 +91,7 @@ function Leave({ me }: { me: Me }) {
     <section className="stack">
       <h2>Leaving</h2>
       <div className="row">
-        <button type="button" className="btn btn-quiet" disabled={signOut.isBusy} onClick={() => void signOut.run()}>
+        <button type="button" className="btn btn-quiet" disabled={signOut.isBusy} aria-busy={signOut.isBusy} onClick={() => void signOut.run()}>
           Sign out
         </button>
         {!isSure && (
@@ -105,7 +105,7 @@ function Leave({ me }: { me: Me }) {
           <p>This deletes your pass, stamps, scores and details for good. You cannot undo it.</p>
           {me.hasPass && <p>Your pass stops working, and you cannot make another with this email for 4 days.</p>}
           <div className="row">
-            <button type="button" className="btn btn-danger" disabled={erase.isBusy} onClick={() => void erase.run()}>
+            <button type="button" className="btn btn-danger" disabled={erase.isBusy} aria-busy={erase.isBusy} onClick={() => void erase.run()}>
               Delete everything
             </button>
             <button type="button" className="link" onClick={() => setIsSure(false)}>

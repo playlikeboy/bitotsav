@@ -1,6 +1,6 @@
 import { findPlace } from "@bitotsav/shared";
 import { Link } from "react-router";
-import { Creature } from "../art/Creature.tsx";
+import { Walker } from "../art/Walker.tsx";
 import { GamePanel } from "../components/Board.tsx";
 import { Failure, Loading, Page, SignedIn } from "../components/parts.tsx";
 import { ago } from "../lib/fest.ts";
@@ -21,7 +21,7 @@ function TrailBody() {
     <div className="stack-l">
       {pass && (
         <div className="trail-animal">
-          <Creature seed={pass.seed} stamps={count} label={`yours, with ${count} of ${data.places.length} stamps`} />
+          <Walker seed={pass.seed} stamps={count} label={`yours, with ${count} of ${data.places.length} stamps`} />
         </div>
       )}
       <p className="large">{count === data.places.length ? "You found them all. Your animal is finished." : `${count} of ${data.places.length} found.`}</p>

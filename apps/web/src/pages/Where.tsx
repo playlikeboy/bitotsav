@@ -114,7 +114,7 @@ function Game({ round, onDone }: { round: Round; onDone: (outcome: Outcome, gues
             Sign in to check your pins
           </Link>
         ) : (
-          <button type="button" className="btn" disabled={!isReady || submit.isBusy} onClick={() => void submit.run()}>
+          <button type="button" className="btn" disabled={!isReady || submit.isBusy} aria-busy={submit.isBusy} onClick={() => void submit.run()}>
             {isReady ? "Check my pins" : `${round.clues.length - pins.length} left to place`}
           </button>
         )}

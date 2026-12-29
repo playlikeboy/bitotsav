@@ -41,7 +41,7 @@ function Form({ settings }: { settings: FestSettings }) {
         <Failure error={save.error} />
         {isSaved && <Notice tone="good">Saved.</Notice>}
         <div>
-          <button type="submit" className="btn" disabled={save.isBusy}>
+          <button type="submit" className="btn" disabled={save.isBusy} aria-busy={save.isBusy}>
             Save settings
           </button>
         </div>

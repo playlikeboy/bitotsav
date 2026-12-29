@@ -10,7 +10,8 @@
   user-select: none;
 }
 .wall-comb,
-.wall-cover {
+.wall-cover,
+.wall-drift {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -48,6 +49,10 @@
 .wall-fresh .petal-grow,
 .wall-fresh .fallen svg {
   animation-play-state: paused;
+}
+/* The opening ends on this logo, so here it is there from the start. */
+.wall-known .petal-grow {
+  animation: none;
 }
 .fallen {
   position: absolute;
@@ -105,7 +110,8 @@
 .wall-walk {
   position: relative;
   z-index: 1;
-  margin: 1.5rem calc(var(--gutter) * -1) 0;
+  /* The room above is for the two buttons. */
+  margin: 2.75rem calc(var(--gutter) * -1) 0;
   padding-bottom: 0.4rem;
   pointer-events: none;
 }
@@ -115,10 +121,16 @@
   width: 100%;
   aspect-ratio: 4.2;
 }
-.wall-pause {
+.wall-drift {
+  pointer-events: none;
+}
+.wall-controls {
   position: absolute;
   right: calc(var(--gutter) - 0.75rem);
   bottom: 100%;
+  display: flex;
+}
+.wall-controls button {
   display: grid;
   place-items: center;
   width: 2.75rem;
@@ -126,10 +138,9 @@
   border: 0;
   background: none;
   color: inherit;
-  cursor: pointer;
   pointer-events: auto;
 }
-.wall-pause svg {
+.wall-controls svg {
   width: 1.5rem;
   fill: none;
   stroke: currentColor;
@@ -205,6 +216,10 @@
     grid-template-columns: 5fr 7fr;
     align-items: start;
   }
+}
+/* The scene above it is the space already. */
+.after-dark {
+  padding-top: clamp(1.75rem, 4vw, 3rem);
 }
 .opening {
   display: grid;

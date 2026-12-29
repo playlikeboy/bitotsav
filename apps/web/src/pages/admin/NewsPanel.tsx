@@ -89,7 +89,7 @@ function Compose() {
       <Failure error={send.error} />
       {isSent && <Notice tone="good">Announced.</Notice>}
       <div>
-        <button type="submit" className="btn" disabled={send.isBusy}>
+        <button type="submit" className="btn" disabled={send.isBusy} aria-busy={send.isBusy}>
           Announce
         </button>
       </div>
@@ -122,7 +122,7 @@ function StartForm({ settings }: { settings: FestSettings }) {
       <Failure error={save.error} />
       {isSaved && <Notice tone="good">Saved.</Notice>}
       <div>
-        <button type="submit" className="btn btn-quiet" disabled={save.isBusy}>
+        <button type="submit" className="btn btn-quiet" disabled={save.isBusy} aria-busy={save.isBusy}>
           Save event starts
         </button>
       </div>

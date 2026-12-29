@@ -73,7 +73,7 @@ function EditForm({ event }: { event: FestEvent }) {
         <Failure error={save.error} />
         {isSaved && <Notice tone="good">Saved. Phones update in a few seconds.</Notice>}
         <div>
-          <button type="submit" className="btn" disabled={save.isBusy}>
+          <button type="submit" className="btn" disabled={save.isBusy} aria-busy={save.isBusy}>
             Save event
           </button>
         </div>
@@ -119,7 +119,7 @@ function Results({ event, entries }: { event: FestEvent; entries: readonly Entry
       <Failure error={save.error} />
       {isSaved && <Notice tone="good">Results are on the leaderboard.</Notice>}
       <div>
-        <button type="button" className="btn" disabled={save.isBusy || winners.every((id) => !id)} onClick={() => void save.run()}>
+        <button type="button" className="btn" disabled={save.isBusy || winners.every((id) => !id)} aria-busy={save.isBusy} onClick={() => void save.run()}>
           Publish results
         </button>
       </div>

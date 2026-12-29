@@ -47,7 +47,7 @@ function LineUp({ event, squad }: { event: FestEvent; squad: SquadView }) {
           {squad.name} needs more people for this one. <Link to="/squad">Invite them</Link>
         </p>
       )}
-      <button type="button" className="btn" disabled={!isRightSize || isUnchanged || enter.isBusy} onClick={() => void enter.run()}>
+      <button type="button" className="btn" disabled={!isRightSize || isUnchanged || enter.isBusy} aria-busy={enter.isBusy} onClick={() => void enter.run()}>
         {entry ? "Save the line-up" : "Enter this event"}
       </button>
       {entry && (

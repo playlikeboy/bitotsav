@@ -38,7 +38,7 @@ function StartOrJoin() {
           hint="Six letters and numbers. Your squad leader has it."
         />
         <Failure error={join.error} />
-        <button type="submit" className="btn" disabled={join.isBusy || code.trim().length !== 6}>
+        <button type="submit" className="btn" aria-busy={join.isBusy} disabled={join.isBusy || code.trim().length !== 6}>
           Join squad
         </button>
       </form>
@@ -54,7 +54,7 @@ function StartOrJoin() {
           hint="Shown on the leaderboard and read out on stage."
         />
         <Failure error={start.error} />
-        <button type="submit" className="btn btn-quiet" disabled={start.isBusy || name.trim().length < 2}>
+        <button type="submit" className="btn btn-quiet" aria-busy={start.isBusy} disabled={start.isBusy || name.trim().length < 2}>
           Start squad
         </button>
       </form>
