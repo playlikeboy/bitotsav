@@ -51,7 +51,7 @@ async function check(page: Page, path: string): Promise<void> {
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), "sideways scroll").toBeLessThanOrEqual(0);
   const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).exclude("iframe").analyze();
   expect(violations.map(({ id, nodes }) => `${id}: ${nodes.map((node) => node.html).join(" | ")}`)).toEqual([]);
-  expect(problems.filter((problem) => !problem.includes("challenges.cloudflare.com"))).toEqual([]);
+  expect(problems.filter((problem) => !/https:\/\/challenges\.cloudflare\.com\//.test(problem))).toEqual([]);
 }
 
 test.use({ reducedMotion: "reduce" } as object);

@@ -148,16 +148,6 @@ test.describe("on a later visit", () => {
     await expect.poll(() => pictureOf(page, ".wall-herd")).not.toBe(before[0]);
   });
 
-  test("the story is still told when its drawings cannot be loaded", async ({ page }) => {
-    await page.route(/assets\/(PalashScene|NightScene)-.*\.js/, (route) => route.abort());
-    await page.goto("/");
-    await windTo(page, 1);
-    await expect(page.locator(".palash li[data-now]")).toContainText("as if the forest is burning");
-    await page.getByRole("contentinfo").scrollIntoViewIfNeeded();
-    await expect(page.getByRole("contentinfo").getByRole("link", { name: "Shaswat" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "See the events" })).toBeAttached();
-  });
-
   test("scrolling winds the palash forwards and back", async ({ page }) => {
     await page.goto("/");
     const chapter = page.locator(".palash li[data-now]");
@@ -173,6 +163,22 @@ test.describe("on a later visit", () => {
     expect(await pictureOf(page, ".palash canvas"), "nothing moves by itself").toBe(end);
     await windTo(page, 0);
     await expect(chapter).toHaveText("All winter, the palash is an ordinary tree.");
+  });
+});
+
+test.describe("when the drawings cannot be loaded", () => {
+  // The service worker would hand out its own copy of them.
+  test.use({ reducedMotion: "no-preference", serviceWorkers: "block" } as object);
+
+  test("the story is told in words, and the rest of the page is there", async ({ page }) => {
+    await page.route(/assets\/(PalashScene|NightScene)-.*\.js/, (route) => route.abort());
+    await page.goto("/");
+    await page.locator(".days").scrollIntoViewIfNeeded();
+    await expect(page.locator(".palash-stills li")).toHaveCount(4);
+    await expect(page.locator(".palash-stills")).toContainText("as if the forest is burning");
+    await page.getByRole("contentinfo").scrollIntoViewIfNeeded();
+    await expect(page.getByRole("contentinfo").getByRole("link", { name: "Shaswat" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "See the events" })).toBeAttached();
   });
 });
 

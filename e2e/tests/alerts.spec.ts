@@ -12,7 +12,8 @@ async function announce(admin: Page, headline: string, opens: string): Promise<v
 }
 
 test("an alert shows on an open page at once, and waits behind the bell", async ({ page, as }) => {
-  const headline = "Food stalls are open by the lake";
+  // A second try finds the alert of the first one still there, so each has its own words.
+  const headline = `Food stalls are open by the lake, take ${test.info().retry + 1}`;
   await page.goto("/wall");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   // The live connection opens after the page. An alert sent before that would only reach the bell.
@@ -21,7 +22,8 @@ test("an alert shows on an open page at once, and waits behind the bell", async 
 
   const banner = page.getByRole("status").filter({ hasText: headline });
   await expect(banner).toBeVisible();
-  await banner.getByRole("button", { name: "Dismiss alert" }).click();
+  // Another test may have sent an alert since, and the newest one takes the place of this one.
+  await page.getByRole("button", { name: "Dismiss alert" }).click();
   await expect(page.getByText(headline)).toHaveCount(0);
 
   await page.getByRole("link", { name: "Alerts, something new" }).click();

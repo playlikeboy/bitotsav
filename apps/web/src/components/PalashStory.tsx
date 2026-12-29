@@ -1,4 +1,4 @@
-import { lazy, type RefObject, useCallback, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useRef, useState } from "react";
 import { useIsStill } from "../lib/motion.ts";
 import { useIsNear } from "../lib/near.ts";
 import { Scenery } from "./Scenery.tsx";
@@ -25,56 +25,65 @@ const Heading = () => (
   </h2>
 );
 
-function StillStory({ isNear }: { isNear: boolean }) {
-  return (
-    <ol className="palash-stills">
-      {CHAPTERS.map(({ from, still, text }) => (
-        <li key={from}>
-          <div className="palash-frame">
-            <Scenery>{isNear && <PalashStill progress={still} />}</Scenery>
-          </div>
-          <p>{text}</p>
-        </li>
-      ))}
-    </ol>
-  );
+interface ToldProps {
+  isWaiting: boolean;
 }
 
-function ScrolledStory({ isNear, section }: { isNear: boolean; section: RefObject<HTMLElement | null> }) {
-  const [chapter, setChapter] = useState(0);
-  const follow = useCallback((progress: number) => setChapter(CHAPTERS.findLastIndex(({ from }) => progress >= from)), []);
+/** The same story in four pictures, or in words alone when the drawings cannot be loaded. */
+function ToldInPictures({ isWaiting, hasPictures = true }: ToldProps & { hasPictures?: boolean }) {
+  const section = useRef<HTMLElement>(null);
+  const isNear = useIsNear(section) && !isWaiting;
   return (
-    <div className="palash-stage">
-      <Scenery>{isNear && <PalashScene section={section} onProgress={follow} />}</Scenery>
-      <div className="palash-words">
+    <section ref={section} className="band">
+      <div className="band-in">
         <Heading />
-        <ol>
-          {CHAPTERS.map(({ from, text }, index) => (
-            <li key={from} data-now={index === chapter || undefined}>
-              {text}
+        <ol className="palash-stills">
+          {CHAPTERS.map(({ from, still, text }) => (
+            <li key={from}>
+              {hasPictures && (
+                <div className="palash-frame">
+                  <Suspense fallback={null}>{isNear && <PalashStill progress={still} />}</Suspense>
+                </div>
+              )}
+              <p>{text}</p>
             </li>
           ))}
         </ol>
       </div>
-    </div>
+    </section>
+  );
+}
+
+function ToldByScrolling({ isWaiting }: ToldProps) {
+  const section = useRef<HTMLElement>(null);
+  const isNear = useIsNear(section) && !isWaiting;
+  const [chapter, setChapter] = useState(0);
+  const follow = useCallback((progress: number) => setChapter(CHAPTERS.findLastIndex(({ from }) => progress >= from)), []);
+  return (
+    <section ref={section} className="palash">
+      <div className="palash-stage">
+        <Suspense fallback={null}>{isNear && <PalashScene section={section} onProgress={follow} />}</Suspense>
+        <div className="palash-words">
+          <Heading />
+          <ol>
+            {CHAPTERS.map(({ from, text }, index) => (
+              <li key={from} data-now={index === chapter || undefined}>
+                {text}
+              </li>
+            ))}
+          </ol>
+        </div>
+      </div>
+    </section>
   );
 }
 
 /** Why the fest is called the forest on fire, told by one tree. It waits while the opening plays. */
-export function PalashStory({ isWaiting }: { isWaiting: boolean }) {
-  const section = useRef<HTMLElement>(null);
-  const isNear = useIsNear(section) && !isWaiting;
+export function PalashStory({ isWaiting }: ToldProps) {
   const isStill = useIsStill();
   return (
-    <section ref={section} className={isStill ? "band" : "palash"}>
-      {isStill ? (
-        <div className="band-in">
-          <Heading />
-          <StillStory isNear={isNear} />
-        </div>
-      ) : (
-        <ScrolledStory isNear={isNear} section={section} />
-      )}
-    </section>
+    <Scenery instead={<ToldInPictures isWaiting={isWaiting} hasPictures={false} />}>
+      {isStill ? <ToldInPictures isWaiting={isWaiting} /> : <ToldByScrolling isWaiting={isWaiting} />}
+    </Scenery>
   );
 }
