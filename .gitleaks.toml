@@ -1,0 +1,8 @@
+# Used by .github/workflows/security.yml, and by `gitleaks git .` on your own machine.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "The public example keys in RFC 8291, which the encryption test must match"
+regexTarget = "line"
+regexes = ['''BTBZMqHH6r4Tts7J_aSIgg''']

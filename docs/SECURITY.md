@@ -44,3 +44,5 @@ A pass QR code holds a certificate and a live signature.
 ## How it is tested
 
 Unit and API tests cover the rules above, including races, replays, forged codes, other-site requests, role checks and rate limits. Browser tests cover hostile names, headers, offline gates and accessibility (WCAG A and AA). They run on every push.
+
+A second workflow, `security.yml`, runs on every push and every Monday. It scans the code with CodeQL, the whole git history for secrets, and every package for known holes and missing signatures. On Mondays it also asks the live site whether its security headers are there and its admin, crew and pass addresses still turn strangers away.
