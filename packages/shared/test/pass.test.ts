@@ -33,7 +33,7 @@ const newPhone = async () => {
   return { pair, key: compressKey(new Uint8Array(await crypto.subtle.exportKey("raw", pair.publicKey))) };
 };
 const makeCert = (over: Partial<PassCert> = {}) =>
-  issueCert({ passId: "K7Q29XMD", tier: "night", epoch: 3, expiryDay: toDay(NOW) + 2, name: "Asha Kumari", deviceKey, ...over }, serverKey);
+  issueCert({ passId: "K7Q29XMD", epoch: 3, expiryDay: toDay(NOW) + 2, name: "Asha Kumari", deviceKey, ...over }, serverKey);
 
 beforeAll(async () => {
   const made = await newPhone();
@@ -76,7 +76,6 @@ describe("certificates", () => {
   it("round-trips every field", () => {
     expect(readCert(makeCert())).toEqual({
       passId: "K7Q29XMD",
-      tier: "night",
       epoch: 3,
       expiryDay: toDay(NOW) + 2,
       name: "Asha Kumari",
@@ -101,7 +100,7 @@ describe("gate check", () => {
   it("admits a live pass with no network", async () => {
     const qr = await buildQr(makeCert(), NOW, signWith(phone));
     const check = verifyQr(qr, options);
-    expect(check).toMatchObject({ ok: true, cert: { passId: "K7Q29XMD", name: "Asha Kumari", tier: "night" } });
+    expect(check).toMatchObject({ ok: true, cert: { passId: "K7Q29XMD", name: "Asha Kumari" } });
   });
   it("stays inside QR alphanumeric mode and version 10", async () => {
     const qr = await buildQr(makeCert({ name: "A".repeat(24) }), NOW, signWith(phone));
@@ -115,7 +114,7 @@ describe("gate check", () => {
     expect(verifyQr(qr, { ...options, nowMs: NOW - STEP_SECONDS * 3_000 })).toMatchObject({ ok: false, reason: "stale" });
   });
   it("rejects a pass signed by anyone but the server", async () => {
-    const fake = issueCert({ passId: "K7Q29XMD", tier: "night", epoch: 3, expiryDay: toDay(NOW) + 2, name: "Mallory", deviceKey }, p256.utils.randomSecretKey());
+    const fake = issueCert({ passId: "K7Q29XMD", epoch: 3, expiryDay: toDay(NOW) + 2, name: "Mallory", deviceKey }, p256.utils.randomSecretKey());
     expect(verifyQr(await buildQr(fake, NOW, signWith(phone)), options)).toEqual({ ok: false, reason: "forged" });
   });
   it("rejects a copied certificate shown from another phone", async () => {

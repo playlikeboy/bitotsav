@@ -13,7 +13,7 @@ interface PageMeta {
 
 const HOME: PageMeta = {
   title: "Bitotsav, the BIT Mesra cultural fest",
-  description: "Events, passes, a campus map and games for Bitotsav, the student cultural fest at BIT Mesra, Ranchi.",
+  description: "Events, a campus map, night passes and games for Bitotsav, the student cultural fest at BIT Mesra, Ranchi.",
 };
 
 const PAGES: Record<string, PageMeta> = {
@@ -23,11 +23,11 @@ const PAGES: Record<string, PageMeta> = {
   "/play": { title: "Play at Bitotsav", description: "Three games for the fest: Dhol battle, Where in BIT, and the stamp trail." },
   "/play/where": { title: "Where in BIT?", description: "Five clues a day. Drop a pin on the campus map for each one." },
   "/play/dhol": { title: "Dhol battle", description: "A tug of war played with drums, live, with everyone at the fest." },
-  "/wall": { title: "The wall", description: "Every pass holder adds one creature to a shared Khovar mural." },
+  "/wall": { title: "The wall", description: "Everyone at the fest adds one creature to a shared Khovar mural." },
   "/leaderboard": { title: "Bitotsav leaderboard", description: "Squad standings and event results." },
   "/brand": { title: "Bitotsav 2027 logo and theme", description: "The logo, colours, posters and rules for Jungle ki Aag, the Bitotsav 2027 theme." },
   "/privacy": { title: "Privacy at Bitotsav", description: "What we store, why, who sees it and when it is deleted." },
-  "/pass": { title: "Your pass", description: "Your Bitotsav pass.", isPrivate: true },
+  "/pass": { title: "Night pass", description: "Your Bitotsav night pass.", isPrivate: true },
   "/play/stamps": { title: "Stamp trail", description: "Find the codes around campus.", isPrivate: true },
   "/squad": { title: "Your squad", description: "Your Bitotsav squad.", isPrivate: true },
   "/me": { title: "Your details", description: "Your Bitotsav account.", isPrivate: true },

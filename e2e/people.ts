@@ -2,6 +2,8 @@ interface Someone {
   email: string;
   name: string;
   role?: "crew" | "admin";
+  /** On the night pass list, so they can make a pass. */
+  isListed?: true;
 }
 
 /**
@@ -14,22 +16,23 @@ export const PEOPLE = {
   crewOffline: { email: "crew-offline@example.com", name: "Test Crew Two", role: "crew" },
   crewCamera: { email: "crew-camera@example.com", name: "Test Crew Three", role: "crew" },
   crewBroken: { email: "crew-broken@example.com", name: "Test Crew Four", role: "crew" },
-  gateOne: { email: "gate-one@bitmesra.ac.in", name: "Gate One" },
-  gateTwo: { email: "gate-two@bitmesra.ac.in", name: "Gate Two" },
-  gateThree: { email: "gate-three@bitmesra.ac.in", name: "Gate Three" },
-  gateFour: { email: "gate-four@bitmesra.ac.in", name: "Gate Number Four" },
-  misspelt: { email: "misspelt@bitmesra.ac.in", name: "Asha Kumarri" },
-  mover: { email: "mover@bitmesra.ac.in", name: "Phone Mover" },
+  gateOne: { email: "gate-one@bitmesra.ac.in", name: "Gate One", isListed: true },
+  gateTwo: { email: "gate-two@bitmesra.ac.in", name: "Gate Two", isListed: true },
+  gateThree: { email: "gate-three@bitmesra.ac.in", name: "Gate Three", isListed: true },
+  gateFour: { email: "gate-four@bitmesra.ac.in", name: "Gate Number Four", isListed: true },
+  misspelt: { email: "misspelt@bitmesra.ac.in", name: "Asha Kumarri", isListed: true },
+  mover: { email: "mover@bitmesra.ac.in", name: "Phone Mover", isListed: true },
   leader: { email: "leader@bitmesra.ac.in", name: "Squad Leader" },
   friend: { email: "friend@bitmesra.ac.in", name: "Squad Friend" },
   outsider: { email: "outsider@example.com", name: "Other College" },
-  attacker: { email: "attacker@bitmesra.ac.in", name: "<img src=x onerror=alert(1)>" },
+  attacker: { email: "attacker@bitmesra.ac.in", name: "<img src=x onerror=alert(1)>", isListed: true },
   drummerOne: { email: "drum-one@bitmesra.ac.in", name: "Drummer One" },
   drummerTwo: { email: "drum-two@bitmesra.ac.in", name: "Drummer Two" },
   player: { email: "player@bitmesra.ac.in", name: "Map Player" },
-  collector: { email: "collector@bitmesra.ac.in", name: "Stamp Collector" },
+  collector: { email: "collector@bitmesra.ac.in", name: "Stamp Collector", isListed: true },
+  hopeful: { email: "hopeful@bitmesra.ac.in", name: "Hope Full" },
   promoted: { email: "promoted@bitmesra.ac.in", name: "New Volunteer" },
-  offline: { email: "offline@bitmesra.ac.in", name: "No Signal" },
+  offline: { email: "offline@bitmesra.ac.in", name: "No Signal", isListed: true },
   leaver: { email: "leaver@bitmesra.ac.in", name: "Going Away" },
 } as const satisfies Record<string, Someone>;
 

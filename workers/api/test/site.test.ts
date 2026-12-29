@@ -94,7 +94,7 @@ describe("the API as a whole", () => {
 
   it("slows down one account that writes too fast", async () => {
     const someone = await person();
-    const replies = await Promise.all(Array.from({ length: 125 }, () => someone.send("POST", "/pass/night")));
+    const replies = await Promise.all(Array.from({ length: 125 }, () => someone.send("POST", "/pass/device")));
     expect(replies.some((reply) => reply.status === 429)).toBe(true);
   }, 30_000);
 });
@@ -103,6 +103,15 @@ describe("the API as a whole", () => {
 const FRESH = { headers: { "Cache-Control": "no-cache" } };
 
 describe("the wall", () => {
+  it("has room for people without a pass, once they give their name", async () => {
+    const [named, blank] = [await person(), await person({ hasProfile: false })];
+    const seedOf = async (who: Person) => (await who.get<{ seed: string }>("/pass")).data.seed;
+    const { data } = await call<{ creatures: { seed: string }[] }>("/wall", FRESH);
+    const seeds = data.creatures.map((creature) => creature.seed);
+    expect(seeds).toContain(await seedOf(named));
+    expect(seeds).not.toContain(await seedOf(blank));
+  });
+
   it("shows creatures that cannot be traced to people", async () => {
     const someone = await person();
     const { pass } = await withPass(someone);
@@ -143,8 +152,8 @@ describe("live updates", () => {
   it("reports how busy the arena is without giving a number", async () => {
     await saveSettings(env, { ...(await getSettings(env)), arenaCapacity: 1 });
     const crew = await person({ role: "crew" });
-    const { qr } = await withPass(await person(), "night");
-    await scan(crew, { payload: await qr(), zone: "arena" });
+    const { qr } = await withPass(await person());
+    await scan(crew, { payload: await qr() });
     expect((await call<{ arena: string }>("/now", FRESH)).data.arena).toBe("full");
     await saveSettings(env, { ...(await getSettings(env)), arenaCapacity: 5000 });
     expect((await call<{ arena: string }>("/now", FRESH)).data.arena).toBe("quiet");

@@ -4,7 +4,7 @@ import { serverNow } from "./clock.ts";
 import { type Entry, useApi } from "./store.ts";
 
 export interface Now {
-  settings: Pick<FestSettings, "helpEmail" | "editionName" | "startDate" | "days" | "passesOpen" | "visitorsOpen">;
+  settings: Pick<FestSettings, "helpEmail" | "editionName" | "startDate" | "days" | "passesOpen">;
   arena: "quiet" | "busy" | "full";
   announcements: Announcement[];
   serverTime: number;

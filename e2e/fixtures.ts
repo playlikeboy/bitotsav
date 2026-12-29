@@ -35,7 +35,7 @@ export const test = base.extend<Fixtures>({
 /** Makes a pass through the page and returns what its QR code says. */
 export async function makePass(page: Page): Promise<string> {
   await page.goto("/pass");
-  await page.getByRole("button", { name: "Make my pass" }).click();
+  await page.getByRole("button", { name: "Make my night pass" }).click();
   return readPass(page);
 }
 

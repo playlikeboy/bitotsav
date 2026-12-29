@@ -15,8 +15,6 @@ function Form({ settings }: { settings: FestSettings }) {
       startDate: text("startDate") || null,
       days: Number(text("days")),
       passesOpen: form.has("passesOpen"),
-      visitorsOpen: form.has("visitorsOpen"),
-      visitorCap: Number(text("visitorCap")),
       arenaCapacity: Number(text("arenaCapacity")),
       helpEmail: text("helpEmail") || null,
     };
@@ -34,23 +32,10 @@ function Form({ settings }: { settings: FestSettings }) {
       <Field label="Help desk email" name="helpEmail" type="email" defaultValue={settings.helpEmail ?? ""} hint="Shown in the footer." />
       <Field label="First day" name="startDate" type="date" defaultValue={settings.startDate ?? ""} hint="Leave empty until the dates are announced." />
       <Field label="Number of days" name="days" type="number" min={1} max={7} required defaultValue={settings.days} />
-      <Field
-        label="Visitor passes"
-        name="visitorCap"
-        type="number"
-        min={0}
-        required
-        defaultValue={settings.visitorCap}
-        hint="After this many, visitors join a waitlist."
-      />
       <Field label="Arena capacity" name="arenaCapacity" type="number" min={0} required defaultValue={settings.arenaCapacity} />
       <label className="check">
         <input type="checkbox" name="passesOpen" defaultChecked={settings.passesOpen} />
-        Passes are open
-      </label>
-      <label className="check">
-        <input type="checkbox" name="visitorsOpen" defaultChecked={settings.visitorsOpen} />
-        Visitors from other colleges can get one
+        People on the list can make night passes
       </label>
       <div className="full stack">
         <Failure error={save.error} />

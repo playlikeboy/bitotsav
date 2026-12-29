@@ -1,4 +1,4 @@
-import { formatId, type PassView, ZONE_LABELS } from "@bitotsav/shared";
+import { formatId, type PassView } from "@bitotsav/shared";
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { Creature } from "../art/Creature.tsx";
@@ -13,12 +13,12 @@ import "../styles/pass.css";
 
 interface PassReply {
   pass: PassView | null;
+  isListed: boolean;
   seed: string;
 }
 
-/** Shows a check-in, a night pass or a waitlist place soon after it changes. */
+/** Shows a check-in, or a new place on the list, soon after it happens. */
 const UPDATE_MS = 20_000;
-const TIER_LABELS = { day: "Day pass", night: "Day and night pass" } as const;
 
 function useDevice() {
   const [device, setDevice] = useState<Device>();
@@ -29,25 +29,76 @@ function useDevice() {
   return { device, hasFailed };
 }
 
+const NoPassNeeded = () => (
+  <p>
+    <strong>Day events need no pass.</strong> Walk in with your college ID. <Link to="/events">See what is on</Link>
+  </p>
+);
+
 function FirstPass({ seed, onMake }: { seed: string; onMake: () => Promise<unknown> }) {
   const { data: now } = useNow();
   const { data: me } = useMe();
   const make = useAction(onMake);
-  if (now && !now.settings.passesOpen) return <Notice>Passes are not open right now. Check back closer to the fest.</Notice>;
+  if (now && !now.settings.passesOpen) {
+    return (
+      <div className="stack">
+        <Notice>You are on the night pass list. Passes are not open yet, so check back closer to the fest.</Notice>
+        <NoPassNeeded />
+      </div>
+    );
+  }
   return (
     <div className="first-pass on-palash">
-      <Creature seed={seed} stamps={0} label="yours once you have a pass" />
+      <Creature seed={seed} stamps={0} label="yours, and it goes on your pass" />
       <div className="stack">
-        <h2>This one is yours</h2>
-        <p>Your pass comes with an animal nobody else has. Collect stamps around campus and it fills with pattern.</p>
+        <h2>You are on the list</h2>
+        <p>
+          Make your pass on the phone you will carry. It opens the night arena, and your animal from <Link to="/wall">the wall</Link> goes on it.
+        </p>
         <p>
           It will say <strong>{me?.name}</strong>. Check that against your college ID now, because after this only the help desk can change it.{" "}
           <Link to="/me?next=/pass">Fix my name</Link>
         </p>
         <button type="button" className="btn" disabled={make.isBusy} onClick={() => void make.run()}>
-          {make.isBusy ? "Making your pass…" : "Make my pass"}
+          {make.isBusy ? "Making your pass…" : "Make my night pass"}
         </button>
         <Failure error={make.error} />
+      </div>
+    </div>
+  );
+}
+
+/** Most people land here, so it says what they can do before it says what they cannot. */
+function NotListed({ seed }: { seed: string }) {
+  const { data: me } = useMe();
+  const { data: now } = useNow();
+  const help = now?.settings.helpEmail;
+  return (
+    <div className="first-pass on-palash">
+      <Creature seed={seed} stamps={0} label="yours, on the wall with everyone else’s" />
+      <div className="stack">
+        <h2>You do not need a pass for the day</h2>
+        <p>Every day event is open. Bring your college ID and walk in.</p>
+        <div className="row">
+          <Link to="/events" className="btn">
+            See the events
+          </Link>
+        </div>
+        <h3>And the night shows?</h3>
+        <p>
+          The arena is for students living in the main-campus hostels, and for people the fest team has added. <strong>{me?.email}</strong> is not on that list.
+        </p>
+        <p>
+          {me?.isBit
+            ? "If you live in a hostel here, ask the fest team to add this address. This page changes by itself when they do."
+            : "BIT student? Sign in with your bitmesra.ac.in address, because that is the one on the hostel list."}
+          {help && (
+            <>
+              {" "}
+              <a href={`mailto:${help}`}>Email the help desk</a>
+            </>
+          )}
+        </p>
       </div>
     </div>
   );
@@ -69,7 +120,7 @@ function Ticket({ pass, seed, stamps, device, onMove }: TicketProps) {
       <div className="ticket-top">
         <div>
           <h2>{me?.name}</h2>
-          <p>{TIER_LABELS[pass.tier]}</p>
+          <p>Night pass</p>
         </div>
         <Creature seed={seed} stamps={stamps} label="the animal on your pass" />
       </div>
@@ -88,31 +139,9 @@ function Ticket({ pass, seed, stamps, device, onMove }: TicketProps) {
         <p>If your phone dies, tell the gate</p>
         <p className="ticket-code">{formatId(pass.id)}</p>
       </div>
-      {pass.inside.length > 0 && <p>You are checked in: {pass.inside.map((zone) => ZONE_LABELS[zone].toLowerCase()).join(", ")}.</p>}
+      {pass.inside.length > 0 && <p>You are checked in at the night arena.</p>}
       {pass.hasBand && <p>A wristband is linked to this pass.</p>}
     </section>
-  );
-}
-
-function NightPass({ pass, reload }: { pass: PassView; reload: () => void }) {
-  const { data: me } = useMe();
-  const ask = useAction(async () => {
-    await api("/pass/night", { method: "POST" });
-    reload();
-  });
-  if (pass.tier === "night") return <p>Your pass opens the main gate and the night arena.</p>;
-  if (!me?.isBit) return <p>Your pass opens the main gate for the day events. Night shows are for students living on the main campus.</p>;
-  if (pass.nightRequested) return <p>You asked for a night pass. An organiser will check the hostel list. This page updates by itself.</p>;
-  return (
-    <div className="stack">
-      <p>Your pass opens the main gate. If you live in a main-campus hostel, ask for the night shows too.</p>
-      <div>
-        <button type="button" className="btn btn-quiet btn-small" disabled={ask.isBusy} onClick={() => void ask.run()}>
-          I live on campus
-        </button>
-      </div>
-      <Failure error={ask.error} />
-    </div>
   );
 }
 
@@ -133,15 +162,13 @@ function YourPass() {
     if (path) await refresh(path);
     if (to === "/pass") await refresh("/auth/me");
   };
-  const { pass, seed } = data;
-  if (!pass) return <FirstPass seed={seed} onMake={() => send("/pass")} />;
-  if (pass.status === "revoked") return <Notice tone="bad">This pass was cancelled. If you think that is a mistake, take your college ID to the help desk.</Notice>;
-  if (pass.status === "waitlist") {
+  const { pass, isListed, seed } = data;
+  if (!pass) return isListed ? <FirstPass seed={seed} onMake={() => send("/pass")} /> : <NotListed seed={seed} />;
+  if (pass.status === "revoked") {
     return (
       <div className="stack">
-        <Notice tone="haldi">You are on the waitlist. All visitor passes are taken for now. If one frees up it will appear here.</Notice>
-        <p>Please do not travel to Mesra without a pass. The gate cannot let you in.</p>
-        <Alerts />
+        <Notice tone="bad">This pass was cancelled. If you think that is a mistake, take your college ID to the help desk.</Notice>
+        <NoPassNeeded />
       </div>
     );
   }
@@ -150,9 +177,9 @@ function YourPass() {
       <Ticket pass={pass} seed={seed} stamps={Object.keys(trail?.collected ?? {}).length} device={device} onMove={() => send("/pass/device")} />
       <div className="stack-l">
         <section className="stack">
-          <h2>At the gate</h2>
+          <h2>At the arena gate</h2>
           <p>Hold the code up to the volunteer’s phone. It works with no signal and changes by itself, so a screenshot will not work.</p>
-          <NightPass pass={pass} reload={reload} />
+          <NoPassNeeded />
         </section>
         <section className="stack">
           <h2>Alerts</h2>
@@ -172,7 +199,7 @@ function YourPass() {
 export default function PassPage() {
   return (
     <SignedIn needsProfile>
-      <Page title="Your pass">
+      <Page title="Night pass">
         <YourPass />
       </Page>
     </SignedIn>

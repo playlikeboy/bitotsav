@@ -19,7 +19,7 @@ export default function Wall() {
     <div className="mural on-palash">
       <h1>The wall</h1>
       <p className="large">
-        In the villages around Hazaribagh, families comb animals into the wet clay of a wedding house. This one is painted by everyone with a pass, one animal each.
+        In the villages around Hazaribagh, families comb animals into the wet clay of a wedding house. This one is painted by everyone at the fest, one animal each.
       </p>
       {!data && (error ? <Failure error={error} onRetry={reload} /> : <Loading />)}
       {data && (
@@ -27,7 +27,13 @@ export default function Wall() {
           <p className="large">
             {data.total === 0 && "The wall is bare. "}
             {data.total > 0 && `${data.total} so far. `}
-            <Link to="/pass">{mine ? "See yours on your pass" : "Get a pass and add yours"}</Link>
+            {me?.name ? (
+              <>
+                Yours has a border. <Link to="/play/stamps">Collect stamps to fill it with pattern</Link>
+              </>
+            ) : (
+              <Link to={me ? "/me?next=/wall" : "/login?next=/wall"}>{me ? "Add your name and join it" : "Sign in and add yours"}</Link>
+            )}
           </p>
           <ul className="mural-grid">
             {data.creatures.map((creature) => (

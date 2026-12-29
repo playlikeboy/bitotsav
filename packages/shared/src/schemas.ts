@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { canonicalEmail, EVENT_STATUSES, GIVEN_ROLES, PASS_STATUSES, SQUAD_MAX, TIERS, ZONES } from "./constants.ts";
+import { canonicalEmail, EVENT_STATUSES, GIVEN_ROLES, PASS_STATUSES, SQUAD_MAX, ZONES } from "./constants.ts";
 import { parseId } from "./pass.ts";
 
 const singleLine = (max: number) =>
@@ -106,8 +106,6 @@ export const settingsSchema = z
     startDate: isoDate.nullable(),
     days: z.number().int().min(1).max(7),
     passesOpen: z.boolean(),
-    visitorsOpen: z.boolean(),
-    visitorCap: z.number().int().min(0).max(100_000),
     arenaCapacity: z.number().int().min(0).max(100_000),
     helpEmail: emailSchema.nullable(),
   })
@@ -139,5 +137,6 @@ export const announcementSchema = z.object({
 });
 
 export const personPatchSchema = z.object({ role: z.enum(GIVEN_ROLES), name: singleLine(60) }).partial();
-export const passPatchSchema = z.object({ status: z.enum(PASS_STATUSES), tier: z.enum(TIERS) }).partial();
+export const passPatchSchema = z.object({ status: z.enum(PASS_STATUSES) });
 export const rosterSchema = z.object({ emails: z.array(accountEmail).min(1).max(500) });
+export const rosterCheckSchema = z.object({ email: accountEmail });

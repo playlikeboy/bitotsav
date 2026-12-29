@@ -4,6 +4,7 @@ import { useMe } from "../lib/fest.ts";
 import { EventsPanel } from "./admin/EventsPanel.tsx";
 import { LogPanel } from "./admin/LogPanel.tsx";
 import { NewsPanel } from "./admin/NewsPanel.tsx";
+import { NightListPanel } from "./admin/NightListPanel.tsx";
 import { OverviewPanel } from "./admin/OverviewPanel.tsx";
 import { PeoplePanel } from "./admin/PeoplePanel.tsx";
 import { PrintPanel } from "./admin/PrintPanel.tsx";
@@ -13,6 +14,7 @@ import "../styles/admin.css";
 const PANELS = {
   overview: { label: "Overview", Panel: OverviewPanel },
   people: { label: "People", Panel: PeoplePanel },
+  nights: { label: "Night pass list", Panel: NightListPanel },
   events: { label: "Events", Panel: EventsPanel },
   news: { label: "Announcements", Panel: NewsPanel },
   print: { label: "Print", Panel: PrintPanel },

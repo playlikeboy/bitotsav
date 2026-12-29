@@ -14,7 +14,7 @@ test("a pass opens the gate once, and again after going out", async ({ as }) => 
   await expect(verdict(gate)).toContainText("Let them in");
   await expect(verdict(gate)).toContainText("Gate One");
   await expect(verdict(gate)).toBeHidden();
-  await expect(phone.getByText("You are checked in: main gate.")).toBeVisible({ timeout: 25_000 });
+  await expect(phone.getByText("You are checked in at the night arena.")).toBeVisible({ timeout: 25_000 });
 
   await scan(gate, await readPass(phone));
   await expect(verdict(gate)).toContainText("Already inside");
@@ -29,10 +29,6 @@ test("a pass opens the gate once, and again after going out", async ({ as }) => 
   await scan(gate, await readPass(phone));
   await expect(verdict(gate)).toContainText("Let them in");
   await expect(verdict(gate)).toBeHidden();
-
-  await gate.getByRole("button", { name: "Night arena" }).click();
-  await scan(gate, await readPass(phone));
-  await expect(verdict(gate)).toContainText("Day pass only");
 });
 
 test("a changed code is refused, and the typed code works when a phone dies", async ({ as }) => {
@@ -83,7 +79,7 @@ test("the gate works with no signal and reports back later", async ({ as }) => {
   await gate.context().setOffline(false);
   await expect(gate.getByText("waiting for a signal")).toBeHidden({ timeout: 20_000 });
   await phone.reload();
-  await expect(phone.getByText("You are checked in: main gate.")).toBeVisible();
+  await expect(phone.getByText("You are checked in at the night arena.")).toBeVisible();
   await admin.goto("/admin");
   await expect(admin.getByText("Nothing to check.")).toBeVisible();
 });
@@ -103,8 +99,13 @@ test("a gate whose server is down checks typed codes against its saved list", as
   await scan(gate, "BW1:00000000:MADEUPSIGN");
   await expect(verdict(gate)).toContainText("No such pass");
   await verdict(gate).click();
+  // A typed code can be copied, so on its own it lets people out and not in.
   await scan(gate, typed);
-  await expect(verdict(gate)).toContainText("Let them in");
+  await expect(verdict(gate)).toContainText("With no signal the arena can only take the code on a phone.");
+  await verdict(gate).click();
+  await gate.getByRole("button", { name: "Going out" }).click();
+  await scan(gate, typed);
+  await expect(verdict(gate)).toContainText("Out");
   await expect(verdict(gate)).toContainText("Gate F.");
   await expect(verdict(gate)).toContainText("Match the name to their college ID");
   await verdict(gate).click();

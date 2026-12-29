@@ -9,13 +9,13 @@ The line-up shown is Bitotsav '26, labelled as such. Dates for 2027 are set in t
 ## What it does
 
 - **Accounts** with an emailed code. No passwords.
-- **Passes** with a QR code that changes every 15 seconds and is signed by the phone, so a screenshot does not work. Gates check it with or without a signal.
+- **Day events for everyone, night passes for the list.** Hostel residents and guests the team adds can make a night pass, with a QR code that changes every 15 seconds and is signed by the phone, so a screenshot does not work. Gates check it with or without a signal.
 - **Other ways in** for dead phones: an 8-character code, or a signed wristband linked at the help desk.
 - **Events** with search, your own plan, clash warnings, squads of up to 8 and one-tap entry.
 - **Map** of the real campus, with your position, walking times and what is on at each place.
 - **Games**: Dhol battle (the whole crowd on one screen), Where in BIT?, and a stamp trail around campus.
-- **The wall**, where everyone's pass animal appears, drawn in the Khovar style of Hazaribagh.
-- **Gate, help desk and admin** pages: scanning, wristbands, results, news, urgent alerts, hostel list, printing and a change log.
+- **The wall**, where everyone's animal appears, drawn in the Khovar style of Hazaribagh.
+- **Gate, help desk and admin** pages: scanning, wristbands, results, news, urgent alerts, the night pass list, printing and a change log.
 - **[Logo and theme](https://bitotsav.campusloop.space/brand)** for 2027, "Jungle ki Aag", with a day and a night look, posters and a download kit.
 - Works offline, installs to the home screen, and has an [Android app](https://github.com/playlikeboy/bitotsav/releases/latest/download/bitotsav.apk).
 

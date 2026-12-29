@@ -1,7 +1,7 @@
 import { env } from "cloudflare:workers";
-import type { FestEvent, PassView, SquadView } from "@bitotsav/shared";
+import type { CrewBundle, FestEvent, PassView, SquadView } from "@bitotsav/shared";
 import { beforeAll, describe, expect, it } from "vitest";
-import { call, type Person, person, withPass } from "./helpers.ts";
+import { call, type Person, person, phone, scan, withPass } from "./helpers.ts";
 
 let admin: Person;
 let solo: FestEvent[];
@@ -21,7 +21,10 @@ describe("who may administer", () => {
       ["GET", "/admin/people"],
       ["PATCH", "/admin/people/x"],
       ["PATCH", "/admin/passes/x"],
+      ["GET", "/admin/roster"],
       ["POST", "/admin/roster"],
+      ["POST", "/admin/roster/remove"],
+      ["POST", "/admin/roster/check"],
       ["PATCH", "/admin/events/x"],
       ["GET", "/admin/events/x/entries"],
       ["PUT", "/admin/events/x/results"],
@@ -79,31 +82,58 @@ describe("people and passes", () => {
     expect((await admin.get<unknown[]>("/admin/people?q=%25_%25'%20OR%201=1--")).data).toHaveLength(0);
   });
 
-  it("filters by night requests and ignores unknown filters", async () => {
+  it("filters by pass and ignores unknown filters", async () => {
     const someone = await person();
     await withPass(someone);
-    await someone.send("POST", "/pass/night");
-    expect((await admin.get<{ id: string }[]>("/admin/people?filter=night")).data.map((row) => row.id)).toContain(someone.id);
+    const without = await person();
+    const found = (await admin.get<{ id: string }[]>("/admin/people?filter=pass")).data.map((row) => row.id);
+    expect(found).toContain(someone.id);
+    expect(found).not.toContain(without.id);
     expect((await admin.get("/admin/people?filter=__proto__")).status).toBe(200);
   });
+});
 
-  it("approves a night request", async () => {
-    const someone = await person();
-    const { pass, device } = await withPass(someone);
-    await someone.send("POST", "/pass/night");
-    await admin.send("PATCH", `/admin/passes/${pass.id}`, { tier: "night" });
-    const { data } = await someone.get<{ pass: PassView }>(`/pass?device=${device.key}`);
-    expect(data.pass).toMatchObject({ tier: "night", nightRequested: false, epoch: 2 });
-  });
+describe("the night pass list", () => {
+  const change = <T>(path: string, ...emails: string[]) => admin.send<T>("POST", `/admin/roster${path}`, { emails });
+  const makePass = async (who: Person) => who.send<PassView>("POST", "/pass", { deviceKey: (await phone()).key });
 
-  it("upgrades existing passes when the hostel roster arrives, and never stores the emails", async () => {
-    const someone = await person();
-    const { device } = await withPass(someone);
-    const { data } = await admin.send<{ added: number }>("POST", "/admin/roster", { emails: [someone.email.toUpperCase(), "later@bitmesra.ac.in"] });
-    expect(data.added).toBe(2);
-    expect((await someone.get<{ pass: PassView }>(`/pass?device=${device.key}`)).data.pass.tier).toBe("night");
+  it("adds residents and guests once each, however the email is written, and never stores the emails", async () => {
+    const [resident, guest] = [await person(), await person({ isBit: false })];
+    const before = (await admin.get<{ count: number }>("/admin/roster")).data.count;
+    expect((await change<{ added: number }>("", resident.email.toUpperCase(), guest.email, "later@bitmesra.ac.in")).data.added).toBe(3);
+    expect((await change<{ added: number }>("", resident.email)).data.added).toBe(0);
+    expect((await admin.get<{ count: number }>("/admin/roster")).data.count).toBe(before + 3);
+    expect((await makePass(resident)).status).toBe(201);
+    expect((await makePass(guest)).status).toBe(201);
     const { results } = await env.DB.prepare("SELECT email_hash FROM roster").all<{ email_hash: string }>();
     expect(results.some((row) => row.email_hash.includes("@"))).toBe(false);
+  });
+
+  it("cancels the pass of someone taken off, at gates without a signal too, and lets them back later", async () => {
+    const crew = await person({ role: "crew" });
+    const someone = await person();
+    const { pass, qr } = await withPass(someone);
+    const payload = await qr();
+    expect((await change("/remove", someone.email, "stranger@example.com")).data).toEqual({ removed: 1, passes: 1 });
+    expect((await scan(crew, { payload })).data.result).toBe("unknown");
+    expect((await crew.get<CrewBundle>("/crew/bundle")).data.revoked).toContain(pass.id);
+    expect((await makePass(someone)).error?.code).toBe("not_listed");
+    await change("", someone.email);
+    const again = await makePass(someone);
+    expect(again.status).toBe(201);
+    expect(again.data.id).not.toBe(pass.id);
+  });
+
+  it("answers for one email, and leaves only counts in the log", async () => {
+    const someone = await person();
+    const check = async () => (await admin.send("POST", "/admin/roster/check", { email: ` ${someone.email.toUpperCase()}` })).data;
+    expect(await check()).toEqual({ isListed: false, pass: null });
+    await withPass(someone);
+    expect(await check()).toEqual({ isListed: true, pass: "active" });
+    await change("/remove", someone.email);
+    const { data } = await admin.get<{ action: string; detail: string }[]>("/admin/audit");
+    expect(data[0]).toMatchObject({ action: "roster.remove", detail: JSON.stringify({ sent: 1, removed: 1, passes: 1 }) });
+    expect((await change("", "not an email")).status).toBe(422);
   });
 });
 
@@ -182,7 +212,6 @@ describe("announcements, settings and printing", () => {
     await admin.send("PUT", "/admin/settings", { arenaCapacity: 4000 });
     expect((await admin.get("/admin/settings")).data).toMatchObject({ startDate: "2027-03-19", arenaCapacity: 4000 });
     const { settings } = (await call<{ settings: object }>("/now")).data;
-    expect(settings).not.toHaveProperty("visitorCap");
     expect(settings).not.toHaveProperty("arenaCapacity");
     expect((await admin.send("PUT", "/admin/settings", { startDate: "someday" })).status).toBe(422);
   });

@@ -117,7 +117,7 @@ describe("input rules", () => {
     expect(squadNameSchema.parse({ name: " टीम चाय " }).name).toBe("टीम चाय");
   });
   it("checks scans by method", () => {
-    const base = { id: crypto.randomUUID(), zone: "campus", direction: "in" };
+    const base = { id: crypto.randomUUID(), zone: "arena", direction: "in" };
     expect(scanSchema.parse({ ...base, method: "code", payload: "k7q2 9xmd" }).payload).toBe("K7Q29XMD");
     expect(scanSchema.safeParse({ ...base, method: "code", payload: "nope" }).success).toBe(false);
     expect(scanSchema.safeParse({ ...base, method: "psychic", payload: "x" }).success).toBe(false);

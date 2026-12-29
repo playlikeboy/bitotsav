@@ -46,7 +46,7 @@ test("a name locks when the pass is made, and the help desk can fix it", async (
   const [admin, phone] = await Promise.all([as("admin"), as("misspelt")]);
   await phone.goto("/pass");
   await expect(phone.getByText("It will say Asha Kumarri.")).toBeVisible();
-  await phone.getByRole("button", { name: "Make my pass" }).click();
+  await phone.getByRole("button", { name: "Make my night pass" }).click();
   await expect(phone.getByRole("heading", { name: "Asha Kumarri" })).toBeVisible();
   await phone.goto("/me");
   await expect(phone.getByLabel("Full name")).toHaveJSProperty("readOnly", true);
@@ -65,7 +65,7 @@ test("a name locks when the pass is made, and the help desk can fix it", async (
 test("a wristband is linked at the help desk and works at the gate", async ({ as }) => {
   const [admin, phone] = await Promise.all([as("admin"), as("attacker")]);
   await phone.goto("/pass");
-  await phone.getByRole("button", { name: "Make my pass" }).click();
+  await phone.getByRole("button", { name: "Make my night pass" }).click();
   const id = (await phone.locator(".ticket-code").textContent()) ?? "";
 
   await admin.goto("/admin");
@@ -88,4 +88,35 @@ test("a wristband is linked at the help desk and works at the gate", async ({ as
   // The name is a script injection attempt. It must show as plain text.
   await expect(admin.locator(".gate-result")).toContainText("<img src=x onerror=alert(1)>");
   await expect(admin.locator(".gate-result img")).toHaveCount(0);
+});
+
+test("only people an admin puts on the list can make a night pass", async ({ as }) => {
+  const [admin, person] = await Promise.all([as("admin"), as("hopeful")]);
+  await person.goto("/pass");
+  await expect(person.getByRole("heading", { name: "You do not need a pass for the day" })).toBeVisible();
+  await expect(person.getByRole("button", { name: "Make my night pass" })).toHaveCount(0);
+
+  await admin.goto("/admin");
+  await admin.getByRole("button", { name: "Night pass list" }).click();
+  await admin.getByLabel("Or pick a CSV or text file").setInputFiles({
+    name: "hostel.csv",
+    mimeType: "text/csv",
+    buffer: Buffer.from("Room,Name,Email\n12,Hope Full,Hopeful@bitmesra.ac.in\n13,Someone,someone-else@bitmesra.ac.in\n"),
+  });
+  await expect(admin.getByLabel("Emails", { exact: true })).toHaveValue("hopeful@bitmesra.ac.in\nsomeone-else@bitmesra.ac.in");
+  await admin.getByRole("button", { name: "Add 2 emails" }).click();
+  await expect(admin.getByText("2 emails added.")).toBeVisible();
+  await person.reload();
+  await person.getByRole("button", { name: "Make my night pass" }).click();
+  await expect(person.getByLabel("Your pass", { exact: true })).toBeVisible();
+
+  await admin.getByLabel("Emails", { exact: true }).fill("hopeful@bitmesra.ac.in");
+  await admin.getByRole("button", { name: "Take off the list" }).click();
+  await admin.getByRole("button", { name: "Take off and cancel passes" }).click();
+  await expect(admin.getByText("1 email taken off. 1 pass cancelled.")).toBeVisible();
+  await admin.getByLabel("Their email").fill("hopeful@bitmesra.ac.in");
+  await admin.getByRole("button", { name: "Check" }).click();
+  await expect(admin.getByText("hopeful@bitmesra.ac.in is not on the list.")).toBeVisible();
+  await person.reload();
+  await expect(person.getByRole("heading", { name: "You do not need a pass for the day" })).toBeVisible();
 });

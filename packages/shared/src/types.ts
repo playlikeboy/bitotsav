@@ -1,4 +1,4 @@
-import type { Category, EventStatus, PassStatus, Role, Tier, Zone } from "./constants.ts";
+import type { Category, EventStatus, PassStatus, Role, Zone } from "./constants.ts";
 
 export interface FestEvent {
   id: string;
@@ -37,18 +37,15 @@ export interface Me {
 
 export interface PassView {
   id: string;
-  tier: Tier;
   status: PassStatus;
   epoch: number;
   hasBand: boolean;
-  nightRequested: boolean;
   inside: Zone[];
   /** base64url certificate for the device that asked. Null until the pass is active. */
   cert: string | null;
 }
 
-export type ScanResult =
-  "admit" | "exit" | "already_inside" | "not_inside" | "wrong_tier" | "waitlist" | "revoked" | "unknown" | "forged" | "expired" | "stale" | "replaced" | "unreadable";
+export type ScanResult = "admit" | "exit" | "already_inside" | "not_inside" | "revoked" | "unknown" | "forged" | "expired" | "stale" | "replaced" | "unreadable";
 
 export type ScanMethod = "qr" | "code" | "band";
 
@@ -57,7 +54,6 @@ export interface ScanOutcome {
   result: ScanResult;
   passId: string | null;
   name: string | null;
-  tier: Tier | null;
   college: string | null;
   lastAt: number | null;
   offline: boolean;
@@ -88,8 +84,6 @@ export interface FestSettings {
   startDate: string | null;
   days: number;
   passesOpen: boolean;
-  visitorsOpen: boolean;
-  visitorCap: number;
   arenaCapacity: number;
   helpEmail: string | null;
 }

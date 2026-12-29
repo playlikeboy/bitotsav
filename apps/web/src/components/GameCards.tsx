@@ -36,7 +36,7 @@ export const GameCards = () => (
       <Creature seed="card" species="peacock" className="game-creature" />
       <div>
         <h3>The wall</h3>
-        <p>One animal for every pass, painted together on one long wall.</p>
+        <p>One animal for each of us, painted together on one long wall.</p>
       </div>
     </Link>
   </div>

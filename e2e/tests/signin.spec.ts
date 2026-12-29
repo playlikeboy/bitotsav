@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { expect, readPass, test } from "../fixtures.ts";
+import { expect, test } from "../fixtures.ts";
 
 const MAIL = fileURLToPath(new URL("../../workers/api/.wrangler/tmp/email/", import.meta.url));
 
@@ -15,7 +15,7 @@ function lastCode(since: number): string | undefined {
   return files[0] && readFileSync(files[0].path, "utf8").match(/code is (\d{6})/)?.[1];
 }
 
-test("a visitor signs in by email, adds their details and gets a pass", async ({ page }) => {
+test("a visitor signs in by email, adds their details and learns that day events need no pass", async ({ page }) => {
   const since = Date.now() - 1000;
   await page.goto("/pass");
   await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
@@ -38,16 +38,16 @@ test("a visitor signs in by email, adds their details and gets a pass", async ({
   await page.getByLabel("College").fill("Ranchi University");
   await page.getByRole("button", { name: "Save and continue" }).click();
 
-  await page.getByRole("button", { name: "Make my pass" }).click();
-  expect(await readPass(page)).toMatch(/^BT1:/);
-  await expect(page.getByText("Night shows are for students living on the main campus.")).toBeVisible();
+  await expect(page).toHaveURL(/\/pass$/);
+  await expect(page.getByRole("heading", { name: "You do not need a pass for the day" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Make my night pass" })).toHaveCount(0);
 });
 
 test("a link cannot send people to another site after sign-in", async ({ as }) => {
   const page = await as("outsider");
   for (const next of ["//evil.example", "/\\evil.example", "https://evil.example"]) {
     await page.goto(`/login?next=${encodeURIComponent(next)}`);
-    await expect(page).toHaveURL(/localhost:\d+\/pass$/);
+    await expect(page).toHaveURL(/localhost:\d+\/$/);
   }
 });
 

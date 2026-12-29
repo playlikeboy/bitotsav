@@ -1,4 +1,4 @@
-import { formatId, ZONE_LABELS, type Zone } from "@bitotsav/shared";
+import { formatId, type Zone } from "@bitotsav/shared";
 import { Failure, Loading } from "../../components/parts.tsx";
 import { ago } from "../../lib/fest.ts";
 import { useApi } from "../../lib/store.ts";
@@ -15,12 +15,10 @@ interface Stats {
 
 const LABELS: Record<string, string> = {
   users: "Accounts",
-  passes: "Active passes",
-  waitlist: "On the waitlist",
-  nightRequests: "Night requests",
+  passes: "Night passes",
+  roster: "On the night pass list",
   squads: "Squads",
   entries: "Event entries",
-  roster: "On hostel list",
   phones: "Phones with alerts",
 };
 
@@ -44,10 +42,9 @@ export function OverviewPanel() {
     <div className="stack-l">
       {stats && (
         <section className="stack">
-          <h2>At the gates</h2>
+          <h2>At the arena gate</h2>
           <Counts
             rows={[
-              ["Inside the campus", stats.inside.campus],
               ["In the arena", `${stats.inside.arena} of ${stats.arenaCapacity}`],
               ["Let in, last 15 min", stats.recent.admit ?? 0],
               ["Turned away, last 15 min", refused.reduce((sum, [, count]) => sum + count, 0)],
@@ -66,7 +63,7 @@ export function OverviewPanel() {
           <ul className="rows">
             {data.conflicts.map((row) => (
               <li key={row.id}>
-                <strong>{row.name ?? "Unknown"}</strong> {row.passId && formatId(row.passId)}, {ZONE_LABELS[row.zone]}, {row.result.replaceAll("_", " ")}, {ago(row.at)}
+                <strong>{row.name ?? "Unknown"}</strong> {row.passId && formatId(row.passId)}, {row.result.replaceAll("_", " ")}, {ago(row.at)}
               </li>
             ))}
           </ul>

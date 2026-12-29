@@ -6,7 +6,7 @@ To report a problem, use [a private report on GitHub](https://github.com/playlik
 
 A pass QR code holds a certificate and a live signature.
 
-- The server signs the certificate with a P-256 key: pass code, tier, name, expiry and the phone's public key.
+- The server signs the certificate with a P-256 key: pass code, name, expiry and the phone's public key.
 - The phone signs the current 15-second step with a private key that the browser will not export.
 - The gate checks both with the server's public key, so it needs no network.
 
@@ -18,16 +18,17 @@ A pass QR code holds a certificate and a live signature.
 | Same pass at two gates at once           | One database transaction admits exactly one                                       |
 | Same pass at two gates with no signal    | Both may admit. It is reported to admins when the gates reconnect                 |
 | Deleting an account to get a second pass | The old pass stays refused, and the same inbox waits 4 days                       |
+| Making a pass without being on the list  | Refused by the server, which checks the list each time. Leaving it ends the pass  |
 | Lending a phone or a wristband           | Only a person can stop this: the screen shows the name to match with a college ID |
 
 ## Accounts and data
 
 - Sign-in codes last 10 minutes, allow 5 guesses, work once, and only in the browser that asked. Sends are limited by browser, inbox and day.
-- Sessions, codes and hostel emails are stored as keyed hashes. A copy of the database cannot be used to sign in.
+- Sessions, codes and the emails on the night pass list are stored as keyed hashes. A copy of the database cannot be used to sign in.
 - Cookies are `__Host-`, `HttpOnly`, `Secure` and `SameSite=Lax`. Every write and socket must come from the site itself.
 - The content security policy allows no inline code. Input is checked with schemas, and all SQL is parameterised.
 - Push alerts carry no text. The phone fetches the news from the site.
-- Phone numbers, roll numbers, scans and hostel hashes are erased 90 days after the fest.
+- Phone numbers, roll numbers, scans and the night pass list are erased 90 days after the fest.
 - Changes made by admins are logged.
 
 ## Known limits

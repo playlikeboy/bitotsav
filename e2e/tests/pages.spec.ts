@@ -20,6 +20,7 @@ const PUBLIC = [
 ];
 const SIGNED_IN: readonly (readonly [string, Person])[] = [
   ["/pass", "outsider"],
+  ["/pass", "offline"],
   ["/squad", "outsider"],
   ["/me", "outsider"],
   ["/play/stamps", "outsider"],
@@ -56,7 +57,7 @@ for (const path of PUBLIC) {
 }
 
 for (const [path, person] of SIGNED_IN) {
-  test(`${path} is accessible and free of errors when signed in`, async ({ page, context }) => {
+  test(`${path} is accessible and free of errors, signed in as ${person}`, async ({ page, context }) => {
     await signIn(context, person);
     await check(page, path);
   });
@@ -65,7 +66,7 @@ for (const [path, person] of SIGNED_IN) {
 test("every admin section is accessible", async ({ page, context }) => {
   await signIn(context, "admin");
   await page.goto("/admin");
-  for (const name of ["People", "Events", "Announcements", "Print", "Settings", "Log"]) {
+  for (const name of ["People", "Night pass list", "Events", "Announcements", "Print", "Settings", "Log"]) {
     await page.getByRole("button", { name, exact: true }).click();
     await expect(page.getByRole("button", { name, exact: true })).toHaveAttribute("aria-pressed", "true");
     await expect(page.getByText("Loading")).toHaveCount(0);

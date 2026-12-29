@@ -4,6 +4,7 @@ import { buildQr, compressKey, type PassView, type Role, type ScanOutcome, toBas
 import type { Env } from "../src/env.ts";
 import worker from "../src/index.ts";
 import { hmac, randomToken } from "../src/lib/crypto.ts";
+import { addToList } from "../src/lib/roster.ts";
 
 export const ORIGIN = "https://bitotsav.campusloop.space";
 export const SHELL =
@@ -134,14 +135,17 @@ export async function phone(): Promise<Phone> {
   return { key: toBase64Url(compressKey(rawKey)), qr: (cert, at = Date.now()) => buildQr(cert, at, sign) };
 }
 
-export async function withPass(holder: Person, tier: "day" | "night" = "day") {
+export const putOnList = (...emails: string[]) => addToList(env, emails);
+
+/** Puts them on the night pass list first, as an admin would. */
+export async function withPass(holder: Person) {
+  await putOnList(holder.email);
   const device = await phone();
   const created = await holder.send<PassView>("POST", "/pass", { deviceKey: device.key });
   if (created.status !== 201) throw new Error(`No pass: ${JSON.stringify(created.error)}`);
-  if (tier === "night") await env.DB.prepare("UPDATE passes SET tier = 'night' WHERE id = ?").bind(created.data.id).run();
   const { data } = await holder.get<{ pass: PassView }>(`/pass?device=${device.key}`);
   return { device, pass: data.pass, qr: () => device.qr(data.pass.cert as string) };
 }
 
 export const scan = (crew: Person, body: Record<string, unknown>) =>
-  crew.send<ScanOutcome>("POST", "/crew/scan", { id: crypto.randomUUID(), zone: "campus", direction: "in", method: "qr", ...body });
+  crew.send<ScanOutcome>("POST", "/crew/scan", { id: crypto.randomUUID(), zone: "arena", direction: "in", method: "qr", ...body });

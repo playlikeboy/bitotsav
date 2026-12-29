@@ -3,25 +3,13 @@ export type Role = (typeof ROLES)[number];
 /** What an admin can make someone. Admins themselves come from a server setting, never from a screen. */
 export const GIVEN_ROLES = ["attendee", "crew"] as const satisfies readonly Role[];
 
-/** `day` opens the campus gate. `night` also opens the arena. */
-export const TIERS = ["day", "night"] as const;
-export type Tier = (typeof TIERS)[number];
-
-export const PASS_STATUSES = ["active", "waitlist", "revoked"] as const;
+/** There is one kind of pass, for the night shows. Day events are open and need none. */
+export const PASS_STATUSES = ["active", "revoked"] as const;
 export type PassStatus = (typeof PASS_STATUSES)[number];
 
-export const ZONES = ["campus", "arena"] as const;
+/** Places with a gate. The gate records one with every scan, so a second gate can be added later. */
+export const ZONES = ["arena"] as const;
 export type Zone = (typeof ZONES)[number];
-
-export const ZONE_LABELS: Record<Zone, string> = {
-  campus: "Main gate",
-  arena: "Night arena",
-};
-
-export const ZONE_TIERS: Record<Zone, readonly Tier[]> = {
-  campus: ["day", "night"],
-  arena: ["night"],
-};
 
 export const CATEGORIES = ["Flagship", "Formal", "Informal"] as const;
 export type Category = (typeof CATEGORIES)[number];

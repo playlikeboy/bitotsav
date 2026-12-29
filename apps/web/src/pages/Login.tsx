@@ -8,10 +8,10 @@ import { useMe, useNow } from "../lib/fest.ts";
 import { forgetEverything, setData, useAction } from "../lib/store.ts";
 
 /** Only paths inside this site, so a crafted link cannot send people elsewhere after sign-in. */
-const safeNext = (next: string | null) => (next && /^\/(?![/\\])/.test(next) ? next : "/pass");
+const safeNext = (next: string | null) => (next && /^\/(?![/\\])/.test(next) ? next : "/");
 
 const REASONS: readonly (readonly [string, string])[] = [
-  ["/pass", "Your pass belongs to your account, so sign in first."],
+  ["/pass", "A night pass belongs to your account, so sign in first."],
   ["/squad", "Sign in so your squad knows who you are."],
   ["/events", "Sign in to enter events with your squad."],
   ["/play", "Sign in so your scores and stamps are kept."],
@@ -54,7 +54,7 @@ function AskForCode({ email, onEmail, onSent }: AskProps) {
         required
         value={email}
         onChange={(event) => onEmail(event.target.value)}
-        hint="BIT students: use your bitmesra.ac.in address. It is how the gate knows you study here."
+        hint="BIT students: use your bitmesra.ac.in address. The night pass list uses it too."
       />
       {now ? <HumanCheck key={round} siteKey={now.turnstileKey} onToken={setToken} /> : <Failure error={error} onRetry={reload} />}
       <Failure error={ask.error} />

@@ -1,10 +1,9 @@
 import { p256 } from "@noble/curves/nist.js";
 import { decodeBase45, encodeBase45, fromBase64Url, toBase64Url } from "./base45.ts";
-import { TIERS, type Tier } from "./constants.ts";
 
 /*
  * A pass QR has two parts:
- *   certificate  signed once by the server: who, which tier, which phone key
+ *   certificate  signed once by the server: who, and which phone key
  *   live proof   signed by the phone every STEP_SECONDS with a key it cannot export
  * A gate phone needs only the server's PUBLIC key to check both, so it works with no
  * network, and a stolen gate phone cannot mint passes. A screenshot dies in seconds.
@@ -16,18 +15,20 @@ export const NAME_BYTES = 24;
 export const PASS_PREFIX = "BT1:";
 export const BAND_PREFIX = "BW1:";
 
-const VERSION = 1;
+/** Version 1 also covered day passes. Gates no longer read it, so an old day pass opens nothing. */
+const VERSION = 2;
 const SIGNATURE_BYTES = 64;
 const DEVICE_KEY_BYTES = 33;
 const ID_BYTES = 5;
-const FIXED_BYTES = 1 + ID_BYTES + 1 + 2 + 2 + 1;
+const EPOCH_AT = 1 + ID_BYTES;
+const EXPIRY_AT = EPOCH_AT + 2;
+const FIXED_BYTES = EXPIRY_AT + 2 + 1;
 const LIVE_BYTES = 4 + SIGNATURE_BYTES;
 const SECONDS_PER_DAY = 86_400;
 const CROCKFORD = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
 
 export interface PassCert {
   passId: string;
-  tier: Tier;
   epoch: number;
   /** Days since the Unix epoch. The pass is valid through this day. */
   expiryDay: number;
@@ -117,16 +118,7 @@ export const publicKeyOf = (privateKey: Uint8Array) => p256.getPublicKey(private
 
 export function issueCert(cert: PassCert, serverKey: Uint8Array): string {
   const name = encoder.encode(fitName(cert.name));
-  const body = concat(
-    Uint8Array.of(VERSION),
-    decodeId(cert.passId),
-    Uint8Array.of(TIERS.indexOf(cert.tier)),
-    uint(cert.epoch, 2),
-    uint(cert.expiryDay, 2),
-    Uint8Array.of(name.length),
-    name,
-    cert.deviceKey,
-  );
+  const body = concat(Uint8Array.of(VERSION), decodeId(cert.passId), uint(cert.epoch, 2), uint(cert.expiryDay, 2), Uint8Array.of(name.length), name, cert.deviceKey);
   return toBase64Url(concat(body, p256.sign(certMessage(body), serverKey)));
 }
 
@@ -141,14 +133,12 @@ function parseCert(bytes: Uint8Array): ParsedCert | null {
   if (bytes.length < FIXED_BYTES || bytes[0] !== VERSION) return null;
   const nameLength = bytes[FIXED_BYTES - 1] as number;
   const bodyLength = FIXED_BYTES + nameLength + DEVICE_KEY_BYTES;
-  const tier = TIERS[bytes[1 + ID_BYTES] as number];
-  if (!tier || nameLength > NAME_BYTES || bytes.length < bodyLength + SIGNATURE_BYTES) return null;
+  if (nameLength > NAME_BYTES || bytes.length < bodyLength + SIGNATURE_BYTES) return null;
   return {
     cert: {
       passId: encodeId(bytes.slice(1, 1 + ID_BYTES)),
-      tier,
-      epoch: readUint(bytes.slice(7, 9)),
-      expiryDay: readUint(bytes.slice(9, 11)),
+      epoch: readUint(bytes.slice(EPOCH_AT, EXPIRY_AT)),
+      expiryDay: readUint(bytes.slice(EXPIRY_AT, EXPIRY_AT + 2)),
       name: decoder.decode(bytes.slice(FIXED_BYTES, FIXED_BYTES + nameLength)),
       deviceKey: bytes.slice(bodyLength - DEVICE_KEY_BYTES, bodyLength),
     },

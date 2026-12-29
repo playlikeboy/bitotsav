@@ -10,7 +10,6 @@ import {
   type ScanOutcome,
   type ScanResult,
   verifyQr,
-  ZONE_TIERS,
   type Zone,
 } from "@bitotsav/shared";
 import { del, get, set, update } from "idb-keyval";
@@ -67,7 +66,7 @@ const insideKey = (passId: string, zone: Zone) => `${passId}/${zone}`;
 const remember = (passId: string, zone: Zone, isInside: boolean, at: number) =>
   update<Inside>(LOCAL_KEY, (inside = {}) => ({ ...inside, [insideKey(passId, zone)]: { isInside, at } }));
 
-const blank = (id: string, result: ScanResult): GateOutcome => ({ id, result, passId: null, name: null, tier: null, college: null, lastAt: null, offline: true });
+const blank = (id: string, result: ScanResult): GateOutcome => ({ id, result, passId: null, name: null, college: null, lastAt: null, offline: true });
 
 /** Works out whose pass it is and whether it can be trusted, with nothing but saved data. */
 function identify(scan: GateScan, id: string, bundle: CrewBundle): GateOutcome {
@@ -75,8 +74,7 @@ function identify(scan: GateScan, id: string, bundle: CrewBundle): GateOutcome {
     const serverPublicKey = fromBase64Url(bundle.publicKey) as Uint8Array;
     const check = verifyQr(scan.payload, { serverPublicKey, nowMs: serverNow(), revoked: new Set(bundle.revoked), epochs: bundle.epochs });
     const { cert } = check;
-    const known = { ...blank(id, check.ok ? "admit" : check.reason), passId: cert?.passId ?? null, name: cert?.name ?? null, tier: cert?.tier ?? null };
-    return check.ok && !ZONE_TIERS[scan.zone].includes(check.cert.tier) ? { ...known, result: "wrong_tier" } : known;
+    return { ...blank(id, check.ok ? "admit" : check.reason), passId: cert?.passId ?? null, name: cert?.name ?? null };
   }
   const passId = scan.method === "code" ? scan.payload : (bundle.bands[scan.payload.slice(BAND_PREFIX.length)] ?? null);
   if (!passId) return blank(id, "unknown");

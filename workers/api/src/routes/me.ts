@@ -5,8 +5,6 @@ import { hmac } from "../lib/crypto.ts";
 import { ApiError, ok, readBody } from "../lib/http.ts";
 import { findSquad, toMe } from "../lib/rows.ts";
 import { endSession, limitWrites, requireRole } from "../lib/session.ts";
-import { getSettings } from "../lib/settings.ts";
-import { promoteWaitlist } from "../lib/waitlist.ts";
 
 const findPassState = (env: Env, userId: string) =>
   env.DB.prepare("SELECT id, status FROM passes WHERE user_id = ?").bind(userId).first<{ id: string; status: string }>();
@@ -54,7 +52,6 @@ export const meRoutes = new Hono<AppEnv>()
       c.env.DB.prepare("DELETE FROM otps WHERE email = ?").bind(user.email),
       c.env.DB.prepare("DELETE FROM users WHERE id = ?").bind(user.id),
     ]);
-    await promoteWaitlist(c.env, await getSettings(c.env));
     await endSession(c);
     return ok(c, { deleted: true });
   });

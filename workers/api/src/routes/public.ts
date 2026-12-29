@@ -32,9 +32,9 @@ export const creatureSeed = async (env: Env, userId: string) => (await hmac(env,
 
 async function loadNow(env: Env) {
   const settings = await getSettings(env);
-  const { helpEmail, editionName, startDate, days, passesOpen, visitorsOpen } = settings;
+  const { helpEmail, editionName, startDate, days, passesOpen } = settings;
   return {
-    settings: { helpEmail, editionName, startDate, days, passesOpen, visitorsOpen },
+    settings: { helpEmail, editionName, startDate, days, passesOpen },
     arena: await crowdLevel(env, settings),
     announcements: await listAnnouncements(env),
   };
@@ -55,15 +55,16 @@ async function loadLeaderboard(env: Env) {
   return { squads: squads?.results ?? [], results: winners?.results ?? [] };
 }
 
+/** Everyone who has told us their name joins. Day visitors have no pass and belong here too. */
 async function loadWall(env: Env) {
-  const [newest, total] = await env.DB.batch<{ user_id: string; stamps: number; total: number }>([
+  const [newest, total] = await env.DB.batch<{ id: string; stamps: number; total: number }>([
     env.DB.prepare(
-      `SELECT p.user_id, (SELECT COUNT(*) FROM stamps s WHERE s.user_id = p.user_id) AS stamps
-       FROM passes p WHERE p.status = 'active' ORDER BY p.created_at DESC LIMIT ?`,
+      `SELECT u.id, (SELECT COUNT(*) FROM stamps s WHERE s.user_id = u.id) AS stamps
+       FROM users u WHERE u.name IS NOT NULL ORDER BY u.created_at DESC LIMIT ?`,
     ).bind(WALL_SIZE),
-    env.DB.prepare("SELECT COUNT(*) AS total FROM passes WHERE status = 'active'"),
+    env.DB.prepare("SELECT COUNT(*) AS total FROM users WHERE name IS NOT NULL"),
   ]);
-  const creatures = await Promise.all((newest?.results ?? []).map(async (row) => ({ seed: await creatureSeed(env, row.user_id), stamps: row.stamps })));
+  const creatures = await Promise.all((newest?.results ?? []).map(async (row) => ({ seed: await creatureSeed(env, row.id), stamps: row.stamps })));
   return { creatures, total: total?.results[0]?.total ?? 0 };
 }
 

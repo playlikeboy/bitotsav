@@ -6,8 +6,6 @@ const DEFAULTS: FestSettings = {
   startDate: null,
   days: 3,
   passesOpen: true,
-  visitorsOpen: true,
-  visitorCap: 3000,
   arenaCapacity: 5000,
   helpEmail: null,
 };

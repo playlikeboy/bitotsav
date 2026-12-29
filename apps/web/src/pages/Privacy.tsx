@@ -13,7 +13,7 @@ export default function Privacy() {
           <ul className="bullets">
             <li>Your email, name, phone and college, and your roll number if you study at BIT Mesra.</li>
             <li>Your squad, the events it enters and its results. Squad names and results are public.</li>
-            <li>When your pass is scanned at a gate, and which way you went.</li>
+            <li>When your night pass is scanned at the arena gate, and which way you went.</li>
             <li>Game scores and stamps. Boards show your first name and one initial.</li>
           </ul>
         </section>
@@ -22,15 +22,17 @@ export default function Privacy() {
           <ul className="bullets">
             <li>Passwords. There are none.</li>
             <li>Your location. The map works it out on your phone and never sends it.</li>
-            <li>The hostel list. We store a scrambled fingerprint of each resident’s email, which cannot be read back, to know who gets a night pass.</li>
+            <li>
+              The night pass list. We store a scrambled fingerprint of each hostel resident’s or guest’s email, which cannot be read back, to know who can make a pass.
+            </li>
             <li>Advertising or tracking cookies. One cookie keeps you signed in.</li>
           </ul>
         </section>
         <section className="stack">
           <h2>Who sees it</h2>
           <p>
-            Gate volunteers see your name, college and pass type when they scan you. Organisers see the leader’s phone number for squads in their event. Admins can look
-            people up to fix passes, and those changes are logged.
+            Gate volunteers see your name and college when they scan you. Organisers see the leader’s phone number for squads in their event. Admins can look people up to
+            fix passes, and those changes are logged.
           </p>
           <p>
             Cloudflare runs the servers, sends the sign-in emails and checks that sign-ins come from people. If you turn on alerts, Google, Apple or Mozilla carries an
@@ -40,7 +42,7 @@ export default function Privacy() {
         <section className="stack">
           <h2>When it goes</h2>
           <p>
-            Phone numbers, roll numbers, gate scans and the hostel fingerprints are erased 90 days after the fest. You can delete your whole account at any time from{" "}
+            Phone numbers, roll numbers, gate scans and the night pass list are erased 90 days after the fest. You can delete your whole account at any time from{" "}
             <Link to="/me">your details</Link>. If you had a pass, we keep its code and a scrambled fingerprint of your email until then, so that the gate can refuse it.
           </p>
           {help && (

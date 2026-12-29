@@ -2,8 +2,6 @@ import { env } from "cloudflare:workers";
 import { type CrewBundle, gateDayStart, type Me, type PassView, type ScanOutcome, type SquadView } from "@bitotsav/shared";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { newBand } from "../src/lib/gate.ts";
-import { getSettings, saveSettings } from "../src/lib/settings.ts";
-import { ACTIVE_VISITORS } from "../src/lib/waitlist.ts";
 import { type Person, person, phone, scan, withPass } from "./helpers.ts";
 
 let crew: Person;
@@ -17,8 +15,8 @@ afterEach(() => {
 });
 
 const presence = (passId: string) =>
-  env.DB.prepare("SELECT inside, changed_at FROM presence WHERE pass_id = ? AND zone = 'campus'").bind(passId).first<{ inside: number; changed_at: number }>();
-const queued = (passId: string, at: number, direction: "in" | "out" = "in") => ({ id: crypto.randomUUID(), zone: "campus", direction, method: "qr", passId, at });
+  env.DB.prepare("SELECT inside, changed_at FROM presence WHERE pass_id = ? AND zone = 'arena'").bind(passId).first<{ inside: number; changed_at: number }>();
+const queued = (passId: string, at: number, direction: "in" | "out" = "in") => ({ id: crypto.randomUUID(), zone: "arena", direction, method: "qr", passId, at });
 const sync = (...scans: ReturnType<typeof queued>[]) => crew.send<ScanOutcome[]>("POST", "/crew/sync", { scans });
 const byCode = (passId: string, direction: "in" | "out" = "in") => scan(crew, { method: "code", payload: passId, direction });
 const signInAgain = async (email: string) => {
@@ -41,7 +39,7 @@ describe("a new gate day", () => {
   });
 
   it("does not count last night's crowd today", async () => {
-    const inside = async () => (await crew.get<{ inside: { campus: number } }>("/crew/stats")).data.inside.campus;
+    const inside = async () => (await crew.get<{ inside: { arena: number } }>("/crew/stats")).data.inside.arena;
     const { pass } = await withPass(await person());
     const before = await inside();
     await byCode(pass.id);
@@ -148,34 +146,6 @@ describe("the name on a pass", () => {
     expect((await scan(crew, { payload: await device.qr(data.pass.cert as string) })).data).toMatchObject({ result: "admit", name: "Asha Kumari" });
     expect((await admin.send("PATCH", `/admin/people/${holder.id}`, {})).error?.code).toBe("nothing_changed");
     expect((await holder.send("PATCH", `/admin/people/${holder.id}`, { name: "Me Again" })).status).toBe(403);
-  });
-});
-
-describe("the waitlist", () => {
-  it("moves up in order when a place opens, and nobody new jumps it", async () => {
-    const active = await env.DB.prepare(ACTIVE_VISITORS).first<number>("COUNT(*)");
-    await saveSettings(env, { ...(await getSettings(env)), visitorCap: (active ?? 0) + 1 });
-    const visitors: Person[] = [];
-    const passes: PassView[] = [];
-    for (let i = 0; i < 4; i++) {
-      const visitor = await person({ isBit: false });
-      visitors.push(visitor);
-      passes.push((await visitor.send<PassView>("POST", "/pass", { deviceKey: (await phone()).key })).data);
-      await env.DB.prepare("UPDATE passes SET created_at = ? WHERE id = ?")
-        .bind(Date.now() + i, passes[i]?.id)
-        .run();
-    }
-    const statuses = async () => {
-      const replies = await Promise.all(visitors.slice(1).map((visitor) => visitor.get<{ pass: PassView }>("/pass")));
-      return replies.map((reply) => reply.data.pass.status);
-    };
-    expect(passes.map((pass) => pass.status)).toEqual(["active", "waitlist", "waitlist", "waitlist"]);
-    await visitors[0]?.send("DELETE", "/me");
-    expect(await statuses()).toEqual(["active", "waitlist", "waitlist"]);
-    await admin.send("PATCH", `/admin/passes/${passes[1]?.id}`, { status: "revoked" });
-    expect(await statuses()).toEqual(["revoked", "active", "waitlist"]);
-    await admin.send("PUT", "/admin/settings", { visitorCap: 3000 });
-    expect(await statuses()).toEqual(["revoked", "active", "active"]);
   });
 });
 

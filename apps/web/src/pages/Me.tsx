@@ -38,7 +38,11 @@ function Details({ me }: { me: Me }) {
         maxLength={60}
         defaultValue={me.name ?? ""}
         readOnly={me.hasPass}
-        hint={me.hasPass ? "This is on your pass now. The help desk can change it if you bring your college ID." : "As on your college ID. The gate reads it."}
+        hint={
+          me.hasPass
+            ? "This is on your pass now. The help desk can change it if you bring your college ID."
+            : "As on your college ID. Your squad and your night pass carry it."
+        }
       />
       <Field
         label="Phone"
@@ -122,7 +126,7 @@ function Account() {
     <Page
       title={isNew ? "One more step" : "Your details"}
       isNarrow
-      lede={isNew ? "Tell us who you are, so your pass and squad carry the right name." : `Signed in as ${me.email}`}
+      lede={isNew ? "Tell us who you are, so your squad and your animal on the wall belong to you." : `Signed in as ${me.email}`}
     >
       <div className="stack-l">
         <Details key={me.id} me={me} />

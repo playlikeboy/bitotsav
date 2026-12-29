@@ -1,16 +1,4 @@
-import {
-  BAND_PREFIX,
-  gateDayStart,
-  newId,
-  parseId,
-  type ScanMethod,
-  type ScanOutcome,
-  type ScanResult,
-  type Tier,
-  verifyQr,
-  ZONE_TIERS,
-  type Zone,
-} from "@bitotsav/shared";
+import { BAND_PREFIX, gateDayStart, newId, parseId, type ScanMethod, type ScanOutcome, type ScanResult, verifyQr, type Zone } from "@bitotsav/shared";
 import type { Env } from "../env.ts";
 import { hmac, passPublicKey, safeEqual } from "./crypto.ts";
 
@@ -52,7 +40,6 @@ export interface ScanRequest {
 
 interface HolderRow {
   id: string;
-  tier: Tier;
   name: string | null;
   college: string | null;
   changed_at: number | null;
@@ -60,7 +47,7 @@ interface HolderRow {
 
 const findHolder = (env: Env, passId: string, zone: Zone) =>
   env.DB.prepare(
-    `SELECT p.id, p.tier, u.name, u.college, pr.changed_at
+    `SELECT p.id, u.name, u.college, pr.changed_at
      FROM passes p JOIN users u ON u.id = p.user_id
      LEFT JOIN presence pr ON pr.pass_id = p.id AND pr.zone = ?2
      WHERE p.id = ?1`,
@@ -69,14 +56,12 @@ const findHolder = (env: Env, passId: string, zone: Zone) =>
     .first<HolderRow>();
 
 /** Someone who left last night without a scan counts as outside again today. */
-const IS_INSIDE = "pr.inside = 1 AND pr.changed_at >= ?10";
+const IS_INSIDE = "pr.inside = 1 AND pr.changed_at >= ?9";
 const DECIDE_IN = `CASE
   WHEN p.status = 'revoked' THEN 'revoked'
-  WHEN p.status = 'waitlist' THEN 'waitlist'
-  WHEN instr(?7, p.tier) = 0 THEN 'wrong_tier'
   WHEN ${IS_INSIDE} THEN 'already_inside'
   ELSE 'admit' END`;
-const DECIDE_OUT = `CASE WHEN ${IS_INSIDE} AND ?7 <> '' THEN 'exit' ELSE 'not_inside' END`;
+const DECIDE_OUT = `CASE WHEN ${IS_INSIDE} THEN 'exit' ELSE 'not_inside' END`;
 
 /**
  * Decides and records in one D1 transaction. Two gates scanning the same pass at the same
@@ -91,11 +76,11 @@ async function decide(env: Env, scan: ScanRequest, passId: string): Promise<Scan
   const rows = await env.DB.batch<{ result: ScanResult }>([
     env.DB.prepare(
       `INSERT INTO scans (id, pass_id, zone, direction, method, result, crew_id, offline, at)
-       SELECT ?1, p.id, ?3, ?4, ?5, ${scan.direction === "in" ? DECIDE_IN : DECIDE_OUT}, ?6, ?8, ?9
+       SELECT ?1, p.id, ?3, ?4, ?5, ${scan.direction === "in" ? DECIDE_IN : DECIDE_OUT}, ?6, ?7, ?8
        FROM passes p LEFT JOIN presence pr ON pr.pass_id = p.id AND pr.zone = ?3
        WHERE p.id = ?2
        ON CONFLICT (id) DO NOTHING`,
-    ).bind(scan.id, passId, scan.zone, scan.direction, scan.method, scan.crewId, ZONE_TIERS[scan.zone].join(","), scan.offline ? 1 : 0, scan.at, gateDayStart(scan.at)),
+    ).bind(scan.id, passId, scan.zone, scan.direction, scan.method, scan.crewId, scan.offline ? 1 : 0, scan.at, gateDayStart(scan.at)),
     env.DB.prepare(
       `INSERT INTO presence (pass_id, zone, inside, changed_at)
        SELECT pass_id, zone, direction = 'in', at FROM scans
@@ -137,7 +122,6 @@ export async function recordScan(env: Env, scan: ScanRequest): Promise<ScanOutco
     result,
     passId: holder?.id ?? null,
     name: holder?.name ?? null,
-    tier: holder?.tier ?? null,
     college: holder?.college ?? null,
     lastAt: holder?.changed_at ?? null,
     offline: scan.offline,
@@ -165,5 +149,5 @@ export async function occupancy(env: Env): Promise<Record<Zone, number>> {
     .bind(gateDayStart(Date.now()))
     .all<{ zone: Zone; inside: number }>();
   const find = (zone: Zone) => results.find((row) => row.zone === zone)?.inside ?? 0;
-  return { campus: find("campus"), arena: find("arena") };
+  return { arena: find("arena") };
 }

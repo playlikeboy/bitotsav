@@ -1,26 +1,16 @@
-import {
-  announcementSchema,
-  eventPatchSchema,
-  type FestEvent,
-  findPlace,
-  passPatchSchema,
-  personPatchSchema,
-  resultsSchema,
-  rosterSchema,
-  settingsSchema,
-} from "@bitotsav/shared";
+import { announcementSchema, eventPatchSchema, type FestEvent, findPlace, passPatchSchema, personPatchSchema, resultsSchema, settingsSchema } from "@bitotsav/shared";
 import { Hono } from "hono";
 import { liveHub } from "../do/live.ts";
 import type { AppEnv, UserRow } from "../env.ts";
 import { forgetCached } from "../lib/cache.ts";
-import { hmac, stampCode } from "../lib/crypto.ts";
+import { stampCode } from "../lib/crypto.ts";
 import { newBand } from "../lib/gate.ts";
 import { ApiError, ok, param, readBody } from "../lib/http.ts";
 import { audit, findEvent } from "../lib/rows.ts";
 import { requireRole, roleOf } from "../lib/session.ts";
 import { getSettings, saveSettings } from "../lib/settings.ts";
-import { promoteWaitlist } from "../lib/waitlist.ts";
 import { STAMP_PLACES } from "./play.ts";
+import { rosterRoutes } from "./roster.ts";
 
 const PAGE = 50;
 const MAX_BANDS = 200;
@@ -39,8 +29,7 @@ const EVENT_COLUMNS: Partial<Record<keyof FestEvent, string>> = {
 };
 
 const PEOPLE_FILTERS: Record<string, string> = {
-  night: "p.night_requested = 1 AND p.tier = 'day' AND p.status = 'active'",
-  waitlist: "p.status = 'waitlist'",
+  pass: "p.id IS NOT NULL",
   crew: "u.role <> 'attendee'",
 };
 
@@ -65,7 +54,6 @@ export const adminRoutes = new Hono<AppEnv>()
     const patch = await readBody(c, settingsSchema);
     const next = { ...(await getSettings(c.env)), ...patch };
     await saveSettings(c.env, next);
-    await promoteWaitlist(c.env, next);
     await audit(c.env, c.get("user").id, "settings.save", null, patch).run();
     return ok(c, next);
   })
@@ -74,11 +62,9 @@ export const adminRoutes = new Hono<AppEnv>()
       c.env.DB.prepare(
         `SELECT (SELECT COUNT(*) FROM users) AS users,
                 (SELECT COUNT(*) FROM passes WHERE status = 'active') AS passes,
-                (SELECT COUNT(*) FROM passes WHERE status = 'waitlist') AS waitlist,
-                (SELECT COUNT(*) FROM passes WHERE night_requested = 1 AND tier = 'day' AND status = 'active') AS nightRequests,
+                (SELECT COUNT(*) FROM roster) AS roster,
                 (SELECT COUNT(*) FROM squads) AS squads,
                 (SELECT COUNT(*) FROM entries) AS entries,
-                (SELECT COUNT(*) FROM roster) AS roster,
                 (SELECT COUNT(*) FROM push_subscriptions) AS phones`,
       ),
       // An offline admit the server would have refused: the same pass was used twice.
@@ -93,7 +79,7 @@ export const adminRoutes = new Hono<AppEnv>()
   .get("/people", async (c) => {
     const query = (c.req.query("q") ?? "").trim().slice(0, 80);
     const { results } = await c.env.DB.prepare(
-      `SELECT u.id, u.email, u.name, u.college, u.roll, u.role, p.id AS passId, p.tier, p.status
+      `SELECT u.id, u.email, u.name, u.college, u.roll, u.role, p.id AS passId, p.status
        FROM users u LEFT JOIN passes p ON p.user_id = u.id
        WHERE ${peopleFilter(c.req.query("filter"))}
          AND (?1 = '%%' OR u.email LIKE ?1 ESCAPE '\\' OR u.name LIKE ?1 ESCAPE '\\' OR u.roll LIKE ?1 ESCAPE '\\' OR p.id LIKE ?1 ESCAPE '\\')
@@ -125,32 +111,13 @@ export const adminRoutes = new Hono<AppEnv>()
     const patch = await readBody(c, passPatchSchema);
     // A new epoch retires the old certificate on every gate phone.
     const [updated] = await c.env.DB.batch([
-      c.env.DB.prepare(
-        `UPDATE passes SET status = COALESCE(?1, status), tier = COALESCE(?2, tier), epoch = epoch + 1,
-           night_requested = CASE WHEN ?2 IS NULL THEN night_requested ELSE 0 END WHERE id = ?3`,
-      ).bind(patch.status ?? null, patch.tier ?? null, id),
+      c.env.DB.prepare("UPDATE passes SET status = ?, epoch = epoch + 1 WHERE id = ?").bind(patch.status, id),
       audit(c.env, c.get("user").id, "pass.set", id, patch),
     ]);
     if (!updated?.meta.changes) throw new ApiError(404, "no_pass", "No such pass.");
-    if (patch.status === "revoked") await promoteWaitlist(c.env, await getSettings(c.env));
     return ok(c, patch);
   })
-  .post("/roster", async (c) => {
-    const { emails } = await readBody(c, rosterSchema);
-    const hashes = await Promise.all(emails.map((email) => hmac(c.env, "roster", email)));
-    const insert = c.env.DB.prepare("INSERT INTO roster (email_hash) VALUES (?) ON CONFLICT DO NOTHING");
-    const upgrade = c.env.DB.prepare(
-      `UPDATE passes SET tier = 'night', epoch = epoch + 1, night_requested = 0
-       WHERE tier = 'day' AND user_id = (SELECT id FROM users WHERE email = ? AND is_bit = 1)`,
-    );
-    const outcomes = await c.env.DB.batch([
-      ...hashes.map((hash) => insert.bind(hash)),
-      ...emails.map((email) => upgrade.bind(email)),
-      audit(c.env, c.get("user").id, "roster.add", null, { count: emails.length }),
-    ]);
-    const added = outcomes.slice(0, hashes.length).reduce((sum, outcome) => sum + outcome.meta.changes, 0);
-    return ok(c, { added });
-  })
+  .route("/roster", rosterRoutes)
   .patch("/events/:id", async (c) => {
     const id = param(c, "id");
     const patch = await readBody(c, eventPatchSchema);

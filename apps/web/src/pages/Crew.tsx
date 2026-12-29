@@ -1,4 +1,4 @@
-import { type ScanResult, type Tier, ZONE_LABELS, ZONES, type Zone } from "@bitotsav/shared";
+import type { ScanResult, Zone } from "@bitotsav/shared";
 import { type FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { BandLink } from "../components/BandLink.tsx";
@@ -24,8 +24,6 @@ const VERDICTS: Record<ScanResult, { title: string; detail: string }> = {
   exit: { title: "Out", detail: "" },
   already_inside: { title: "Already inside", detail: "This pass was scanned in and not out. Check their college ID against the name." },
   not_inside: { title: "Was not inside", detail: "This pass was never scanned in here." },
-  wrong_tier: { title: "Day pass only", detail: "This pass does not open the night arena." },
-  waitlist: { title: "On the waitlist", detail: "They do not have a pass yet." },
   revoked: { title: "Pass cancelled", detail: "Send them to the help desk." },
   unknown: { title: "No such pass", detail: "Check the code and try again." },
   forged: { title: "Fake pass", detail: "This code was not made by us. Call your shift lead." },
@@ -34,7 +32,8 @@ const VERDICTS: Record<ScanResult, { title: string; detail: string }> = {
   replaced: { title: "Pass has moved", detail: "This pass now lives on another phone, or was changed. Ask them to open the pass page with a signal." },
   unreadable: { title: "Not a pass", detail: "Ask them to open the pass page." },
 };
-const TIERS: Record<Tier, string> = { day: "Day pass", night: "Day and night pass" };
+/** The night arena is the only place with a gate. Day events are open. */
+const ZONE: Zone = "arena";
 
 function Verdict({ outcome, onClose }: { outcome: GateOutcome; onClose: () => void }) {
   const { title, detail } = VERDICTS[outcome.result];
@@ -50,7 +49,7 @@ function Verdict({ outcome, onClose }: { outcome: GateOutcome; onClose: () => vo
     <button ref={close} type="button" className={`gate-result ${isGood ? `gate-${outcome.result}` : ""}`} onClick={onClose} aria-live="assertive">
       <strong>{title}</strong>
       {outcome.name && <span>{outcome.name}</span>}
-      {(outcome.tier || outcome.college) && <span>{[outcome.tier && TIERS[outcome.tier], outcome.college].filter(Boolean).join(", ")}</span>}
+      {outcome.college && <span>{outcome.college}</span>}
       {detail && <span>{detail}</span>}
       {outcome.result === "already_inside" && outcome.lastAt && <span>Last scanned {ago(outcome.lastAt)}.</span>}
       {outcome.warning && <span className="gate-warn">{outcome.warning}</span>}
@@ -87,17 +86,17 @@ function useGateSync() {
 
 function useInside() {
   const { data } = useApi<{ inside: Record<Zone, number>; arenaCapacity: number }>("/crew/stats");
-  const [live, setLive] = useState<Partial<Record<Zone, number>>>({});
+  const [live, setLive] = useState<number>();
   useEffect(() => {
     const socket = connect("/crew/live", {
       onMessage: (raw) => {
         const message = raw as { type: string; zone: Zone; inside: number };
-        if (message.type === "crowd") setLive((now) => ({ ...now, [message.zone]: message.inside }));
+        if (message.type === "crowd" && message.zone === ZONE) setLive(message.inside);
       },
     });
     return socket.close;
   }, []);
-  return (zone: Zone) => live[zone] ?? data?.inside[zone];
+  return live ?? data?.inside[ZONE];
 }
 
 function Camera({ onText }: { onText: (text: string) => void }) {
@@ -141,7 +140,6 @@ function Camera({ onText }: { onText: (text: string) => void }) {
 }
 
 function Gate() {
-  const [zone, setZone] = useState<Zone>("campus");
   const [direction, setDirection] = useState<GateScan["direction"]>("in");
   const [typed, setTyped] = useState("");
   const [outcome, setOutcome] = useState<GateOutcome>();
@@ -158,7 +156,7 @@ function Gate() {
     setError(undefined);
     try {
       const input = readInput(text) ?? { method: "qr" as const, payload: text.slice(0, 700) };
-      const result = await scanPass({ zone, direction, ...input });
+      const result = await scanPass({ zone: ZONE, direction, ...input });
       setOutcome(result);
       const isGood = result.result === "admit" || result.result === "exit";
       (isGood ? playAdmit : playRefuse)();
@@ -193,10 +191,9 @@ function Gate() {
     <div className="gate on-deep">
       <header className="gate-top">
         <div className="spread">
-          <h1 className="large">Gate</h1>
+          <h1 className="large">Night arena gate</h1>
           <Link to="/">Leave</Link>
         </div>
-        <Choices label="Where" options={ZONES.map((id) => ({ value: id, label: ZONE_LABELS[id] }))} value={zone} onChange={setZone} />
         <Choices
           label="Direction"
           options={[
@@ -226,7 +223,7 @@ function Gate() {
         </form>
         <Failure error={error} />
         <div className="spread">
-          <p>{inside(zone) === undefined ? "Counting…" : `${inside(zone)} inside`}</p>
+          <p>{inside === undefined ? "Counting…" : `${inside} inside`}</p>
           <button type="button" className="link" onClick={() => setIsLinking(true)}>
             Link a wristband
           </button>
