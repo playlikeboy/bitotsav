@@ -1,4 +1,5 @@
 import { type PointerEvent, type ReactNode, useEffect, useRef, useState } from "react";
+import { isStill } from "../lib/motion.ts";
 
 const INK = "#2a0d1c";
 const CLAY = "#ffc61a";
@@ -89,7 +90,7 @@ export function CombWall({ children }: { children: ReactNode }) {
   const cover = useRef<HTMLCanvasElement>(null);
   const pen = useRef<CanvasRenderingContext2D>(undefined);
   const last = useRef<{ at: Point; teeth: Point[] | null }>(undefined);
-  const [isCovered, setIsCovered] = useState(() => !matchMedia("(prefers-reduced-motion: reduce)").matches && !wasSeen());
+  const [isCovered, setIsCovered] = useState(() => !isStill() && !wasSeen());
   const [isCombed, setIsCombed] = useState(false);
 
   useEffect(() => {

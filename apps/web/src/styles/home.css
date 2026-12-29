@@ -51,11 +51,13 @@
 }
 .fallen {
   position: absolute;
+  z-index: 1;
   inset: 0;
+  pointer-events: none;
 }
 .fallen svg {
   position: absolute;
-  bottom: 0.1rem;
+  bottom: 0.5rem;
   rotate: var(--rest);
   animation: drift 2600ms cubic-bezier(0.3, 0.1, 0.5, 1) calc(500ms + var(--turn) * 170ms) backwards;
 }
@@ -99,18 +101,50 @@
 .wall-lede strong {
   font-weight: 700;
 }
+/* Runs from one edge of the wall to the other, so the animals walk in and out of sight. */
 .wall-walk {
   position: relative;
   z-index: 1;
+  margin: 1.5rem calc(var(--gutter) * -1) 0;
+  padding-bottom: 0.4rem;
+  pointer-events: none;
+}
+/* The height sets the size of the animals: about three across a phone, six across a desk. */
+.wall-herd {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4.2;
+}
+.wall-pause {
+  position: absolute;
+  right: calc(var(--gutter) - 0.75rem);
+  bottom: 100%;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.wall-pause svg {
+  width: 1.5rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.wall-still {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   align-items: end;
   gap: 0 3vw;
-  margin: 1.5rem calc(var(--gutter) * -0.4) 0;
-  padding-bottom: 0.4rem;
-  pointer-events: none;
+  padding-inline: calc(var(--gutter) * 0.6);
 }
-.wall-walk .creature:nth-child(n + 4) {
+.wall-still .creature:nth-child(n + 4) {
   display: none;
 }
 .wall-again {
@@ -138,10 +172,13 @@
   .wall-lede p {
     max-width: 30em;
   }
-  .wall-walk {
+  .wall-herd {
+    aspect-ratio: 9;
+  }
+  .wall-still {
     grid-template-columns: repeat(6, 1fr);
   }
-  .wall-walk .creature:nth-child(n + 4) {
+  .wall-still .creature:nth-child(n + 4) {
     display: block;
   }
 }

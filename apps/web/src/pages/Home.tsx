@@ -2,8 +2,7 @@ import type { FestEvent } from "@bitotsav/shared";
 import { Link } from "react-router";
 import { Bloom, FallenPetals, FEST_DAYS } from "../art/Bloom.tsx";
 import { CombWall } from "../art/CombWall.tsx";
-import { Creature } from "../art/Creature.tsx";
-import { SPECIES } from "../art/creatures.ts";
+import { Herd } from "../art/Herd.tsx";
 import { Logo } from "../art/Logo.tsx";
 import { GameCards } from "../components/GameCards.tsx";
 import { Install } from "../components/Install.tsx";
@@ -39,12 +38,8 @@ function Hero() {
           </div>
         </div>
       </div>
-      <div className="wall-walk" aria-hidden="true">
-        {SPECIES.map((species) => (
-          <Creature key={species} seed={`home-${species}`} species={species} />
-        ))}
-        <FallenPetals />
-      </div>
+      <Herd />
+      <FallenPetals />
     </CombWall>
   );
 }

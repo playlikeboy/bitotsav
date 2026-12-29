@@ -1,7 +1,7 @@
 import { useId, useMemo } from "react";
-import { CREATURE_HEIGHT, CREATURE_WIDTH, drawCreature, type Species } from "./creatures.ts";
+import { CREATURE_HEIGHT, CREATURE_WIDTH, type CreatureArt, drawCreature, type Species } from "./creatures.ts";
 
-interface CreatureProps {
+export interface CreatureProps {
   seed: string;
   stamps?: number;
   species?: Species;
@@ -10,15 +10,18 @@ interface CreatureProps {
   className?: string;
 }
 
+/** What a screen reader says about it, or that it says nothing. */
+export const naming = (art: CreatureArt, label: string | undefined): { role: string; "aria-label": string } | { "aria-hidden": true } =>
+  label ? { role: "img", "aria-label": `${art.species}, ${label}` } : { "aria-hidden": true };
+
 /** Drawn in `currentColor`, with comb lines in `--ground`, the colour of the wall behind it. */
 export function Creature({ seed, stamps, species, label, className }: CreatureProps) {
   const clip = useId();
   const art = useMemo(() => drawCreature(seed, stamps, species), [seed, stamps, species]);
   const [eyeX, eyeY] = art.eye;
-  const naming = label ? { role: "img", "aria-label": `${art.species}, ${label}` } : { "aria-hidden": true };
   return (
     // biome-ignore lint/a11y/noSvgWithoutTitle: `naming` gives it a label or hides it
-    <svg className={`creature ${className ?? ""}`} viewBox={`0 0 ${CREATURE_WIDTH} ${CREATURE_HEIGHT}`} {...naming}>
+    <svg className={`creature ${className ?? ""}`} viewBox={`0 0 ${CREATURE_WIDTH} ${CREATURE_HEIGHT}`} {...naming(art, label)}>
       <g transform={art.facesLeft ? `matrix(-1 0 0 1 ${CREATURE_WIDTH} 0)` : undefined}>
         {art.limbs.map(({ d, width }) => (
           <path key={d} d={d} strokeWidth={width} className="creature-limb" />
