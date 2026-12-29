@@ -1,8 +1,9 @@
 import { fromBase64Url, type StartChoice } from "@bitotsav/shared";
-import { api } from "./api.ts";
+import { ApiFailure, api } from "./api.ts";
 
 export type AlertState = "unsupported" | "blocked" | "off" | "on";
 
+const READY_MS = 10_000;
 const SYNC_KEY = "alerts-sent";
 /** Even when nothing changed, the server hears from the phone now and then, in case it lost it. */
 const SYNC_AFTER_MS = 7 * 86_400_000;
@@ -36,10 +37,19 @@ async function send(subscription: PushSubscription, userId: string | null, event
   }
 }
 
+/** `ready` never settles when the worker could not be installed, so this gives up. */
+const workerReady = (): Promise<ServiceWorkerRegistration> =>
+  Promise.race([
+    navigator.serviceWorker.ready,
+    new Promise<never>((_, reject) => {
+      setTimeout(() => reject(new ApiFailure("not_ready", "The app has not finished loading on this phone. Reload the page and try again.")), READY_MS);
+    }),
+  ]);
+
 export async function turnAlertsOn(pushKey: string, userId: string | null, events: StartChoice): Promise<AlertState> {
   const answer = await Notification.requestPermission();
   if (answer !== "granted") return answer === "denied" ? "blocked" : "off";
-  const registration = await navigator.serviceWorker.ready;
+  const registration = await workerReady();
   const subscription = await registration.pushManager.subscribe({
     userVisibleOnly: true,
     applicationServerKey: fromBase64Url(pushKey) as Uint8Array<ArrayBuffer>,

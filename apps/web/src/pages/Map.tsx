@@ -158,6 +158,8 @@ export default function MapPage() {
   const whereabouts = useWhereabouts();
   const { where } = whereabouts;
   const { to, from, go } = useChoice();
+  // Going back in the browser leaves the walk too, or it would open again over the next place.
+  if (walkStart && from !== "me") setWalkStart(null);
   useTitle(from && to ? `Walk to ${to.name} | Bitotsav` : "Bitotsav campus map");
 
   const me = where.state === "found" ? where.at : null;

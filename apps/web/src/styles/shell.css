@@ -31,6 +31,16 @@
 .top-me {
   margin-left: auto;
 }
+/* A very long first name is cut short here, so it cannot push the page sideways. */
+.top-me {
+  min-width: 0;
+  max-width: 9rem;
+}
+.top-me span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .top nav {
   display: none;
   gap: 1.5rem;

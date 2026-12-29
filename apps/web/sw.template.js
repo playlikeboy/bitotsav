@@ -48,7 +48,7 @@ const SOMETHING_NEW = { id: 0, title: "Bitotsav", body: "There is a new alert.",
 async function readAlert(data) {
   try {
     if (data) return data.json();
-    const reply = await (await fetch("/api/alerts")).json();
+    const reply = await (await fetch("/api/alerts", { signal: AbortSignal.timeout(PAGE_TIMEOUT_MS) })).json();
     return reply.data[0] ?? SOMETHING_NEW;
   } catch {
     return SOMETHING_NEW;
@@ -75,8 +75,11 @@ function pageOf(url) {
   return target.origin === self.location.origin ? target.href : `${self.location.origin}/alerts`;
 }
 
-/** Someone scanning at the gate or running the big screen must not lose their page. */
-const isBusyPage = ({ url }) => /^\/(crew|stage)\b/.test(new URL(url).pathname);
+/** Someone at the gate, at the big screen, in a battle or on a walk must not lose their page. */
+function isBusyPage(client) {
+  const { pathname, searchParams } = new URL(client.url);
+  return /^\/(crew|stage|play\/dhol)\b/.test(pathname) || (pathname === "/map" && searchParams.has("from"));
+}
 
 async function openPage(url) {
   const windows = await self.clients.matchAll({ type: "window" });

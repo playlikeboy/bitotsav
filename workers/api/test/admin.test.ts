@@ -124,6 +124,17 @@ describe("the night pass list", () => {
     expect(again.data.id).not.toBe(pass.id);
   });
 
+  it("does not bring back a cancelled pass for someone who leaves the list and returns", async () => {
+    const someone = await person();
+    const { pass } = await withPass(someone);
+    await admin.send("PATCH", `/admin/passes/${pass.id}`, { status: "revoked" });
+    expect((await change("/remove", someone.email)).data).toEqual({ removed: 1, passes: 0 });
+    await change("", someone.email);
+    await makePass(someone);
+    const { data } = await someone.get<{ pass: PassView }>("/pass");
+    expect([data.pass.id, data.pass.status]).toEqual([pass.id, "revoked"]);
+  });
+
   it("answers for one email, and leaves only counts in the log", async () => {
     const someone = await person();
     const check = async () => (await admin.send("POST", "/admin/roster/check", { email: ` ${someone.email.toUpperCase()}` })).data;

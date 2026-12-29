@@ -71,6 +71,35 @@ test.describe("on a first visit", () => {
     expect(await wasSeen(page)).toBeNull();
   });
 
+  test("a file that comes too late does not start it any more", async ({ page }) => {
+    let arrive: () => void = () => undefined;
+    const file = new Promise<void>((resolve) => {
+      arrive = resolve;
+    });
+    await page.route("**/assets/Film-*.js", async (route) => {
+      await file;
+      await route.continue();
+    });
+    await page.goto("/");
+    await expect(film(page)).toBeVisible();
+    await expect(film(page)).toHaveCount(0, { timeout: 15_000 });
+    const loaded = page.waitForResponse("**/assets/Film-*.js");
+    arrive();
+    await loaded;
+    await page.waitForTimeout(300);
+    await expect(film(page)).toHaveCount(0);
+    expect(await wasSeen(page)).toBeNull();
+  });
+
+  test("asking for less motion in the middle of it goes straight to the page", async ({ page }) => {
+    await page.goto("/");
+    await expect(film(page)).toBeVisible();
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await expect(film(page)).toHaveCount(0, { timeout: 2000 });
+    await page.getByRole("link", { name: "See the events" }).click();
+    await expect(page).toHaveURL(/\/events$/);
+  });
+
   test("the opening is accessible", async ({ page }) => {
     await page.goto("/");
     await expect(skip(page)).toBeVisible();
@@ -117,6 +146,16 @@ test.describe("on a later visit", () => {
     expect([await pictureOf(page, ".wall-herd"), await pictureOf(page, ".wall-drift")]).toEqual(before);
     await page.getByRole("button", { name: "Let the animals walk" }).click();
     await expect.poll(() => pictureOf(page, ".wall-herd")).not.toBe(before[0]);
+  });
+
+  test("the story is still told when its drawings cannot be loaded", async ({ page }) => {
+    await page.route(/assets\/(PalashScene|NightScene)-.*\.js/, (route) => route.abort());
+    await page.goto("/");
+    await windTo(page, 1);
+    await expect(page.locator(".palash li[data-now]")).toContainText("as if the forest is burning");
+    await page.getByRole("contentinfo").scrollIntoViewIfNeeded();
+    await expect(page.getByRole("contentinfo").getByRole("link", { name: "Shaswat" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "See the events" })).toBeAttached();
   });
 
   test("scrolling winds the palash forwards and back", async ({ page }) => {

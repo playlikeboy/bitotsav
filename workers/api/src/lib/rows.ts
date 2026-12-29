@@ -44,7 +44,7 @@ const toEvent = (row: EventRow): FestEvent => ({
 });
 
 export async function listEvents(env: Env): Promise<FestEvent[]> {
-  const { results } = await env.DB.prepare("SELECT * FROM events ORDER BY day, starts_at, name").all<EventRow>();
+  const { results } = await env.DB.prepare("SELECT * FROM events ORDER BY day, starts_at < '05:00', starts_at, name").all<EventRow>();
   return results.map(toEvent);
 }
 

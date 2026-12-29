@@ -113,6 +113,50 @@ test.describe("walking with the phone's position", () => {
     await expect(voice).toHaveAttribute("aria-pressed", "true");
   });
 
+  test("going back in the browser ends the walk for good", async ({ page, context }) => {
+    await context.grantPermissions(["geolocation"]);
+    await place(context, FROM);
+    await page.goto("/map?place=hot-n-cold");
+    await page.getByRole("button", { name: "Directions" }).click();
+    await page.getByRole("button", { name: "Start walking" }).click();
+    await expect(walkScreen(page)).toBeVisible();
+    await page.goBack();
+    await expect(walkScreen(page)).toHaveCount(0);
+    await page.goForward();
+    await expect(page.getByRole("button", { name: "Start walking" })).toBeVisible();
+    await expect(walkScreen(page)).toHaveCount(0);
+  });
+
+  test("only a voice that is on the phone reads directions aloud", async ({ page, context }) => {
+    await page.addInitScript(() => {
+      const online = { name: "Online", lang: "en-IN", localService: false };
+      const own = { name: "Own", lang: "en-GB", localService: true };
+      const synthesis = Object.assign(new EventTarget(), { voices: [online], said: [] as string[] });
+      const speech = Object.assign(synthesis, {
+        getVoices: () => synthesis.voices,
+        speak: (words: { voice: { name: string }; text: string }) => synthesis.said.push(`${words.voice.name}: ${words.text}`),
+        cancel: () => undefined,
+        find: () => {
+          synthesis.voices = [online, own];
+          synthesis.dispatchEvent(new Event("voiceschanged"));
+        },
+      });
+      Object.defineProperty(window, "speechSynthesis", { value: speech });
+      class Words {
+        constructor(readonly text: string) {}
+      }
+      Object.defineProperty(window, "SpeechSynthesisUtterance", { value: Words });
+    });
+    const said = () => page.evaluate(() => (speechSynthesis as unknown as { said: string[] }).said);
+    await startWalking(page, context);
+    await walkScreen(page).getByRole("button", { name: "Spoken directions" }).click();
+    await expect(walkScreen(page).getByText("no English voice of its own")).toBeVisible();
+    expect(await said()).toEqual([]);
+    await page.evaluate(() => (speechSynthesis as unknown as { find: () => void }).find());
+    await expect.poll(said).toEqual([expect.stringMatching(/^Own: /)]);
+    await expect(walkScreen(page).getByText("no English voice of its own")).toHaveCount(0);
+  });
+
   test("a position that is only roughly known says so", async ({ page, context }) => {
     await context.grantPermissions(["geolocation"]);
     await place(context, FROM, 90);

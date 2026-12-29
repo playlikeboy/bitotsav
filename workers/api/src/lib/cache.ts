@@ -16,4 +16,7 @@ export async function cached<T>(c: AppContext, key: string, load: () => Promise<
   return value;
 }
 
-export const forgetCached = (): void => kept.clear();
+/** Everything, or only the replies whose key starts with this. */
+export function forgetCached(prefix = ""): void {
+  for (const key of kept.keys()) if (key.startsWith(prefix)) kept.delete(key);
+}

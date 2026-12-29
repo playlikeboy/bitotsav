@@ -199,6 +199,25 @@ describe("turning alerts on", () => {
     const body = { endpoint: renewed.endpoint, keys: renewed.keys, replaces: old.endpoint };
     expect((await call("/push", { method: "POST", body })).status).toBe(200);
     expect(await storedPhones()).toEqual([{ endpoint: renewed.endpoint, userId: null, events: "none" }]);
+    expect(await renewed.open(delivered[0]?.body as Bytes)).toMatchObject({ title: "Alerts are on" });
+  });
+
+  it("keeps a working phone as it was when new keys for it turn out to be wrong", async () => {
+    const phone = await alerted("rekeyed");
+    const before = await env.DB.prepare("SELECT * FROM push_subscriptions").first();
+    answer = () => 403;
+    expect((await subscribe(await handset(phone.endpoint))).error?.code).toBe("push_refused");
+    expect(await env.DB.prepare("SELECT * FROM push_subscriptions").first()).toEqual(before);
+  });
+
+  it("has a limit for phones without an account, also for those that sign out", async () => {
+    const phone = await alerted("full-house", owner);
+    await env.DB.prepare(
+      "INSERT INTO push_subscriptions (endpoint) WITH RECURSIVE n (i) AS (SELECT 0 UNION ALL SELECT i + 1 FROM n WHERE i < 20000) SELECT 'https://full.example/' || i FROM n",
+    ).run();
+    expect((await subscribe(phone)).error?.code).toBe("alerts_full");
+    expect((await subscribe(await handset(`${FCM}one-more`))).error?.code).toBe("alerts_full");
+    expect((await subscribe(await handset(`${FCM}with-account`), owner)).status).toBe(201);
   });
 
   it("keeps the five newest phones of an account", async () => {
@@ -271,7 +290,7 @@ describe("pushing an alert", () => {
       await instance.announce(alert(905));
     });
     await deliverAll();
-    expect(delivered).toHaveLength(100);
+    expect(delivered).toHaveLength(45);
   });
 
   it("carries on when a push service fails", async () => {
@@ -283,6 +302,17 @@ describe("pushing an alert", () => {
     await deliverAll();
     expect(names()).toEqual(["broken", "fine"]);
     expect(await storedPhones()).toHaveLength(2);
+  });
+
+  it("carries on when one alert cannot be sent at all", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    await alerted("patient");
+    const stuck = "job:000000000001";
+    await runInDurableObject(liveHub(env), (_, state) => state.storage.put(stuck, { startedAt: Date.now(), keepSeconds: 60 }));
+    await liveHub(env).announce(alert(907));
+    await vi.waitFor(() => expect(names()).toEqual(["patient"]));
+    expect(log).toHaveBeenCalledWith("push_batch_failed", stuck, expect.any(String));
+    await runInDurableObject(liveHub(env), (_, state) => state.storage.delete(stuck));
   });
 });
 
@@ -407,6 +437,27 @@ describe("event starts", () => {
     await setEvent(ids[0], { status: "cancelled", startsAt: "19:00" });
     await announceStarts(env, at("18:55"));
     expect(await starts()).toHaveLength(2);
+  });
+
+  it("are tried again a minute later when the hub did not answer", async () => {
+    const hub = {
+      announce: () => {
+        throw new Error("the hub is away");
+      },
+    };
+    const cutOff = { ...env, LIVE: { idFromName: () => "fest", get: () => hub } } as unknown as typeof env;
+    await expect(announceStarts(cutOff, at("17:50"))).rejects.toThrow("the hub is away");
+    expect(await starts()).toEqual([]);
+    await announceStarts(env, at("17:51"));
+    expect(await starts()).toHaveLength(1);
+  });
+
+  it("after midnight belong to the night before", async () => {
+    await env.DB.prepare("UPDATE events SET starts_at = '00:30', ends_at = '02:00' WHERE id = ?").bind(ids[0]).run();
+    await announceStarts(env, at("00:20"));
+    expect(await starts()).toEqual([]);
+    await announceStarts(env, Date.parse("2027-03-20T00:20:00+05:30"));
+    expect(await starts()).toMatchObject([{ title: "Nritya starts at 12:30 am" }]);
   });
 
   it("do not repeat when an announced event goes live on time", async () => {

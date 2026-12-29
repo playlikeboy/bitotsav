@@ -45,7 +45,7 @@ Day events need no pass, so there is no gate for them. A night pass opens the ar
 
 1. Open Admin, then "Night pass list". Paste the hostel residents' emails, or pick the CSV from the hostel office. Add guests the same way.
 2. People on the list see "Make my night pass" on the pass page. Everyone else is told that day events are open.
-3. Taking an email off the list also cancels the pass made with it. Adding it back lets them make a new one.
+3. Taking an email off the list also cancels the pass made with it. Adding it back lets them make a new one. A pass you cancelled yourself under "People" stays cancelled.
 
 The list is stored as keyed hashes. The page can check one address but cannot show the list, so keep the original file somewhere safe.
 
@@ -58,7 +58,7 @@ Admin, then "Announcements", holds everything.
 - **A delay.** Set the event to "delayed" and write a note. When you set it to "live", phones are told that it has started. If you give it a new time instead, they are told before that time.
 - **A mistake.** "Take down" removes it from the site and stops it going to more phones. Phones that already showed it keep it, so follow up with a correction.
 
-A push reaches about 100 phones every second or two. People with the site open see it at once.
+Phones are told 45 at a time, about once a second, so a crowd of 5,000 takes a few minutes. People with the site open see it at once.
 
 ## Gate day
 

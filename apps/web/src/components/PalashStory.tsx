@@ -1,6 +1,7 @@
-import { lazy, type RefObject, Suspense, useCallback, useRef, useState } from "react";
+import { lazy, type RefObject, useCallback, useRef, useState } from "react";
 import { useIsStill } from "../lib/motion.ts";
 import { useIsNear } from "../lib/near.ts";
+import { Scenery } from "./Scenery.tsx";
 import "../styles/film.css";
 
 const loadScene = () => import("../film/PalashScene.tsx");
@@ -30,7 +31,7 @@ function StillStory({ isNear }: { isNear: boolean }) {
       {CHAPTERS.map(({ from, still, text }) => (
         <li key={from}>
           <div className="palash-frame">
-            <Suspense fallback={null}>{isNear && <PalashStill progress={still} />}</Suspense>
+            <Scenery>{isNear && <PalashStill progress={still} />}</Scenery>
           </div>
           <p>{text}</p>
         </li>
@@ -44,7 +45,7 @@ function ScrolledStory({ isNear, section }: { isNear: boolean; section: RefObjec
   const follow = useCallback((progress: number) => setChapter(CHAPTERS.findLastIndex(({ from }) => progress >= from)), []);
   return (
     <div className="palash-stage">
-      <Suspense fallback={null}>{isNear && <PalashScene section={section} onProgress={follow} />}</Suspense>
+      <Scenery>{isNear && <PalashScene section={section} onProgress={follow} />}</Scenery>
       <div className="palash-words">
         <Heading />
         <ol>

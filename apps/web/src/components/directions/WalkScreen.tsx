@@ -162,7 +162,7 @@ export function WalkScreen({ from, to, whereabouts, onClose }: WalkScreenProps) 
   const you = dotFor(walk, whereabouts.where);
   const pins = useMemo(() => pinsAlong(route, to), [route, to]);
   const bearing = isNorthUp ? 0 : Math.round(headingAt(route, progress.along));
-  const note = noteFor(walk, whereabouts);
+  const note = noteFor(walk, whereabouts) ?? (voice.isSilent ? "This phone has no English voice of its own, so nothing is read out." : null);
   const showStep = (at: Spot) => {
     setIsFree(true);
     setHasSteps(false);

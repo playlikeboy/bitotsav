@@ -38,7 +38,7 @@ export const meRoutes = new Hono<AppEnv>()
     const user = c.get("user");
     const { shown } = await readBody(c, shownSchema);
     await c.env.DB.prepare("UPDATE users SET shown = ? WHERE id = ?").bind(shown, user.id).run();
-    forgetCached();
+    if (shown !== user.shown) forgetCached("board/");
     // Someone who hides their name in the middle of a battle should not wait for the next one.
     await dholRoom(c.env)
       .rename(user.id, await appearanceOf(c.env, user))

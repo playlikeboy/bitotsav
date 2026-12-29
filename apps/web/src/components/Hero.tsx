@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router";
 import { FallenPetals } from "../art/Bloom.tsx";
 import { CombWall } from "../art/CombWall.tsx";
@@ -59,6 +59,10 @@ export function Hero({ onOpen }: { onOpen: () => void }) {
     setCurtain("none");
     onOpen();
   }, [onOpen]);
+  // Someone can ask their phone for less motion while the film runs. The page below must still wake up.
+  useEffect(() => {
+    if (isStill && curtain !== "none") finish();
+  }, [isStill, curtain, finish]);
   const replay = () => {
     scrollTo(0, 0);
     setHasPlayed(true);

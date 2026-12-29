@@ -76,6 +76,12 @@ async function claim(env: Env, starts: Group, now: number): Promise<LiveAlert | 
   return id === undefined ? null : { id, title, body, url, kind: "start", eventIds };
 }
 
+const unclaim = (env: Env, alertId: number, starts: Group) =>
+  env.DB.batch([
+    env.DB.prepare("DELETE FROM announcements WHERE id = ?").bind(alertId),
+    ...starts.map(({ event, startsAt }) => env.DB.prepare("DELETE FROM start_alerts WHERE event_id = ? AND starts_at = ?").bind(event.id, startsAt)),
+  ]);
+
 function together(due: readonly Start[]): Group[] {
   const groups = new Map<string, Group>();
   for (const start of due) {
@@ -95,7 +101,14 @@ export async function announceStarts(env: Env, now = Date.now()): Promise<void> 
   const due = await dueStarts(env, startDate, alertMinutes * MINUTE_MS, now);
   for (const group of together(due)) {
     const alert = await claim(env, group, now);
-    if (alert) await liveHub(env).announce(alert);
+    if (!alert) continue;
+    try {
+      await liveHub(env).announce(alert);
+    } catch (error) {
+      // Nobody was told, so it is unclaimed and the next minute tries again.
+      await unclaim(env, alert.id, group);
+      throw error;
+    }
   }
 }
 

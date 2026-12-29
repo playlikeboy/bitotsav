@@ -1,4 +1,4 @@
-import { type ComponentType, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { type ComponentType, useCallback, useEffect, useLayoutEffect, useState } from "react";
 import { Logo } from "../art/Logo.tsx";
 import type { Reel } from "../film/opening.ts";
 import type { Cue } from "../film/timeline.ts";
@@ -54,19 +54,26 @@ export function Opening({ onUncover, onEnd }: OpeningProps) {
   const [Film, setFilm] = useState<ComponentType<Reel>>();
   const [cue, setCue] = useState<Cue>("dark");
   const [isLeaving, setIsLeaving] = useState(false);
-  const hasStarted = useRef(false);
   const place = useLogoPlace();
 
   useEffect(() => {
-    const tooLate = setTimeout(() => {
-      if (!hasStarted.current) onEnd();
-    }, LONGEST_WAIT_MS);
+    let isOver = false;
+    const giveUp = () => {
+      if (isOver) return;
+      isOver = true;
+      onEnd();
+    };
+    const tooLate = setTimeout(giveUp, LONGEST_WAIT_MS);
     loadFilm().then(({ default: loaded }) => {
-      hasStarted.current = true;
+      if (isOver) return;
+      clearTimeout(tooLate);
       setFilm(() => loaded);
       rememberFilm();
-    }, onEnd);
-    return () => clearTimeout(tooLate);
+    }, giveUp);
+    return () => {
+      isOver = true;
+      clearTimeout(tooLate);
+    };
   }, [onEnd]);
 
   const leave = useCallback(() => {

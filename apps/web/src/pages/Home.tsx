@@ -1,5 +1,5 @@
 import type { FestEvent } from "@bitotsav/shared";
-import { lazy, Suspense, useCallback, useRef, useState } from "react";
+import { lazy, useCallback, useRef, useState } from "react";
 import { Link } from "react-router";
 import { Bloom, FEST_DAYS } from "../art/Bloom.tsx";
 import { GameCards } from "../components/GameCards.tsx";
@@ -7,6 +7,7 @@ import { Hero } from "../components/Hero.tsx";
 import { Install } from "../components/Install.tsx";
 import { PalashStory } from "../components/PalashStory.tsx";
 import { useTitle } from "../components/parts.tsx";
+import { Scenery } from "../components/Scenery.tsx";
 import { ago, dayLabel, useEvents, useNow } from "../lib/fest.ts";
 import { useIsNear } from "../lib/near.ts";
 import { shouldPlayFilm } from "../lib/opening.ts";
@@ -101,7 +102,7 @@ function AfterDark() {
   return (
     <section className="on-deep">
       <div ref={scene} className="night">
-        <Suspense fallback={null}>{isNear && <NightScene />}</Suspense>
+        <Scenery>{isNear && <NightScene />}</Scenery>
       </div>
       <div className="band after-dark">
         <div className="band-in split">

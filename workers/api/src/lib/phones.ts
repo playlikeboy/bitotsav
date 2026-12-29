@@ -10,6 +10,9 @@ const MAX_SIGNED_OUT = 20_000;
 interface StoredPhone extends Phone {
   id: number;
 }
+interface KnownPhone extends StoredPhone {
+  userId: string | null;
+}
 
 /**
  * The next phones an alert goes to. News reaches all of them. A start reaches phones that want
@@ -34,12 +37,10 @@ export async function forgetPhones(env: Env, ids: readonly number[]): Promise<vo
 }
 
 /** The row for this phone, or for the address it had before its browser changed it. */
-export async function findPhone(env: Env, { endpoint, replaces }: PushSubscriptionInput): Promise<number | null> {
-  const row = await env.DB.prepare("SELECT id FROM push_subscriptions WHERE endpoint IN (?1, ?2) ORDER BY endpoint = ?1 DESC LIMIT 1")
+export const findPhone = (env: Env, { endpoint, replaces }: PushSubscriptionInput): Promise<KnownPhone | null> =>
+  env.DB.prepare("SELECT id, endpoint, p256dh, auth, user_id AS userId FROM push_subscriptions WHERE endpoint IN (?1, ?2) ORDER BY endpoint = ?1 DESC LIMIT 1")
     .bind(endpoint, replaces ?? endpoint)
-    .first<{ id: number }>();
-  return row?.id ?? null;
-}
+    .first<KnownPhone>();
 
 export async function hasRoomForSignedOut(env: Env): Promise<boolean> {
   const row = await env.DB.prepare("SELECT 1 FROM push_subscriptions WHERE user_id IS NULL LIMIT 1 OFFSET ?")

@@ -16,26 +16,33 @@ interface Ranking {
   names: Map<string, Appearance>;
 }
 
-/** `?1` is the day in India, or null for the whole fest. `?2` limits the query to one person, or is null. */
-const FILTER = "(?1 IS NULL OR day = ?1) AND (?2 IS NULL OR user_id = ?2)";
-const FILTER_STAMPS = "(?1 IS NULL OR date(at / 1000, 'unixepoch', '+330 minutes') = ?1) AND (?2 IS NULL OR user_id = ?2)";
-
-const SCORES: Record<GameBoardId, string> = {
-  where: `SELECT user_id AS userId, SUM(points) AS score, 0 AS tieBreak FROM scores WHERE game = 'where' AND ${FILTER} GROUP BY user_id`,
-  dhol: `SELECT user_id AS userId, SUM(CASE game WHEN 'dhol' THEN points ELSE 0 END) AS score, MAX(CASE game WHEN 'dhol-best' THEN points ELSE 0 END) AS tieBreak
-         FROM scores WHERE game IN ('dhol', 'dhol-best') AND ${FILTER} GROUP BY user_id`,
-  // The first person to reach a count is ahead of the next one, so an earlier last stamp ranks higher.
-  stamps: `SELECT user_id AS userId, COUNT(*) AS score, -MAX(at) AS tieBreak FROM stamps WHERE ${FILTER_STAMPS} GROUP BY user_id`,
-  all: `SELECT user_id AS userId, SUM(xp) AS score, 0 AS tieBreak FROM (
-          SELECT user_id, xp FROM scores WHERE ${FILTER}
-          UNION ALL SELECT user_id, ${STAMP_XP} FROM stamps WHERE ${FILTER_STAMPS}
-        ) GROUP BY user_id`,
-};
-
-async function loadEntries(env: Env, game: GameBoardId, day: string | null, userId: string | null = null): Promise<Entry[]> {
-  const { results } = await env.DB.prepare(`SELECT * FROM (${SCORES[game]}) WHERE score > 0`).bind(day, userId).all<Entry>();
-  return results;
+/**
+ * `?1` is the day in India, or null for the whole fest. With `isOne`, `?2` names one person. That is
+ * a separate query, because only a plain `user_id = ?2` lets the database go straight to their rows.
+ */
+function scoresSql(game: GameBoardId, isOne: boolean): string {
+  const one = isOne ? "user_id = ?2 AND " : "";
+  const inScores = `${one}(?1 IS NULL OR day = ?1)`;
+  const inStamps = `${one}(?1 IS NULL OR date(at / 1000, 'unixepoch', '+330 minutes') = ?1)`;
+  const totals: Record<GameBoardId, string> = {
+    where: `SELECT user_id AS userId, SUM(points) AS score, 0 AS tieBreak FROM scores WHERE game = 'where' AND ${inScores} GROUP BY user_id`,
+    dhol: `SELECT user_id AS userId, SUM(CASE game WHEN 'dhol' THEN points ELSE 0 END) AS score, MAX(CASE game WHEN 'dhol-best' THEN points ELSE 0 END) AS tieBreak
+           FROM scores WHERE game IN ('dhol', 'dhol-best') AND ${inScores} GROUP BY user_id`,
+    // The first person to reach a count is ahead of the next one, so an earlier last stamp ranks higher.
+    stamps: `SELECT user_id AS userId, COUNT(*) AS score, -MAX(at) AS tieBreak FROM stamps WHERE ${inStamps} GROUP BY user_id`,
+    all: `SELECT user_id AS userId, SUM(xp) AS score, 0 AS tieBreak FROM (
+            SELECT user_id, xp FROM scores WHERE ${inScores}
+            UNION ALL SELECT user_id, ${STAMP_XP} FROM stamps WHERE ${inStamps}
+          ) GROUP BY user_id`,
+  };
+  return `SELECT * FROM (${totals[game]}) WHERE score > 0`;
 }
+
+const loadEntries = async (env: Env, game: GameBoardId, day: string | null): Promise<Entry[]> =>
+  (await env.DB.prepare(scoresSql(game, false)).bind(day).all<Entry>()).results;
+
+const loadOwnEntry = (env: Env, game: GameBoardId, day: string | null, userId: string): Promise<Entry | null> =>
+  env.DB.prepare(scoresSql(game, true)).bind(day, userId).first<Entry>();
 
 const PLAYER = `SELECT u.id, u.name, u.college, u.shown, s.name AS squad
   FROM users u LEFT JOIN squad_members m ON m.user_id = u.id LEFT JOIN squads s ON s.id = m.squad_id`;
@@ -64,7 +71,7 @@ async function loadRanking(env: Env, game: GameBoardId, day: string | null): Pro
 export async function gameBoard(c: AppContext, game: GameBoardId, span: BoardSpan, user: UserRow | null): Promise<GameBoard> {
   const day = span === "today" ? istDay(Date.now()) : null;
   const { entries, names } = await cached(c, `board/${game}/${day ?? "fest"}`, () => loadRanking(c.env, game, day), KEPT_MS);
-  const own = user ? (await loadEntries(c.env, game, day, user.id))[0] : undefined;
+  const own = user && (await loadOwnEntry(c.env, game, day, user.id));
   const myName = user && own ? await appearanceOf(c.env, user) : undefined;
   const ranked = rank(user ? [...entries.filter((entry) => entry.userId !== user.id), ...(own ? [own] : [])] : entries);
 

@@ -51,6 +51,13 @@ describe("2026 line-up", () => {
     expect(window?.map((at) => new Date(at).toISOString())).toEqual(["2027-03-20T16:00:00.000Z", "2027-03-20T19:00:00.000Z"]);
     expect(eventWindow({ day: 1, startsAt: "09:00", endsAt: "10:00" }, null)).toBeNull();
   });
+  it("counts a show after midnight as part of the night before", () => {
+    const late = { day: 1, startsAt: "00:30", endsAt: "02:00" };
+    expect(eventWindow(late, "2027-03-19")?.map((at) => new Date(at).toISOString())).toEqual(["2027-03-19T19:00:00.000Z", "2027-03-19T20:30:00.000Z"]);
+    expect(eventsOverlap(late, { day: 1, startsAt: "22:00", endsAt: "01:00" })).toBe(true);
+    expect(eventsOverlap(late, { day: 1, startsAt: "01:00", endsAt: "09:00" })).toBe(true);
+    expect(eventsOverlap(late, { day: 1, startsAt: "09:00", endsAt: "12:00" })).toBe(false);
+  });
   it("writes a clock the way people say it", () => {
     expect(["09:00", "18:30", "00:00", "12:00"].map(niceTime)).toEqual(["9 am", "6:30 pm", "12 am", "12 pm"]);
   });

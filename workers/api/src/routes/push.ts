@@ -29,12 +29,14 @@ export const pushRoutes = new Hono<AppEnv>()
     if (!isPushEndpoint(input.endpoint)) throw new ApiError(422, "bad_endpoint", "This browser's push service is not supported.");
     const userId = user?.id ?? null;
     const known = await findPhone(c.env, input);
-    if (known !== null) {
-      await updatePhone(c.env, known, userId, input);
+    const isNewSignedOut = !user && (!known || known.userId !== null);
+    if (isNewSignedOut && !(await hasRoomForSignedOut(c.env))) throw new ApiError(503, "alerts_full", "Too many phones have alerts on. Sign in to turn them on here.");
+    const isProven = known?.endpoint === input.endpoint && known.p256dh === input.keys.p256dh && known.auth === input.keys.auth;
+    if (!isProven) await welcome(c.env, input);
+    if (known) {
+      await updatePhone(c.env, known.id, userId, input);
       return ok(c, { subscribed: true });
     }
-    if (!user && !(await hasRoomForSignedOut(c.env))) throw new ApiError(503, "alerts_full", "Too many phones have alerts on. Sign in to turn them on here.");
-    await welcome(c.env, input);
     await addPhone(c.env, userId, input);
     return ok(c, { subscribed: true }, 201);
   })

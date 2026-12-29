@@ -60,7 +60,7 @@ function Header() {
       </nav>
       <Bell />
       <NavLink to={me ? "/me" : "/login"} className="top-me">
-        {me ? (me.name?.split(" ")[0] ?? "Your account") : "Sign in"}
+        <span>{me ? (me.name?.split(" ")[0] ?? "Your account") : "Sign in"}</span>
       </NavLink>
     </header>
   );
