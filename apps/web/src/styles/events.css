@@ -78,30 +78,6 @@
     border-bottom: 1px solid var(--rule);
   }
 }
-.event-layout {
-  display: grid;
-  gap: 2.5rem;
-}
-@media (min-width: 58rem) {
-  .event-layout {
-    grid-template-columns: 7fr 4fr;
-    gap: 4rem;
-  }
-  .event-layout > :first-child {
-    order: 1;
-  }
-}
-.event-facts > div {
-  display: grid;
-  grid-template-columns: 7rem 1fr;
-  gap: 1rem;
-}
-.event-facts dt {
-  color: var(--muted);
-}
-.event-facts dd {
-  font-weight: 600;
-}
 .enter {
   display: grid;
   gap: 1rem;

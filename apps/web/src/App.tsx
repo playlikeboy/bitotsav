@@ -5,13 +5,16 @@ import { Loading, Page } from "./components/parts.tsx";
 import { Shell } from "./components/Shell.tsx";
 import Home from "./pages/Home.tsx";
 
-const page = (load: () => Promise<{ default: ComponentType }>) => {
+/** `ground` is the colour of the page while it loads, for a page that is dark all day. */
+const page = (load: () => Promise<{ default: ComponentType }>, ground = "") => {
   const Lazy = lazy(load);
   return (
     <Suspense
       fallback={
-        <div className="page">
-          <Loading />
+        <div className={ground}>
+          <div className="page">
+            <Loading />
+          </div>
         </div>
       }
     >
@@ -49,7 +52,7 @@ const router = createBrowserRouter([
         children: [
           { path: "/", element: <Home /> },
           { path: "/events", element: page(() => import("./pages/Events.tsx")) },
-          { path: "/events/:id", element: page(() => import("./pages/Event.tsx")) },
+          { path: "/events/:id", element: page(() => import("./pages/Event.tsx"), "on-deep") },
           { path: "/map", element: page(() => import("./pages/Map.tsx")) },
           { path: "/play", element: page(() => import("./pages/Play.tsx")) },
           { path: "/play/where", element: page(() => import("./pages/Where.tsx")) },

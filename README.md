@@ -11,6 +11,8 @@ The line-up shown is Bitotsav '26, labelled as such. Dates for 2027 are set in t
 - **Accounts** with an emailed code. No passwords.
 - **Day events for everyone, night passes for the list.** Hostel residents and guests the team adds can make a night pass, with a QR code that changes every 15 seconds and is signed by the phone, so a screenshot does not work. Gates check it with or without a signal.
 - **Other ways in** for dead phones: an 8-character code, or a signed wristband linked at the help desk.
+- **An event page like a gig.** Stage lights, a crowd that cheers when you ask it to, a ticket with when and where, the points and the rules.
+- **Sound.** Music for the opening, and a small sound and a buzz for what you tap, with one switch for both.
 - **Events** with search, your own plan, clash warnings, squads of up to 8 and one-tap entry.
 - **Map** of the real campus, with step by step walking directions, your position and what is on at each place. Routes are worked out on the phone, so they need no signal and your position is never sent.
 - **Games**: Dhol battle (the whole crowd on one screen), Where in BIT?, and a stamp trail around campus.
@@ -55,4 +57,4 @@ Deploying, secrets and the Android key are covered in [docs/RUNBOOK.md](docs/RUN
 
 ## Credits
 
-Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), under the ODbL. Type is Anek by Ek Type, under the [Open Font License](apps/web/src/fonts/OFL.txt). The drawings follow Khovar, the comb-cut wall painting made by women in Hazaribagh, Jharkhand.
+Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), under the ODbL. Type is Anek by Ek Type, under the [Open Font License](apps/web/src/fonts/OFL.txt). The sounds are made with [earshot](https://github.com/Leonxlnx/earshot), see [how](apps/web/sound/README.md). The drawings follow Khovar, the comb-cut wall painting made by women in Hazaribagh, Jharkhand.

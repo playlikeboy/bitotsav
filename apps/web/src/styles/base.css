@@ -69,6 +69,7 @@
 :root,
 .on-palash,
 .on-haldi,
+.on-paper,
 .sheet {
   --ink: var(--bark);
   --paper: var(--sky);
@@ -122,6 +123,12 @@
   --petal-2: #e8400c;
   --petal-3: #c22a12;
   background: var(--haldi);
+}
+.on-paper {
+  --paper: #fff3dc;
+  --clay: #f3e0bf;
+  --rule: #d9c39c;
+  background: var(--paper);
 }
 .on-deep {
   --paper: var(--bark);

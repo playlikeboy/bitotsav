@@ -1,0 +1,621 @@
+/*
+ * An event page is a gig. The name is on the screen, a band of animals plays under the lights, and the
+ * crowd answers when you make some noise. Without movement it is a still of the same stage.
+ */
+.gig {
+  --aim: 0;
+  --band: clamp(5.5rem, 21cqi, 12rem);
+  --screen: #fff1d6;
+  --beam: #ffe9c2;
+  --on: 160ms;
+  container-type: inline-size;
+  overflow-x: clip;
+}
+.gig-house {
+  position: relative;
+  overflow: clip;
+  padding-top: 1.75rem;
+}
+.gig[data-paint="haldi"] {
+  --screen: var(--haldi);
+}
+.gig[data-paint="palash"] {
+  --screen: var(--palash);
+}
+.gig[data-dark] {
+  --screen: #5d3b4c;
+}
+
+/* The rig: a truss, six lamps, and their light. The light lies on the screen but under the words. */
+.rig {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  pointer-events: none;
+}
+.truss {
+  position: absolute;
+  top: 0;
+  width: 100%;
+  height: 24px;
+  fill: none;
+  stroke: #7a3a50;
+  stroke-width: 3;
+}
+.truss path {
+  stroke: #7a3a50;
+  stroke-width: 3;
+}
+.lamp {
+  position: absolute;
+  top: 18px;
+  width: clamp(1.6rem, 3.4cqi, 2.75rem);
+  transform: translateX(-50%);
+  fill: #7a3a50;
+}
+.lamp-glass {
+  fill: none;
+  stroke: var(--haldi);
+  stroke-width: 5;
+}
+.beam {
+  position: absolute;
+  top: 2.4rem;
+  left: var(--at);
+  width: clamp(11rem, 30cqi, 26rem);
+  height: 118%;
+  margin-left: calc(clamp(11rem, 30cqi, 26rem) / -2);
+  rotate: calc(var(--lean) + var(--aim) * -9deg);
+  transform-origin: 50% 0;
+  transition: rotate 500ms cubic-bezier(0.2, 0.6, 0.3, 1);
+}
+.beam svg {
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 0;
+  animation: light-on 90ms calc(200ms + var(--n) * var(--on)) steps(1) backwards;
+}
+.beam-light {
+  fill: var(--beam);
+  opacity: 0.13;
+}
+.beam-comb {
+  fill: none;
+  stroke: var(--beam);
+  stroke-width: 1.5;
+  opacity: 0.3;
+  vector-effect: non-scaling-stroke;
+}
+.gig[data-dark] :is(.beam, .lamp-glass, .crowd) {
+  display: none;
+}
+@keyframes light-on {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The screen, with a stack of speakers on each side when there is room. */
+.gig-set {
+  display: grid;
+  grid-template-columns: minmax(0, 72rem);
+  justify-content: center;
+  align-items: end;
+  gap: clamp(1rem, 2.5cqi, 2.5rem);
+  padding: clamp(1.5rem, 4cqi, 3rem) var(--gutter) 0;
+}
+.tower {
+  display: none;
+  width: 100%;
+  fill: #14060e;
+  stroke: #7a3a50;
+  stroke-width: 3;
+}
+.tower-cone {
+  fill: none;
+}
+.tower-dust {
+  fill: #7a3a50;
+}
+.gig-screen {
+  --ink: var(--bark);
+  --ground: var(--screen);
+  min-width: 0;
+  padding: clamp(1.25rem, 4cqi, 3.25rem) clamp(1rem, 4cqi, 3.5rem) calc(var(--band) + 0.75rem);
+  background: var(--screen);
+  color: var(--bark);
+  container-type: inline-size;
+  animation: screen-on 420ms cubic-bezier(0.3, 0, 0.2, 1) backwards;
+}
+.gig[data-dark] .gig-screen {
+  --ink: #f7efe6;
+  color: #f7efe6;
+}
+@keyframes screen-on {
+  from {
+    clip-path: inset(49% 0);
+  }
+}
+.gig-words {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+  text-align: center;
+}
+.gig-words h1 {
+  /* A letter of Anek at this width and weight is about half as wide as it is high. */
+  font-size: min(100cqi / (var(--word) * 0.53), 21cqi, 10.5rem);
+  line-height: 0.86;
+  animation: comb-in 620ms 380ms cubic-bezier(0.3, 0, 0.3, 1) backwards;
+}
+.gig-words p {
+  max-width: 40ch;
+  font-weight: 600;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+/* The band stands on the edge of the stage, in front of the screen. */
+.gig-band {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  height: var(--band);
+  max-width: 62rem;
+  margin: calc(var(--band) * -1) auto 0;
+  padding: 0 calc(var(--gutter) + 0.5rem);
+  color: var(--bark);
+}
+.gig-player {
+  --ground: var(--screen);
+  flex: 0 1 calc(var(--band) * 1.28);
+  min-width: 0;
+  /* Their feet are a little above the lower edge of the drawing. */
+  transform: translateY(9.5%);
+}
+[data-flipped] > :is(.walker-reach, .creature) {
+  transform: scaleX(-1);
+}
+.mic {
+  flex: none;
+  width: calc(var(--band) * 0.15);
+  margin: 0 -0.25rem;
+  fill: var(--bark);
+  stroke: var(--bark);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+/* The pit: the painted front of the stage, and the crowd against it. */
+.gig-pit {
+  position: relative;
+  z-index: 3;
+  height: clamp(6rem, 13.5cqi, 10.5rem);
+  border-top: 0.6rem solid #14060e;
+  background: repeating-linear-gradient(100deg, transparent 0 13px, rgb(255 198 26 / 0.28) 13px 15px) var(--geru);
+}
+.gig[data-dark] .gig-pit {
+  background: #3a1a2b;
+}
+.crowd {
+  position: absolute;
+  inset: 0;
+}
+/* Cut off at the knees, because the ground they stand on is the page itself. */
+.crowd-row {
+  position: absolute;
+  inset: -6rem 0 0;
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  overflow: clip;
+  color: var(--paper);
+}
+.crowd-fan {
+  --ground: color-mix(in srgb, var(--geru) 62%, var(--paper));
+  flex: none;
+  width: clamp(7.5rem, 17cqi, 13rem);
+  margin: 0 clamp(-2.75rem, -2.6cqi, -1.6rem) clamp(-4.25rem, -4.6cqi, -1.7rem);
+}
+/* Every other one stands a row further back. */
+.crowd-fan:nth-child(even) {
+  z-index: -1;
+  margin-bottom: clamp(-2.4rem, -2.4cqi, -0.7rem);
+  color: color-mix(in srgb, var(--paper) 74%, var(--geru));
+}
+.crowd-lights svg,
+.burst svg {
+  position: absolute;
+  width: clamp(0.8rem, 1.6cqi, 1.3rem);
+  fill: var(--haldi);
+}
+.crowd-lights svg {
+  top: calc(1.4rem - var(--up) * 1.2rem);
+}
+.crowd-lights svg:nth-child(3n + 1) {
+  fill: var(--kesar);
+}
+
+.gig-cheer {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  margin: 1.1rem auto 0;
+  min-height: 3.25rem;
+  padding-inline: 1.75rem;
+  border-color: var(--haldi);
+  background: var(--haldi);
+  color: var(--bark);
+  font-size: var(--large);
+  font-weight: 750;
+}
+.gig-cheer:hover {
+  background: color-mix(in srgb, var(--haldi) 82%, #fff);
+}
+
+/* Some noise: the beams swing, the crowd jumps, the lighters go up, and petals fly. */
+.gig[data-cheering] {
+  --on: 0ms;
+}
+.gig[data-cheering] .beam svg {
+  animation: swing 1.7s cubic-bezier(0.4, 0, 0.4, 1);
+}
+@keyframes swing {
+  25% {
+    transform: rotate(calc(var(--turn) * 16deg));
+  }
+  65% {
+    transform: rotate(calc(var(--turn) * -13deg));
+  }
+}
+.crowd-row[data-cheering] .crowd-fan {
+  animation: leap 430ms calc(var(--n) * 45ms) cubic-bezier(0.3, 0, 0.4, 1) 3;
+}
+@keyframes leap {
+  45% {
+    transform: translateY(-24%);
+  }
+}
+.gig[data-cheering] .crowd-lights svg {
+  animation: raise 1.7s calc(var(--n) * 40ms) cubic-bezier(0.3, 0, 0.3, 1);
+}
+@keyframes raise {
+  30%,
+  70% {
+    transform: translateY(-2.6rem) rotate(-9deg);
+  }
+  50% {
+    transform: translateY(-2.9rem) rotate(9deg);
+  }
+}
+.burst {
+  position: absolute;
+  z-index: 5;
+  top: 1rem;
+  left: 50%;
+}
+.burst svg {
+  opacity: 0;
+  animation: throw 1.6s calc(var(--n) * 22ms) backwards;
+}
+.burst svg:nth-child(3n) {
+  fill: #fff1d6;
+}
+.burst svg:nth-child(3n + 1) {
+  fill: var(--palash);
+}
+@keyframes throw {
+  0% {
+    opacity: 1;
+    transform: none;
+    animation-timing-function: cubic-bezier(0.1, 0.7, 0.4, 1);
+  }
+  45% {
+    opacity: 1;
+    transform: translate(calc(var(--dx) * 0.8), var(--dy)) rotate(var(--turn));
+    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.6);
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), 7rem) rotate(calc(var(--turn) * 3));
+  }
+}
+
+/* A thumb has no pointer to follow, so the lights turn as the page moves. */
+@supports (animation-timeline: scroll()) {
+  @media (hover: none) and (prefers-reduced-motion: no-preference) {
+    .beam {
+      animation: follow linear both;
+      animation-timeline: scroll();
+      animation-range: 0 90svh;
+    }
+  }
+}
+@keyframes follow {
+  to {
+    transform: rotate(calc(var(--turn) * 26deg));
+  }
+}
+
+@container (max-width: 40rem) {
+  .gig-player[data-extra] {
+    display: none;
+  }
+}
+@media (min-width: 64rem) {
+  .gig-set {
+    grid-template-columns: minmax(0, 9rem) minmax(0, 62rem) minmax(0, 9rem);
+  }
+  .tower {
+    display: block;
+  }
+}
+
+/* Behind the stage: the ticket, the points, the rules. */
+.gig-page {
+  display: grid;
+  gap: 2.75rem;
+  overflow-x: clip;
+}
+.gig-side,
+.gig-main {
+  display: grid;
+  align-content: start;
+  gap: 2.75rem;
+}
+.gig-side {
+  gap: 1.5rem;
+}
+@media (min-width: 58rem) {
+  .gig-page {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 3rem 4.5rem;
+  }
+  .gig-page > .notice {
+    grid-column: 1 / -1;
+  }
+  .gig-side {
+    grid-column: 2;
+    align-self: start;
+  }
+  .gig-main {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .gig-page > .notice ~ .gig-main {
+    grid-row: 2;
+  }
+}
+
+/* A torn ticket. The two bites and the row of holes are where it comes apart. */
+/* It stays in sight next to the rules, as long as all of it fits. A line-up to fill in can be taller than the screen. */
+@media (min-width: 58rem) and (min-height: 45rem) {
+  .gig-side:not(:has(.fieldset)) {
+    position: sticky;
+    top: 1.5rem;
+  }
+}
+
+.stub {
+  --bite: 0.65rem;
+  background: none;
+}
+.stub > * {
+  background: var(--paper);
+  mask:
+    radial-gradient(circle var(--bite) at 0 var(--edge), #0000 98%, #000) 0 0 / 51% 100% no-repeat,
+    radial-gradient(circle var(--bite) at 100% var(--edge), #0000 98%, #000) 100% 0 / 51% 100% no-repeat;
+}
+.stub dl {
+  --edge: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1.1rem 1.25rem;
+  padding: 1.25rem 1.4rem 1.4rem;
+}
+.stub dt {
+  color: var(--muted);
+  font-size: var(--small);
+}
+.stub dd {
+  font-weight: 700;
+  line-height: 1.3;
+}
+.stub-when,
+.stub-where {
+  grid-column: 1 / -1;
+}
+.stub-when dd {
+  display: grid;
+  font-stretch: 78%;
+  font-weight: 800;
+  line-height: 1;
+}
+.stub-when strong {
+  font-size: clamp(2.6rem, 1.9rem + 3vw, 3.75rem);
+}
+.stub-when span {
+  font-size: 1.65rem;
+}
+.stub-where .row {
+  gap: 0.25rem 1.25rem;
+  margin-top: 0.15rem;
+  font-weight: 600;
+}
+.stub .stub-tear {
+  --edge: 0;
+  display: grid;
+  align-content: center;
+  gap: 0.3rem;
+  min-height: 5.25rem;
+  padding: 1rem 1.4rem;
+  background:
+    radial-gradient(circle 2.5px at 50% 0, var(--bark) 97%, #0000) 0.9rem 0 / 12px 4px repeat-x,
+    var(--paper);
+  line-height: 1.3;
+}
+.gig-side .enter {
+  padding: 1.4rem;
+}
+
+/* Three risers, each as high as its share of the points. */
+.podium-part {
+  display: grid;
+  gap: 1.5rem;
+}
+.podium {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  max-width: 34rem;
+}
+.podium li {
+  --paint: var(--kesar);
+  color: var(--bark);
+}
+.podium li:nth-child(1) {
+  --paint: var(--haldi);
+  order: 1;
+}
+.podium li:nth-child(2) {
+  order: 0;
+}
+.podium li:nth-child(3) {
+  --paint: var(--palash);
+  order: 2;
+}
+.podium p {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  min-height: 4.5rem;
+  height: calc(var(--share) * 15.5rem);
+  padding-top: 0.6rem;
+  border-top: 5px solid #fff1d6;
+  background: var(--paint);
+  line-height: 1.05;
+}
+.podium strong {
+  font-size: clamp(1.75rem, 1.2rem + 2.4vw, 2.75rem);
+  font-stretch: 78%;
+  font-weight: 800;
+  line-height: 0.95;
+}
+.podium span:not(.walker-reach) {
+  font-weight: 650;
+}
+.podium li > :is(.walker-reach, .creature) {
+  --ground: var(--paper);
+  display: block;
+  width: min(100%, 9rem);
+  margin: 0 auto;
+  color: #fff1d6;
+  transform: translateY(9.5%);
+}
+
+/* The list that is taped to the floor of a stage. The paper was cut by hand. */
+.setlist {
+  position: relative;
+  isolation: isolate;
+  max-width: 40rem;
+  padding: 2rem clamp(1.1rem, 4vw, 2rem) 1.5rem;
+  background: none;
+}
+.setlist::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--paper);
+  clip-path: polygon(0.4% 0.6rem, 100% 0, 99.2% 100%, 0 calc(100% - 0.5rem));
+}
+.setlist ul::before,
+.setlist ul::after {
+  content: "";
+  position: absolute;
+  top: -0.6rem;
+  width: 5rem;
+  height: 1.5rem;
+  background: var(--haldi);
+  clip-path: polygon(0 0, 4% 20%, 0 40%, 4% 60%, 0 80%, 4% 100%, 96% 100%, 100% 80%, 96% 60%, 100% 40%, 96% 20%, 100% 0);
+}
+.setlist ul::before {
+  left: -1rem;
+  rotate: -28deg;
+}
+.setlist ul::after {
+  right: -1rem;
+  rotate: 26deg;
+}
+.setlist ul {
+  margin-top: 0.75rem;
+}
+.setlist li {
+  padding: 0.7rem 0;
+  font-weight: 550;
+}
+.setlist li + li {
+  border-top: 2px solid var(--rule);
+}
+
+/* The poster of the day: big names big. */
+.lineup {
+  display: grid;
+  justify-items: center;
+  gap: 1.75rem;
+  padding: clamp(2.5rem, 6vw, 4.5rem) var(--gutter);
+  text-align: center;
+}
+.lineup ul {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.15rem 1.35rem;
+  max-width: 64rem;
+}
+.lineup li {
+  font-size: 1.35rem;
+  font-weight: 700;
+  font-stretch: 78%;
+  line-height: 1.25;
+}
+.lineup li[data-size="Formal"] {
+  font-size: clamp(1.65rem, 1.35rem + 1.3vw, 2.4rem);
+  font-weight: 800;
+  line-height: 1.1;
+}
+.lineup li[data-size="Flagship"] {
+  font-size: clamp(2.6rem, 1.7rem + 4vw, 4.75rem);
+  font-weight: 800;
+  line-height: 0.95;
+}
+.lineup li a {
+  display: inline-block;
+  padding: 0.2rem 0.15rem;
+  text-decoration: none;
+}
+.lineup li a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .burst {
+    display: none;
+  }
+}
+@media (forced-colors: active) {
+  .rig,
+  .tower,
+  .crowd {
+    display: none;
+  }
+}
