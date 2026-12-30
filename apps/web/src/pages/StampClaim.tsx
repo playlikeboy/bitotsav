@@ -4,6 +4,7 @@ import { Link, useParams } from "react-router";
 import { Walker } from "../art/Walker.tsx";
 import { Failure, Loading, Page, SignedIn } from "../components/parts.tsx";
 import { type ApiFailure, api, toFailure } from "../lib/api.ts";
+import { feel } from "../lib/feel.ts";
 import { refresh, useApi } from "../lib/store.ts";
 import "../styles/play.css";
 
@@ -24,6 +25,7 @@ function Claim({ code }: { code: string }) {
     api<Claimed>("/play/stamps", { method: "POST", body: { code } })
       .then((reply) => {
         setClaimed(reply);
+        if (reply.isNew) feel("stamp");
         void refresh("/play/stamps");
       })
       .catch((caught: unknown) => setError(toFailure(caught)));

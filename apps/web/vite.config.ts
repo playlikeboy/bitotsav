@@ -5,8 +5,8 @@ import react from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite";
 import { STAGES } from "./src/art/bloom.ts";
 
-/** Large and rarely needed: the browser fetches it only when a page shows Devanagari text. */
-const FETCHED_LATER = /anek-devanagari/;
+/** Large and rarely needed: the font of names in Devanagari, and the music of the opening. */
+const FETCHED_LATER = /anek-devanagari|opening-.*\.mp3/;
 const STATIC_FILES = ["/icon.svg", "/icon-192.png", "/badge.png", "/manifest.webmanifest"];
 
 /**

@@ -26,6 +26,8 @@ The page is one short film about this year's theme, Jungle ki Aag: a petal light
 
 - The page is complete without the film. It is there underneath from the first frame, and the film is a separate file that other pages never load.
 - The film plays once on a phone. Any tap, scroll or key ends it, there is a Skip button, and the wall has a button to watch it again.
+- The film has music, and browsers allow sound only after a tap. So the title waits up to four seconds for one. A tap in that time starts the film with sound. Without it the film starts in silence. Where the browser allows sound at once, or the sound is switched off, nothing waits.
+- Things you do on the page can be heard, and felt on phones that can buzz. The switch in the header turns both off for good.
 - People who ask for less motion never see it. They get the same story as four still paintings.
 - Nothing moves for longer than five seconds by itself without a pause button next to it. The palash only moves while you scroll, and the day only while you drag.
 - 30 frames a second is enough, and a cheap phone has to manage it. Everything that stands still is painted once and then only copied, in small steps, so that a tap is never kept waiting. A phone that still falls behind gets a softer picture, not a slower film.

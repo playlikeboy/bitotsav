@@ -19,7 +19,8 @@ export default defineConfig({
     // The opening covers the home page on a first visit. Every test but its own starts as a second visit.
     storageState: { cookies: [], origins: [{ origin: url, localStorage: [{ name: "film-seen", value: "1" }] }] },
     trace: "retain-on-failure",
-    launchOptions: { ...(executablePath && { executablePath }), args: ["--no-sandbox", "--disable-gpu"] },
+    // Like on a phone: a page is silent until someone taps it.
+    launchOptions: { ...(executablePath && { executablePath }), args: ["--no-sandbox", "--disable-gpu", "--autoplay-policy=document-user-activation-required"] },
   },
   projects: [
     { name: "phone", use: { ...devices["Pixel 7"] } },

@@ -3,7 +3,7 @@ import { Link } from "react-router";
 import { Creature } from "../art/Creature.tsx";
 import { herdSeed } from "../art/herd.ts";
 import { addBeat, NO_BEATS, speedOf } from "../lib/beats.ts";
-import { playDhol } from "../lib/sound.ts";
+import { feel } from "../lib/feel.ts";
 import "../styles/landing.css";
 
 const DANCERS = ["peacock", "elephant", "deer"] as const;
@@ -41,13 +41,13 @@ export function Dhol() {
   const [hits, setHits] = useState<Record<Side, number>>({ deep: 0, sharp: 0 });
   const speed = speedOf(beats);
   const hit = (side: Side) => {
-    playDhol(side === "deep");
+    feel(side);
     setBeats((last) => addBeat(last, performance.now()));
     setHits((last) => ({ ...last, [side]: last[side] + 1 }));
   };
   return (
     <div className="dhol-stage">
-      <div className="dhol-hit" data-step={beats.count ? beats.count % 2 : undefined}>
+      <div className="dhol-hit" data-quiet data-step={beats.count ? beats.count % 2 : undefined}>
         <div className="dhol-dancers" aria-hidden="true">
           {DANCERS.map((species, index) => (
             <span key={species} style={{ "--turn": index } as CSSProperties}>

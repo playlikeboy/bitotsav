@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { expect, test } from "../fixtures.ts";
+import { heard, listenIn } from "../listen.ts";
 
 const film = (page: Page) => page.locator(".film");
 const skip = (page: Page) => page.getByRole("button", { name: "Skip the opening" });
@@ -33,9 +34,60 @@ test.describe("on a first visit", () => {
     expect(errors).toEqual([]);
   });
 
+  const ask = (page: Page) => page.getByRole("button", { name: "Start with sound" });
+  const picture = (page: Page) => page.locator(".film-picture");
+
+  test("it waits a moment for a tap, and starts in silence without one", async ({ page }) => {
+    await listenIn(page);
+    await page.goto("/");
+    await expect(ask(page)).toBeVisible();
+    await expect(picture(page)).toBeVisible({ timeout: 8000 });
+    await expect(ask(page)).toHaveCount(0);
+    await expect(film(page)).toHaveAttribute("data-cue", "line", { timeout: 10_000 });
+    expect((await heard(page)).filter((note) => note !== "ready")).toEqual([]);
+  });
+
+  const STARTS: readonly (readonly [string, (page: Page) => Promise<unknown>])[] = [
+    ["the button", (page) => ask(page).tap()],
+    ["a tap on the title", (page) => page.touchscreen.tap(120, 200)],
+    [
+      "the keyboard",
+      async (page) => {
+        await ask(page).focus();
+        await page.keyboard.press("Enter");
+      },
+    ],
+  ];
+  for (const [name, start] of STARTS) {
+    test(`${name} starts it with music, and Skip ends both`, async ({ page }) => {
+      await listenIn(page);
+      await page.goto("/");
+      await expect(ask(page)).toBeVisible();
+      await start(page);
+      await expect(picture(page)).toBeVisible({ timeout: 3000 });
+      await expect.poll(async () => (await heard(page)).filter((sound) => sound.startsWith("music")).length).toBeGreaterThan(0);
+      await skip(page).click();
+      await expect(film(page)).toHaveCount(0, { timeout: 2000 });
+      expect(await heard(page)).toContain("stop");
+    });
+  }
+
+  test("someone who turned the sound off is not asked", async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem("sound", "off"));
+    await page.goto("/");
+    await expect(picture(page)).toBeVisible({ timeout: 3000 });
+    await expect(ask(page)).toHaveCount(0);
+  });
+
   const WAYS_OUT: readonly (readonly [string, (page: Page) => Promise<unknown>])[] = [
     ["the Skip button", (page) => skip(page).click()],
-    ["a tap", (page) => page.touchscreen.tap(120, 300)],
+    [
+      "a tap",
+      async (page) => {
+        await expect(picture(page)).toBeVisible({ timeout: 8000 });
+        await page.touchscreen.tap(120, 300);
+      },
+    ],
     ["the Escape key", (page) => page.keyboard.press("Escape")],
     ["scrolling", (page) => page.mouse.wheel(0, 300)],
   ];

@@ -7,8 +7,11 @@
   height: 2.75rem;
   margin-right: -1rem;
   margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: none;
 }
-.top-bell + .top-me {
+.top-bell + :is(.top-bell, .top-me) {
   margin-left: 0;
 }
 .top-bell svg {
@@ -19,6 +22,9 @@
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+.top-bell[aria-pressed="false"] svg {
+  opacity: 0.75;
 }
 .top-bell[aria-current="page"] svg {
   fill: var(--haldi);

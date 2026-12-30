@@ -3,7 +3,9 @@ import { Link, NavLink, Outlet, ScrollRestoration, useLocation } from "react-rou
 import { Logo } from "../art/Logo.tsx";
 import { Walker } from "../art/Walker.tsx";
 import { useHasUnread } from "../lib/alerts.ts";
+import { feel, startFeeling } from "../lib/feel.ts";
 import { useMe, useNow } from "../lib/fest.ts";
+import { setSoundOn, useSoundOn } from "../lib/sound.ts";
 import { type Theme, useTheme } from "../lib/theme.ts";
 import { Icon, type IconName } from "./icons.tsx";
 import { LiveAlerts } from "./LiveAlerts.tsx";
@@ -38,12 +40,30 @@ function Bell() {
   );
 }
 
+/** Sound and vibration for the whole site. */
+function SoundSwitch() {
+  const isOn = useSoundOn();
+  const flip = () => {
+    setSoundOn(!isOn);
+    feel("on");
+  };
+  return (
+    <button type="button" className="top-bell" aria-pressed={isOn} data-quiet onClick={flip}>
+      <Icon name={isOn ? "voice" : "hush"} />
+      <span className="sr-only">Sound and vibration</span>
+    </button>
+  );
+}
+
 function Header() {
   const { data: me } = useMe();
+  const { pathname } = useLocation();
   // The home page opens with the logo on a painted wall, and this bar lies on that wall.
-  const isHome = useLocation().pathname === "/";
+  const isHome = pathname === "/";
+  // An event is a stage in the dark, and the bar is a part of it.
+  const isEvent = pathname.startsWith("/events/");
   return (
-    <header className={`top ${isHome ? "on-palash" : ""}`}>
+    <header className={`top ${isHome ? "on-palash" : ""} ${isEvent ? "on-deep" : ""}`}>
       {!isHome && (
         <Link to="/" className="top-home">
           <Logo />
@@ -58,6 +78,7 @@ function Header() {
         ))}
         <NavLink to="/leaderboard">Leaderboard</NavLink>
       </nav>
+      <SoundSwitch />
       <Bell />
       <NavLink to={me ? "/me" : "/login"} className="top-me">
         <span>{me ? (me.name?.split(" ")[0] ?? "Your account") : "Sign in"}</span>
@@ -158,6 +179,7 @@ function useFocusOnNavigate() {
 export function Shell() {
   const main = useFocusOnNavigate();
   const isOnline = useIsOnline();
+  useEffect(startFeeling, []);
   return (
     <div className="with-tabs">
       <a href="#main" className="btn skip">

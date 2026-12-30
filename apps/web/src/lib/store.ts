@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { type ApiFailure, api, toFailure } from "./api.ts";
+import { feel } from "./feel.ts";
 
 /*
  * One shared copy of each GET, kept on the phone. Screens show the saved copy at once and
@@ -140,7 +141,7 @@ export interface Action<A extends unknown[]> {
   clear: () => void;
 }
 
-/** Wraps a button press: one at a time, with its error kept for the screen. */
+/** Wraps a button press: one at a time, with its error kept for the screen. Both ways it can end can be heard. */
 export function useAction<A extends unknown[]>(work: (...args: A) => Promise<unknown>): Action<A> {
   const [isBusy, setIsBusy] = useState(false);
   const [error, setError] = useState<ApiFailure>();
@@ -149,9 +150,11 @@ export function useAction<A extends unknown[]>(work: (...args: A) => Promise<unk
     setError(undefined);
     try {
       await work(...args);
+      feel("good");
       return true;
     } catch (caught) {
       setError(toFailure(caught));
+      feel("bad");
       return false;
     } finally {
       setIsBusy(false);

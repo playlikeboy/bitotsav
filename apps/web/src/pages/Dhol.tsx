@@ -5,8 +5,9 @@ import { DholField, dholCall } from "../components/DholField.tsx";
 import { BattleNews } from "../components/Drummers.tsx";
 import { useTitle } from "../components/parts.tsx";
 import { useCountdown, useDhol } from "../lib/dhol.ts";
+import { feel } from "../lib/feel.ts";
 import { useMe } from "../lib/fest.ts";
-import { playDhol } from "../lib/sound.ts";
+import { wakeSound } from "../lib/sound.ts";
 import { refreshUnder } from "../lib/store.ts";
 
 /** The scores are written just after the battle ends. */
@@ -32,11 +33,14 @@ export default function DholPage() {
     return () => clearTimeout(timer);
   }, [hasScored]);
 
+  useEffect(() => {
+    if (hasScored) feel("cheer");
+  }, [hasScored]);
+
   const hit = () => {
     if (!isPlaying) return;
     tap();
-    playDhol(beats.current++ % 4 === 0);
-    navigator.vibrate?.(8);
+    feel(beats.current++ % 4 === 0 ? "deep" : "sharp");
   };
   const onKey = (event: KeyboardEvent) => {
     if ((event.key === " " || event.key === "Enter") && !event.repeat) {
@@ -63,7 +67,8 @@ export default function DholPage() {
           </>
         ) : (
           <div className="drum-spot">
-            <button type="button" className="drum" disabled={!isPlaying} onPointerDown={hit} onKeyDown={onKey}>
+            {/* An iPhone lets a page be heard when the finger lifts, not when it lands. */}
+            <button type="button" className="drum" data-quiet disabled={!isPlaying} onPointerDown={hit} onPointerUp={wakeSound} onKeyDown={onKey}>
               {isPlaying ? "Drum" : "Wait"}
             </button>
             {news}

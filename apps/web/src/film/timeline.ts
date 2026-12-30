@@ -13,12 +13,11 @@ export const FILM_SECONDS = 7.8;
 /** When the petal touches the elephant. */
 export const LANDS_AT = 1.6;
 
-/** The words on screen. "end" is when the page itself takes over. */
+/** The words on screen. "end" is when the page itself takes over. The music in `sound/score.py` keeps to the same times. */
 export type Cue = "dark" | "presents" | "line" | "name" | "end";
 
 const CUES: readonly (readonly [number, Cue])[] = [
-  [0, "dark"],
-  [0.25, "presents"],
+  [0, "presents"],
   [1.7, "dark"],
   [2.1, "line"],
   [4.4, "dark"],

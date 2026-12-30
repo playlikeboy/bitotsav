@@ -24,7 +24,7 @@ describe("the opening", () => {
 
   test("tells its lines in order, with time to read each", () => {
     const seen = steps(780).map((share) => cueAt(share * FILM_SECONDS));
-    expect(seen.filter((cue, index) => cue !== seen[index - 1])).toEqual(["dark", "presents", "dark", "line", "dark", "name", "end"]);
+    expect(seen.filter((cue, index) => cue !== seen[index - 1])).toEqual(["presents", "dark", "line", "dark", "name", "end"]);
     for (const cue of ["presents", "line", "name"]) expect(seen.filter((now) => now === cue).length / 100).toBeGreaterThan(1.2);
   });
 

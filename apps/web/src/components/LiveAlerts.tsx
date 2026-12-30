@@ -2,6 +2,7 @@ import type { LiveAlert, SquadView } from "@bitotsav/shared";
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { isWanted, useStartChoice } from "../lib/alerts.ts";
+import { feel } from "../lib/feel.ts";
 import { useMe } from "../lib/fest.ts";
 import { listenForNews } from "../lib/live.ts";
 import { syncAlerts } from "../lib/push.ts";
@@ -46,6 +47,10 @@ export function LiveAlerts() {
   }, [alert]);
   const close = () => setAlert(null);
   const shown = alert && isWanted(alert, choice, enteredIds) ? alert : null;
+  const shownId = shown?.id;
+  useEffect(() => {
+    if (shownId !== undefined) feel("news");
+  }, [shownId]);
   return (
     // Always on the page, because a screen reader only announces changes inside a region it already knows.
     <div className="toasts no-print" role="status">
